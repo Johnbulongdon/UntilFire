@@ -94,6 +94,7 @@ import { EXPENSE_CATEGORIES, ACCOUNT_TYPE_COLORS, COLOR_PALETTE, loadCatCustomiz
 import { useCustomCategories } from "@/lib/useCustomCategories";
 import { Alert, Button, Checkbox, DateField, ICON_PATHS, Input, MoneyDisplay, SegmentedControl } from "@/components/ui";
 import Flag, { flagUri } from "@/app/components/Flag";
+import CoinbaseCard from "./CoinbaseCard";
 import { stampActive } from "@/lib/last-active";
 import { knownWithdrawalLimit, parseWithdrawalLimit, withdrawalsLeftLabel } from "@/lib/savings-limits";
 
@@ -395,10 +396,12 @@ function effectiveDebts({ totalDebt, mortgageBalance, plaidAccounts }: {
 function fullNetWorth(a: {
   k401: number; rothIRA: number; taxable: number; cashSavings: number; totalDebt: number; mortgageBalance: number; homeValue: number;
   plaidAccounts: Pick<PlaidAccount, "type" | "subtype" | "balance_current">[];
+  /** Coinbase view-only link, in USD. */
+  cryptoUsd?: number;
 }) {
   const eff = effectiveBalances(a);
   const debts = effectiveDebts(a);
-  return eff.k401 + eff.rothIRA + eff.taxable + eff.cashSavings + a.homeValue - debts.otherDebt - debts.mortgage - debts.cards;
+  return eff.k401 + eff.rothIRA + eff.taxable + eff.cashSavings + a.homeValue + (a.cryptoUsd ?? 0) - debts.otherDebt - debts.mortgage - debts.cards;
 }
 
 // ─── FIRE Engine ──────────────────────────────────────────────────────────────
@@ -3392,7 +3395,9 @@ function UserNav({ onProfileClick, isProfileActive }: { onProfileClick: () => vo
 }
 
 // ─── Portfolio Overview Tab ───────────────────────────────────────────────────
-function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, displayCurrency, displayRates, plaidAccounts = [], homeValue = 0, history = [] }: {
+function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, displayCurrency, displayRates, plaidAccounts = [], homeValue = 0, history = [], cryptoUsd = 0, onCryptoUsd }: {
+  cryptoUsd?: number;
+  onCryptoUsd?: (usd: number) => void;
   /** One net worth per day, oldest first (net_worth_snapshots.net_worth). */
   history?: { net_worth: number; captured_at: string }[];
   k401: number; rothIRA: number; taxable: number; cashSavings?: number;
@@ -3408,8 +3413,8 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
   const eff = effectiveBalances({ k401, rothIRA, taxable, cashSavings, plaidAccounts });
   // Debts by the same rule as Home (effectiveDebts): connected replaces typed, cards counted once.
   const debts = effectiveDebts({ totalDebt, mortgageBalance, plaidAccounts });
-  const netWorth   = fullNetWorth({ k401, rothIRA, taxable, cashSavings, totalDebt, mortgageBalance, homeValue, plaidAccounts });
-  const assets = Math.max(eff.k401, 0) + Math.max(eff.rothIRA, 0) + Math.max(eff.taxable, 0) + Math.max(eff.cashSavings, 0) + homeValue;
+  const netWorth   = fullNetWorth({ k401, rothIRA, taxable, cashSavings, totalDebt, mortgageBalance, homeValue, plaidAccounts, cryptoUsd });
+  const assets = Math.max(eff.k401, 0) + Math.max(eff.rothIRA, 0) + Math.max(eff.taxable, 0) + Math.max(eff.cashSavings, 0) + homeValue + cryptoUsd;
   const owed = debts.otherDebt + debts.mortgage + debts.cards;
   // Account types are categories here, so they get category colours (D-40).
   const types = [
@@ -3417,6 +3422,7 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
     { key: "brokerage", label: "Brokerage", color: ACCOUNT_TYPE_COLORS.brokerage, value: eff.taxable },
     { key: "cash", label: "Cash", color: ACCOUNT_TYPE_COLORS.cash, value: eff.cashSavings },
     ...(homeValue > 0 ? [{ key: "home", label: "Home", color: ACCOUNT_TYPE_COLORS.home, value: homeValue }] : []),
+    ...(cryptoUsd > 0 ? [{ key: "crypto", label: "Crypto", color: ACCOUNT_TYPE_COLORS.crypto, value: cryptoUsd }] : []),
   ];
 
   return (
@@ -3432,6 +3438,7 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
         ))} />
       </MoneyHead>
       <NetWorthLine history={history} today={netWorth} fmtMoney={fmtMoney} />
+      {onCryptoUsd && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoUsd} />}
     </div>
   );
 }
@@ -6024,9 +6031,19 @@ export default function Dashboard() {
   // One net worth row per day, written once the plan and the banks have loaded
   // (a figure taken earlier would leave connected accounts out). A changed
   // figure later the same day adds a row; the line keeps the day's last one.
-  const netWorthToday = fullNetWorth({ k401, rothIRA, taxable, cashSavings, totalDebt, mortgageBalance, homeValue, plaidAccounts });
+  // Coinbase view-only balance (USD); null until asked, so the snapshot waits for it.
+  const [cryptoUsd, setCryptoUsd] = useState<number | null>(null);
   useEffect(() => {
-    if (profileLoading || !banksLoaded || nwHistory === null || !userId) return;
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) { setCryptoUsd(0); return; }
+      const r = await fetch("/api/coinbase", { headers: { Authorization: `Bearer ${session.access_token}` } }).catch(() => null);
+      const d = r?.ok ? await r.json().catch(() => null) : null;
+      setCryptoUsd(d?.connected ? Number(d.balance_usd) || 0 : 0);
+    });
+  }, []);
+  const netWorthToday = fullNetWorth({ k401, rothIRA, taxable, cashSavings, totalDebt, mortgageBalance, homeValue, plaidAccounts, cryptoUsd: cryptoUsd ?? 0 });
+  useEffect(() => {
+    if (profileLoading || !banksLoaded || nwHistory === null || !userId || cryptoUsd === null) return;
     const today = new Date().toISOString().slice(0, 10);
     const last = nwHistory[nwHistory.length - 1];
     if (last && last.captured_at.slice(0, 10) === today && Math.round(Number(last.net_worth)) === Math.round(netWorthToday)) return;
@@ -6042,7 +6059,7 @@ export default function Dashboard() {
       const e = effectiveBalances({ k401, rothIRA, taxable, cashSavings, plaidAccounts });
       return e.k401 + e.rothIRA + e.taxable + e.cashSavings;
     }
-  }, [profileLoading, banksLoaded, nwHistory, userId, netWorthToday]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [profileLoading, banksLoaded, nwHistory, userId, netWorthToday, cryptoUsd]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Show onboarding modal for new users (income=0, never dismissed)
   useEffect(() => {
@@ -6609,6 +6626,7 @@ export default function Dashboard() {
                   displayCurrency={defaultCurrency}
                   displayRates={rates}
                   plaidAccounts={plaidAccounts}
+                  cryptoUsd={cryptoUsd ?? 0} onCryptoUsd={setCryptoUsd}
                 />
                 <AssetsTab focusBankSetup={bankSetupRequested} accountShares={accountShares} onShareToggle={setAccountShared}
                   totalDebt={totalDebt} mortgageBalance={mortgageBalance}
