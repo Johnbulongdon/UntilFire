@@ -16,7 +16,7 @@ import { billCategories, budgetFor, splitBudget } from '@/lib/budget-split'
  * is answered (filed, or a flag resolved); the rest are answered with an ack
  * saved in the FIRE profile beside the finished days.
  */
-export type TodayKind = 'big' | 'flag' | 'category' | 'need' | 'sorted' | 'backlog' | 'bill' | 'billcheck' | 'payday' | 'story' | 'goal' | 'manual' | 'setup' | 'lease' | 'renttag'
+export type TodayKind = 'big' | 'flag' | 'category' | 'need' | 'sorted' | 'backlog' | 'bill' | 'paid' | 'billcheck' | 'payday' | 'story' | 'goal' | 'manual' | 'setup' | 'lease' | 'renttag'
 
 export interface Filing { category: string; sub_category: string | null; need: 'need' | 'want' }
 
@@ -31,6 +31,8 @@ export interface TodayItem {
   /** Big one: what went over and where the money could come from. */
   over?: { category: string; by: number; from: string | null }
   bill?: { id: string; description: string; amount: number; iso: string }
+  /** "Did you pay X?" (D-152): a bill whose due date passed with no payment found. */
+  paid?: { bill: Bill; due: string }
   goal?: Goal
   /** Payday: the pay that came in; backlog: how many more; sorted: how many were sorted. */
   amount?: number
@@ -52,6 +54,14 @@ export const PRO_KINDS: TodayKind[] = ['big']
 
 const MAX_FILING = 6
 const FLAG_KINDS: FlagKind[] = ['card_payment', 'duplicate', 'large']
+
+/** "Not yet" on "Did you pay X?" waits this many days before asking again (D-152). */
+export const PAID_ASK_WAIT = 3
+export const paidAskKey = (billId: string, due: string, day: string) => `paidask:${billId}:${due}:${day}`
+export function paidAskWaiting(acked: Set<string>, billId: string, due: string, day: string): boolean {
+  for (let n = 0; n < PAID_ASK_WAIT; n++) if (acked.has(paidAskKey(billId, due, addDays(day, -n)))) return true
+  return false
+}
 
 export const addDays = (iso: string, n: number) => {
   const d = new Date(`${iso}T12:00:00`)
@@ -173,6 +183,18 @@ export function todayItems(data: AccountData, progress: TodayProgress, now = new
     if (e.type !== 'expense' || e.iso !== addDays(day, 1)) continue
     const key = `bill:${e.billId}:${e.iso}`
     if (!acked.has(key)) out.push({ key, kind: 'bill', bill: { id: e.billId, description: e.description, amount: Math.abs(e.amount), iso: e.iso } })
+  }
+
+  // "Did you pay X?" (D-152): a due date before the list's day with no payment
+  // the bank shows (lib/bills unpaid), so paid in cash or from an account that
+  // isn't linked. "Not yet" waits PAID_ASK_WAIT days. The website's keys (lib/today-web).
+  for (const b of data.bills) {
+    if (b.transaction_type !== 'expense' || !b.due_date || b.due_date >= day) continue
+    const due = b.due_date.slice(0, 10)
+    if (paidAskWaiting(acked, b.id, due, day)) continue
+    const at = new Date(`${due}T00:00:00`)
+    if (unpaid(upcoming([b], 0, at).filter(e => e.iso === due), data.bills, data.transactions).length === 0) continue
+    out.push({ key: paidAskKey(b.id, due, day), kind: 'paid', paid: { bill: b, due } })
   }
 
   // Payday plan (D-150): pay came in, so the cash gets a job until the next payday.

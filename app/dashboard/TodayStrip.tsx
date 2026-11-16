@@ -8,7 +8,7 @@ import { payLanded, paydayDateLabel, paydayReward, type PaydayPart, type PaydayP
 import { isRent, type LeaseDecision } from "@/lib/lease";
 import { merchantKey } from "@/lib/merchant-memory";
 import { readMerchantRules, type MerchantRule } from "@/lib/merchant-rules";
-import { occurrences, type Bill } from "@/lib/spend-forecast";
+import { markPaid, occurrences, type Bill } from "@/lib/spend-forecast";
 import DoneCheck from "./DoneCheck";
 
 const mono: React.CSSProperties = { fontFamily: "var(--uf-font-mono)", fontVariantNumeric: "tabular-nums" };
@@ -78,7 +78,8 @@ function useTodayData(userId: string | undefined, toUsd: (amount: number, curren
 export type TodayWrite =
   | { id: string; need: "need" | "want" }
   | { lease: string; decision: LeaseDecision }
-  | { renttag: "Rent" | "Mortgage" };
+  | { renttag: "Rent" | "Mortgage" }
+  | { paid: string };
 
 /** What the payday plan needs from Home (D-150): the repeating paychecks, and the plan for a pay that landed. */
 export interface PaydayFacts {
@@ -89,9 +90,11 @@ export interface PaydayFacts {
   plan: (pay: number) => PaydayPlan | null;
 }
 
-export default function TodayStrip({ userId, bills, payday, story = null, perDay, stretch = null, fmt, toUsd, onOpen, onWhatIf, onOpenNeeds, onOpenPlan, onOpenStory }: {
+export default function TodayStrip({ userId, bills, onBillPaid, payday, story = null, perDay, stretch = null, fmt, toUsd, onOpen, onWhatIf, onOpenNeeds, onOpenPlan, onOpenStory }: {
   userId?: string;
   bills: Bill[];
+  /** "Yes, I paid" on "Did you pay X?" (D-152) wrote this to the bill, so Home can move it on. */
+  onBillPaid?: (id: string, patch: { due_date: string } | { completed_at: string }) => void;
   payday?: PaydayFacts | null;
   /** Last month's story, when there is one (D-151): its month and name. */
   story?: { month: string; monthName: string } | null;
@@ -167,6 +170,14 @@ export default function TodayStrip({ userId, bills, payday, story = null, perDay
       if (tx.error || eb.error) { console.error("[today] retag", tx.error ?? eb.error); return; }
       nextOld = false;
       setOldRentTag(false);
+    } else if (write && "paid" in write) {
+      // Marked paid with no transaction (D-152), the same update as Calendar's Mark paid.
+      const bill = bills.find((b) => b.id === write.paid);
+      if (!bill) return;
+      const patch = markPaid(bill, new Date().toISOString());
+      const { error } = await supabase.from("expected_payments").update(patch).eq("id", write.paid).eq("user_id", userId);
+      if (error) { console.error("[today] mark paid", error); return; }
+      onBillPaid?.(write.paid, patch);
     }
     // A sorted spend leaves by its tag; everything else is acked, which also stops a second ask the same stage.
     const acks = write && "need" in write ? progress.acks : [...progress.acks, key];
@@ -174,7 +185,7 @@ export default function TodayStrip({ userId, bills, payday, story = null, perDay
     const next = { acks, done: left.length === 0 ? [...progress.done, list.day] : progress.done };
     setProgress(next);
     await saveProgress(userId, next);
-  }, [userId, progress, list, rows, leases, oldRentTag, bills, shopRules, sorted, pay, story, setProgress, setRows, setLeases, setOldRentTag, setShopRules]);
+  }, [userId, progress, list, rows, leases, oldRentTag, bills, shopRules, sorted, pay, story, onBillPaid, setProgress, setRows, setLeases, setOldRentTag, setShopRules]);
 
   // Nothing to answer: opening the day counts it (D-108).
   const quiet = progress && list ? quietDayToMark(progress.done, list.items.length) : null;
@@ -338,6 +349,20 @@ export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer,
                   <span style={{ display: "flex", gap: 8 }}>
                     <Button size="sm" onClick={() => onAnswer(item.key, { id: item.row.id, need: "need" })}>Need</Button>
                     <Button size="sm" onClick={() => onAnswer(item.key, { id: item.row.id, need: "want" })}>Want</Button>
+                  </span>
+                </>
+              )}
+              {item.kind === "paid" && (
+                <>
+                  <span style={{ display: "grid", gap: 2 }}>
+                    <span className="uf-t-small" style={muted}>Due {new Date(`${item.due}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })} · no payment found</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700 }}>
+                      <Icon name="calendar" size={18} />Did you pay {item.label}? <span style={mono}>{fmt(item.usd)}</span>
+                    </span>
+                  </span>
+                  <span style={{ display: "flex", gap: 8 }}>
+                    <Button size="sm" onClick={() => onAnswer(item.key, { paid: item.billId })}>Yes, I paid</Button>
+                    <Button size="sm" variant="ghost" onClick={() => onAnswer(item.key)}>Not yet</Button>
                   </span>
                 </>
               )}

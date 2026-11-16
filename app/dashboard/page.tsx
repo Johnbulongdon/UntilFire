@@ -749,7 +749,7 @@ function TransactionHistoryNotice({ status }: { status: "loading" | "error" }) {
   );
 }
 
-function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, mortgageMonthly, growthRate, withdrawalRate, actuals: _actuals = {}, actualIncome = 0, actualExpenses = 0, cityName = "", prevIncome = 0, prevExpenses = 0, userName = "", displayCurrency, displayRates, plaidAccounts = [], retirementCityCol = 0, retirementCityName = "", lifestyleMultiplier = 1.0, fireAge = 0, nwSnapshots = [], recentTransactions = [], plaidHoldings = [], budgetMode = "manual", histMonthsCount = 0, userJoinedAt = "", freeResult = null, bills = [], onOpenFreeToSpend, onOpenNeeds, monthlyNeedsExpenses, monthlyWorkCosts, taxEnabled = false, retirementTaxRate = 0, rothPct = 0, contributionFacts, onTabChange, onOpenCompare, onFreedomDateChange, plan, spendToggles = {}, homeValue = 0, spreadCategories = [], coastRetireAge = 60, budget = {}, expectedRows = [], onExpectedAdded, onSetupStep, transactionHistory, onOpenTransactions, hasUpcomingPayday, spendingAccounts, onSpendToggle, onOpenBankSetup }: {
+function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, mortgageMonthly, growthRate, withdrawalRate, actuals: _actuals = {}, actualIncome = 0, actualExpenses = 0, cityName = "", prevIncome = 0, prevExpenses = 0, userName = "", displayCurrency, displayRates, plaidAccounts = [], retirementCityCol = 0, retirementCityName = "", lifestyleMultiplier = 1.0, fireAge = 0, nwSnapshots = [], recentTransactions = [], plaidHoldings = [], budgetMode = "manual", histMonthsCount = 0, userJoinedAt = "", freeResult = null, bills = [], onOpenFreeToSpend, onOpenNeeds, monthlyNeedsExpenses, monthlyWorkCosts, taxEnabled = false, retirementTaxRate = 0, rothPct = 0, contributionFacts, onTabChange, onOpenCompare, onFreedomDateChange, plan, spendToggles = {}, homeValue = 0, spreadCategories = [], coastRetireAge = 60, budget = {}, expectedRows = [], onExpectedAdded, onBillPaid, onSetupStep, transactionHistory, onOpenTransactions, hasUpcomingPayday, spendingAccounts, onSpendToggle, onOpenBankSetup }: {
   spendingAccounts: SpendAccount[];
   onSpendToggle: (id: string, on: boolean) => void;
   onOpenBankSetup: () => void;
@@ -803,6 +803,8 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
   budget?: Record<string, unknown>;
   expectedRows?: { transaction_type: string; recurrence?: string | null }[];
   onExpectedAdded?: (rows: AddedExpected[]) => void;
+  /** Today's "Yes, I paid" (D-152) wrote this to a bill. */
+  onBillPaid?: (id: string, patch: { due_date: string } | { completed_at: string }) => void;
   onSetupStep?: (step: SetupStepId) => void;
 }) {
 
@@ -1759,6 +1761,7 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
         <TodayStrip
           userId={userId}
           bills={bills}
+          onBillPaid={onBillPaid}
           payday={paydayFacts}
           perDay={safeToday.today}
           stretch={safeToday.stretch}
@@ -6561,6 +6564,7 @@ export default function Dashboard() {
                 budget={expenses}
                 expectedRows={committedRows}
                 onExpectedAdded={(rows) => setCommittedRows((prev) => [...prev, ...rows])}
+                onBillPaid={(id, patch) => setCommittedRows((prev) => "completed_at" in patch ? prev.filter((x) => x.id !== id) : prev.map((x) => (x.id === id ? { ...x, ...patch } : x)))}
                 onSetupStep={(step) => {
                   if (step === "income") setTab("income");
                   else if (step === "bank") setTab("assets");
