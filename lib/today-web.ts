@@ -4,7 +4,8 @@
  * lib/payday-plan), last month's story once it is ready (D-151,
  * lib/month-story), the one-time "We sorted your buys" and
  * need or want on a spend from a shop that sells both (D-106), a bill
- * due tomorrow, the lease's "Stay or move?" (lib/lease.ts) and the one-time Rent
+ * due tomorrow, "Did you pay X?" the day after a bill's due date passes with
+ * no payment found (D-152), the lease's "Stay or move?" (lib/lease.ts) and the one-time Rent
  * or Mortgage question. Safe to spend today is shown beside the list, not asked
  * (D-108); a day with nothing to answer counts once it is opened. Keys and the saved
  * progress are the phone's (mobile/src/lib/today.ts), so an answer on one
@@ -30,7 +31,22 @@ export type WebTodayItem =
   | { key: string; kind: "renttag" }
   | { key: string; kind: "sorted"; count: number }
   | { key: string; kind: "need"; row: TodayRow }
-  | { key: string; kind: "bill"; label: string; usd: number; iso: string };
+  | { key: string; kind: "bill"; label: string; usd: number; iso: string }
+  | { key: string; kind: "paid"; billId: string; label: string; usd: number; due: string };
+
+/** "Not yet" on "Did you pay X?" waits this many days before asking again (D-152). */
+export const PAID_ASK_WAIT = 3;
+
+/**
+ * "Did you pay X?" (D-152): the key for a bill's due date on the list's day.
+ * "Not yet" acks it; any ack in the last PAID_ASK_WAIT days stops a new ask.
+ * The phone's rule (mobile/src/lib/today.ts), so an answer on one counts on both.
+ */
+export const paidAskKey = (billId: string, due: string, day: string) => `paidask:${billId}:${due}:${day}`;
+export function paidAskWaiting(acked: Set<string>, billId: string, due: string, day: string): boolean {
+  for (let n = 0; n < PAID_ASK_WAIT; n++) if (acked.has(paidAskKey(billId, due, addDays(day, -n)))) return true;
+  return false;
+}
 
 /** The strip shows at most this many spends to sort; the phone has the rest. */
 const MAX_NEED = 2;
@@ -97,6 +113,14 @@ export function webTodayItems({ rows, bills, progress, leases = [], oldRentTag =
     if (!b.id || occurrences(b, tomorrow, tomorrow).length === 0) continue;
     const key = `bill:${b.id}:${tomorrow}`;
     if (!acked.has(key)) out.push({ key, kind: "bill", label: b.description || "A bill", usd: b.usd, iso: tomorrow });
+  }
+
+  // A due date that passed with no payment found: cash or an account that
+  // isn't linked. Bills here already moved past payments the bank shows
+  // (Home's homeBills), so a due date before the list's day is still owed.
+  for (const b of bills) {
+    if (!b.id || b.due >= day || paidAskWaiting(acked, b.id, b.due, day)) continue;
+    out.push({ key: paidAskKey(b.id, b.due, day), kind: "paid", billId: b.id, label: b.description || "A bill", usd: b.usd, due: b.due });
   }
   return { day, items: out };
 }

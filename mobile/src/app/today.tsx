@@ -19,7 +19,7 @@ import { proForSale } from '@/lib/native-build'
 import { money, moneyIn } from '@/lib/format'
 import { haptic } from '@/lib/haptics'
 import { categoryOf } from '@/lib/money-data'
-import { answerLease, deleteBill, fileTransactions, resolveFlag, retagRentOrMortgage, saveBill, saveBudget, saveFireProfile, saveMerchantRule } from '@/lib/mutations'
+import { answerLease, deleteBill, fileTransactions, markBillPaid, resolveFlag, retagRentOrMortgage, saveBill, saveBudget, saveFireProfile, saveMerchantRule } from '@/lib/mutations'
 import { defaultNeed } from '@/lib/review'
 import { addDays, monthCount, quietDayToMark, saveTodayProgress, todayItems, type TodayItem } from '@/lib/today'
 import { setTodayReminder } from '@/lib/today-reminder'
@@ -327,6 +327,14 @@ function cardFor(item: TodayItem, h: {
     case 'bill':
       return { eyebrow: 'Tomorrow', title: `${item.bill!.description} is due`, amount: money(item.bill!.amount), sub: 'Just so it isn\'t a surprise.',
         choices: [{ label: 'Got it', onPress: () => h.ack(item) }] }
+    case 'paid': {
+      // Marked paid with no transaction (D-152), the same update as Calendar's Mark paid.
+      const { bill, due } = item.paid!
+      return { eyebrow: `Due ${new Date(`${due}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`, title: `Did you pay ${bill.description}?`,
+        amount: moneyIn(Math.abs(bill.amount), bill.currency), sub: 'We didn\'t find a payment. Maybe you paid in cash or from another account.',
+        choices: [{ label: 'Yes, I paid', onPress: () => h.run(item, () => markBillPaid(bill)) },
+          { label: 'Not yet', kind: 'quiet', onPress: () => h.ack(item) }] }
+    }
     case 'billcheck': {
       const { bill, change, amount } = item.check!
       if (change === 'price') return { eyebrow: 'A bill changed', title: `${bill.description} is now ${moneyIn(amount!, bill.currency)}`, sub: `Your bill says ${moneyIn(Math.abs(bill.amount), bill.currency)}.`,

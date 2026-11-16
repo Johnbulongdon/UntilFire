@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-16 — "Did you pay?" for bills paid in cash (pending rollout)
+
+- When a bill's due date passes and the app finds no payment for it (paid in cash or from an account that isn't linked), Today asks "Did you pay Rent?". "Yes, I paid" moves the bill to its next date, the same as Mark paid, with no made-up transaction, so Until payday and Safe to spend stop counting it. "Not yet" asks again in three days. Website and phone.
+
 ## 2026-11-13 — Free days dots as a small calendar (pending rollout)
 
 - The dots for your free days are now grouped into twelve small months, seven dots a row, so each row is a week and you can see how far into the year your money already reaches. Same number of days as before; only the arrangement changed. On Home and in your month story, website and phone.
