@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui";
 import FreeDaysDots from "./FreeDaysDots";
 import { freeDaysLabel, freeNextLabel, freeTimeMore, type FreeDays } from "@/lib/freedom-progress";
@@ -61,7 +62,9 @@ export default function MonthStory({ story, free, freedomLabel, fmt, categoryLab
     : page === "hours" ? { eyebrow: "Put into savings, it pays for", big: freeTimeMore(story.hours)!, sub: "of every year" }
     : { eyebrow: "Your money already pays for", big: freeDaysLabel(free!), sub: "of every year" };
 
-  return (
+  // Portal to <body>: Home's cards animate with transform, which would pin a
+  // fixed overlay inside the card instead of over the whole screen.
+  return createPortal(
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 10000, background: "var(--uf-scrim)", display: "flex", alignItems: "center", justifyContent: "center", padding: "var(--uf-s4)" }}>
       <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Your ${story.monthName} story`} onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => { if (e.key === "Escape") onClose(); else if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") back(); }}
@@ -112,6 +115,7 @@ export default function MonthStory({ story, free, freedomLabel, fmt, categoryLab
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
