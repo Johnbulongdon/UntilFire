@@ -181,7 +181,7 @@ export default function SpendCard({ transactions, range, today, toUSD, fmt, expe
   // Big bills in a one-month view get a small name tag at their step.
   const billTags = useMemo(() => budgetMonth == null || range.months.length !== 1 ? [] : budgetBills
     .filter((b) => b.usd >= budgetMonth * 0.1)
-    .flatMap((b) => occurrences(b, range.start, range.end).map((d) => ({ day: Number(d.slice(8, 10)) - 1, label: (b.description || billCategory(b) || "Bill").slice(0, 12), usd: b.usd })))
+    .flatMap((b) => occurrences(b, range.start, range.end).map((d) => ({ day: Number(d.slice(8, 10)) - 1, label: (b.description || billCategory(b) || "Bill"), usd: b.usd })))
     .sort((a, b) => b.usd - a.usd).slice(0, 3), [budgetMonth, budgetBills, range]);
   // While the month runs, "On track for" is a forecast, so the not-budgeted
   // part is one too: the forecast less the budgeted forecast. Using spending
