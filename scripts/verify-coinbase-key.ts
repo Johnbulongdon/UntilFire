@@ -2,7 +2,7 @@
 // signs a well-formed JWT, and round-trips the encrypted key.
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { buildJwt, cleanKey, decryptKey, encryptKey, permissionProblem, valueAccountsUsd } from "../lib/coinbase.ts";
+import { buildJwt, cleanKey, decryptKey, encryptKey, permissionProblem, valueAccountsUsd, getPortfolioUsd } from "../lib/coinbase.ts";
 
 assert.equal(permissionProblem({ can_view: true, can_trade: false, can_transfer: false }), null);
 assert.equal(permissionProblem({ can_view: true, can_trade: true, can_transfer: false }), "can_trade");
@@ -41,7 +41,18 @@ assert.deepEqual(decryptKey(blob), ed);
 assert.equal(Math.round(valueAccountsUsd([
   { currency: "BTC", available_balance: { value: "0.5" }, hold: { value: "0.5" } },
   { currency: "USD", available_balance: { value: "100" } },
-  { currency: "XYZ", available_balance: { value: "9" } },
 ], { BTC: "0.00001" })), 100100);
 
+assert.throws(()=>valueAccountsUsd([{currency:"XYZ",available_balance:{value:"9"}}],{}),/incomplete_valuation/);
 console.log("coinbase key: ok");
+
+const originalFetch=globalThis.fetch;
+try {
+ globalThis.fetch=async()=>Response.json({accounts:[{currency:'USD',available_balance:{value:'10'}}],has_next:true});
+ await assert.rejects(()=>getPortfolioUsd(ed),/incomplete_valuation/);
+ globalThis.fetch=async()=>Response.json({accounts:[],has_next:true,cursor:'more'});
+ await assert.rejects(()=>getPortfolioUsd(ed),/incomplete_valuation/);
+ globalThis.fetch=async()=>Response.json({unexpected:true});
+ await assert.rejects(()=>getPortfolioUsd(ed),/incomplete_valuation/);
+ assert.throws(()=>valueAccountsUsd([{currency:'BTC',available_balance:{value:'invalid'}}],{BTC:'1'}),/incomplete_valuation/);
+} finally { globalThis.fetch=originalFetch; }

@@ -314,8 +314,9 @@ export function HomeCardPrompt({ description, action }: { description: string; a
   );
 }
 
-export function GlanceRow({ netWorth, invested, safety, savingsRate, fmt, onNetWorth, onSafety, onSavings, safetySetup, savingsSetup, usAverage = true, dividends = null, onDividends }: {
+export function GlanceRow({ netWorthComplete = true, netWorth, invested, safety, savingsRate, fmt, onNetWorth, onSafety, onSavings, safetySetup, savingsSetup, usAverage = true, dividends = null, onDividends }: {
   netWorth: number | null;
+  netWorthComplete?: boolean;
   /** Dividends a month against repeating bills (lib/dividend-cover.ts); null hides the tile, so only people paid a dividend see it. */
   dividends?: { monthly: number; bills: number; pct: number } | null;
   onDividends?: () => void;
@@ -347,12 +348,13 @@ export function GlanceRow({ netWorth, invested, safety, savingsRate, fmt, onNetW
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(220px, 100%), 1fr))" }}>
         <button type="button" onClick={onNetWorth} aria-label={netWorth == null ? undefined : "Net worth, open Money"} style={cell}>
           <TileHead label="Net worth" to="money" />
-          {netWorth == null ? <HomeCardPrompt description="Add your account balances." action="Add balances" /> : <>
+          {netWorth == null ? <HomeCardPrompt description={netWorthComplete ? "Add your account balances." : "Some balances could not be loaded."} action={netWorthComplete ? "Add balances" : "Review accounts"} /> : <>
           <b style={{ ...mono, fontSize: 22, color: netWorth < 0 ? "var(--uf-neg-ink)" : "var(--uf-ink)" }}>{fmt(netWorth)}</b>
+          {!netWorthComplete && <span className="uf-t-small" style={{color:"var(--uf-warn-ink)"}}>Balance incomplete or out of date</span>}
           <span style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             {change != null && (
               <span className="uf-t-small" style={{ ...mono, color: change >= 0 ? "var(--uf-pos-ink)" : "var(--uf-neg-ink)" }}>
-                {change >= 0 ? "▲" : "▼"} {fmt(Math.abs(change))} invested
+                {change >= 0 ? "▲" : "▼"} {fmt(Math.abs(change))} net worth
               </span>
             )}
             {invested.length >= 2 && <Sparkline values={invested} />}

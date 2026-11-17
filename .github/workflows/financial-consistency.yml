@@ -12,6 +12,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:financial-consistency
+      - run: npm run test:net-worth-audit
+      - run: npm run test:coinbase-key
       - run: npm run test:money-rules
       - run: npm run test:safety-cash
       - run: npm run test:plan-freedom-date

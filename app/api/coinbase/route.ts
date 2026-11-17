@@ -22,10 +22,11 @@ export async function GET(req: NextRequest) {
   const user = await userFrom(req);
   if (!user) return unauthorized();
   const admin = adminClient();
-  const { data: row } = await admin.from("coinbase_connections")
+  const { data: row, error: readError } = await admin.from("coinbase_connections")
     .select("key_ciphertext, portfolio_uuid, balance_usd, last_synced_at, last_error")
     .eq("user_id", user.id).maybeSingle();
-  if (!row) return NextResponse.json({ connected: false });
+  if (readError) return NextResponse.json({ error: "unavailable" }, { status: 503 });
+  if (!row) return NextResponse.json({ connected: false, balance_usd: 0, valuation_complete: true });
 
   let { balance_usd, last_synced_at, last_error } = row;
   const stale = !last_synced_at || Number(balance_usd) === 0 || last_error !== null || Date.now() - new Date(last_synced_at).getTime() > STALE_MS;
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
     }
     await admin.from("coinbase_connections").update({ balance_usd, last_synced_at, last_error }).eq("user_id", user.id);
   }
-  return NextResponse.json({ connected: true, balance_usd: Number(balance_usd) || 0, last_synced_at, needs_reconnect: last_error === "reconnect" });
+  return NextResponse.json({ connected: true, balance_usd: last_synced_at ? Number(balance_usd) : null, last_synced_at, valuation_complete: !!last_synced_at && !last_error, sync_error: !!last_error, needs_reconnect: last_error === "reconnect" });
 }
 
 /** Connect: check the key is view-only, then store it encrypted. */
@@ -73,16 +74,17 @@ export async function POST(req: NextRequest) {
     portfolio_uuid: perms.portfolio_uuid,
     balance_usd: balance,
     last_synced_at: synced,
-    last_error: null,
+    last_error: synced ? null : "unavailable",
   }, { onConflict: "user_id" });
   if (error) return NextResponse.json({ error: "save_failed" }, { status: 500 });
-  return NextResponse.json({ connected: true, balance_usd: balance });
+  return NextResponse.json({ connected: true, balance_usd: synced ? balance : null, last_synced_at: synced, valuation_complete: !!synced, sync_error: !synced });
 }
 
 /** Disconnect: delete the stored key. */
 export async function DELETE(req: NextRequest) {
   const user = await userFrom(req);
   if (!user) return unauthorized();
-  await adminClient().from("coinbase_connections").delete().eq("user_id", user.id);
-  return NextResponse.json({ connected: false });
+  const { error } = await adminClient().from("coinbase_connections").delete().eq("user_id", user.id);
+  if (error) return NextResponse.json({ error: "unavailable" }, { status: 503 });
+  return NextResponse.json({ connected: false, balance_usd: 0, valuation_complete: true });
 }

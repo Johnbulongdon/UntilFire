@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-17 — Net worth audit repairs (local, pending rollout)
+
+- Unknown Coinbase values remain unknown; failed refreshes preserve last confirmed balances and block new net-worth history points. Missing rates and truncated account reads fail valuation rather than silently reducing the total.
+- Website and phone share net-worth arithmetic and include Coinbase, with incomplete-value notices. Home and phone Net Worth charts use net-worth history. Negative asset balances remain visible in the breakdown.
+- No historical rows were rewritten and no production records were changed during implementation.
+
+
 ## 2026-11-17 — Home and Net Worth use the same total
 
 - Home now receives the shared net-worth total, including Coinbase, instead of calculating a separate total without crypto. Regression checks cover crypto inclusion and the Home data path. No account records or projection assumptions changed.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import * as netWorth from '../lib/net-worth-total.ts';
 import * as currency from '../lib/account-currency.ts';
 import * as cash from '../lib/freedom-cash.ts';
 import * as shares from '../lib/account-share.ts';
@@ -15,7 +16,7 @@ const check=(name,fn)=>tests.push({name,fn});
 const load=(file,mocks={},names)=>{
  let code=readFileSync(file,'utf8');
  if(names){const ast=ts.createSourceFile(file,code,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);code=ast.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.includes(n.name?.text)).map(n=>n.getText(ast)).join('\n')+'\n'+names.map(n=>'exports.'+n+'='+n+';').join('\n');}
- const exports={};vm.runInNewContext(ts.transpileModule(code,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,Date,Math,console,connectedBalance:currency.connectedBalance,connectedDebt:currency.connectedDebt,...cash,...shares,require:id=>{if(!(id in mocks))throw Error('Unexpected import '+id);return mocks[id]}});return exports;
+ const exports={};vm.runInNewContext(ts.transpileModule(code,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,Date,Math,console,connectedBalance:currency.connectedBalance,connectedDebt:currency.connectedDebt,...cash,...shares,...netWorth,require:id=>{if(!(id in mocks))throw Error('Unexpected import '+id);return mocks[id]}});return exports;
 };
 const balances=load('mobile/src/lib/balances.ts',{'@/engine':{...cash,...shares},'@engine/account-currency.ts':currency});
 const web=load('app/dashboard/page.tsx',{},['normalizePlaidSubtype','isRetirementInvestmentAccount','isBrokerageInvestmentAccount','effectiveBalances','effectiveDebts','fullNetWorth','calcProjection','exactFreedomDateFrom']);
@@ -26,10 +27,16 @@ check('net worth includes crypto once without changing other balances',()=>{
 });
 check('Home receives the canonical Net Worth total, including crypto-only accounts',()=>{
  const source=readFileSync('app/dashboard/page.tsx','utf8');
- assert.ok(source.includes('<DashTab currentNetWorth={netWorthToday}'));
- assert.ok(source.includes('function DashTab({ currentNetWorth,'));
+ assert.ok(source.includes('currentNetWorth={netWorthToday} homeValue='));
+ assert.ok(source.includes('netWorthComplete = false, currentNetWorth,'));
  assert.ok(source.includes('const hasBalanceInputs = currentNetWorth !== 0 ||'));
  assert.ok(!source.includes('const currentNetWorth = ownedNow.'));
+});
+const phoneNetWorth=load('mobile/src/lib/net-worth.ts',{'@engine/net-worth-total.ts':netWorth});
+check('phone and website net worth agree including crypto and negative assets',()=>{
+ const input={k401:1000,rothIRA:0,taxable:-300,cashSavings:4000,totalDebt:500,mortgageBalance:1200,homeValue:2000,plaidAccounts:[],cryptoUsd:1493.33};
+ const value=phoneNetWorth.netWorthOf({balances:input,debts:{otherDebt:500,mortgage:1200,cards:0},typed:{homeValue:2000},coinbase:{connected:true,balance_usd:1493.33,last_synced_at:'2026-11-17',valuation_complete:true}});
+ assert.equal(value.netWorth,web.fullNetWorth(input));assert.equal(value.assetTotal-value.owedTotal,value.netWorth);assert.equal(value.complete,true);
 });
 const mobile=load('mobile/src/lib/projection.ts',{'@/engine':{REAL_RETURN:.069},'@engine/release-gates.ts':{TAX_ESTIMATES_AVAILABLE:false},'@engine/freedom-cash.ts':cash});
 // Extracted engine globals (release gate and default return) are injected through a tiny prefix below.

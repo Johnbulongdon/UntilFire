@@ -43,6 +43,7 @@ export default function NetWorth() {
         </View>
       </Card>
 
+      {!nw.complete && <Text className="text-[13px] text-ink-2">Net worth is incomplete or uses an older Coinbase balance. Pull to refresh.</Text>}
       <History data={data} />
       <EmergencyFund data={data} />
 
@@ -98,7 +99,7 @@ export default function NetWorth() {
 
 /** Invested money over time, from the snapshots the website and app record on each change. */
 function History({ data }: { data: AccountData }) {
-  const points = data.snapshots
+  const points = data.netWorthHistory ?? []
   if (points.length < 2) return null
   const values = points.map(p => p.value)
   const min = Math.min(...values), max = Math.max(...values)
@@ -107,7 +108,7 @@ function History({ data }: { data: AccountData }) {
   const since = new Date(points[0].at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
   return (
     <Card>
-      <Label>Invested over time</Label>
+      <Label>Net worth over time</Label>
       <Text className="mt-1 text-[14px] text-ink-2">
         <Text className={`font-mono text-[14px] ${change >= 0 ? 'text-teal-deep' : 'text-neg-ink'}`}>{change >= 0 ? '+' : '−'}{compactMoney(Math.abs(change))}</Text> since {since}
       </Text>

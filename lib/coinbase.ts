@@ -83,11 +83,15 @@ export function valueAccountsUsd(accounts: Account[], usdRates: Record<string, s
   let total = 0;
   for (const a of accounts) {
     const cur = (a.currency ?? a.available_balance?.currency ?? "").toUpperCase();
-    const qty = (Number(a.available_balance?.value) || 0) + (Number(a.hold?.value) || 0);
-    if (!cur || qty === 0) continue;
+    const available = Number(a.available_balance?.value ?? 0), held = Number(a.hold?.value ?? 0);
+    if (!Number.isFinite(available) || !Number.isFinite(held)) throw new Error("incomplete_valuation");
+    const qty = available + held;
+    if (qty === 0) continue;
+    if (!cur) throw new Error("incomplete_valuation");
     if (cur === "USD") { total += qty; continue; }
     const perUsd = Number(usdRates[cur]); // units of cur for 1 USD
-    if (perUsd > 0) total += qty / perUsd;
+    if (!Number.isFinite(perUsd) || perUsd <= 0) throw new Error("incomplete_valuation");
+    total += qty / perUsd;
   }
   return total;
 }
@@ -100,8 +104,11 @@ export async function getPortfolioUsd(k: CoinbaseKey, _portfolioUuid?: string): 
     const d = await get<{ accounts?: Account[]; has_next?: boolean; cursor?: string }>(
       k, `/api/v3/brokerage/accounts?limit=250${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
     );
-    accounts.push(...(d.accounts ?? []));
-    if (!d.has_next || !d.cursor) break;
+    if (!Array.isArray(d.accounts)) throw new Error("incomplete_valuation");
+    accounts.push(...d.accounts);
+    if (!d.has_next) break;
+    if (!d.cursor) throw new Error("incomplete_valuation");
+    if (i === 9) throw new Error("incomplete_valuation");
     cursor = d.cursor;
   }
   const r = await fetch(`https://${API_HOST}/v2/exchange-rates?currency=USD`, { cache: "no-store" });
