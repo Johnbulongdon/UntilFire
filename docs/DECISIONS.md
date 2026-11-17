@@ -3709,3 +3709,8 @@ John paid a bill in cash or from an unlinked account; with no matching transacti
 ### D-153 — Coinbase through a pasted view-only key (16 November 2026)
 
 Coinbase no longer offers OAuth apps from account settings (John checked: Settings → API only makes personal API keys), and the developer portal has no OAuth client page. Decision (John approved "build it"): users paste a key they made in their own Coinbase account. The server calls Coinbase's key permissions endpoint and accepts the key only if it can view and cannot trade or transfer. The key is stored AES-256-GCM encrypted (`COINBASE_KEY_ENC_SECRET`, server only) in `coinbase_connections`, which the browser cannot read. Only GET requests are ever sent. The total portfolio value (USD, Coinbase prices) joins net worth as Crypto on the website. **Revisit:** apply to Coinbase for OAuth access and replace the paste flow if granted; phone app, per-coin holdings and freedom-date use of crypto are not built.
+
+
+### Recurring payment matching amendment (17 November 2026)
+
+User-authorized replacement of the date and amount thresholds in D-148: normalized merchant, within seven days either side and twenty percent of the expected amount. Dates after today never settle. Overlapping short-repeat windows and multiple possible payments require review. Keep the expected amount unchanged. Bilt classified as Housing is rent spending, not an inferred credit-card transfer. Website and phone use the shared matcher.

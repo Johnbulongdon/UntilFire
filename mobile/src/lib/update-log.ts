@@ -7,6 +7,7 @@ import * as Updates from 'expo-updates'
  * each line short and in plain words (the founder reads it to check a build).
  */
 export const UPDATE_LOG: { version: string; date: string; changes: string[] }[] = [
+  { version: '0.2.3', date: '2026-11-17', changes: ['Bilt rent counts as spending; bill matches use seven days and twenty percent, with ambiguous matches left for review'] },
   { version: '0.2.2', date: '2026-11-16', changes: ['If a bill\'s due date passes with no payment found, Today asks if you paid it; Yes moves it to next time'] },
   { version: '0.2.2', date: '2026-11-13', changes: ['The free days dots are grouped into twelve small months, seven dots a row, so each row is a week'] },
   { version: '0.2.2', date: '2026-11-12', changes: ['When a month ends, Today offers your month as a short story: what you kept, your biggest change and the days of every year your money pays for', 'Share your free days from the last page; it never shares your money'] },

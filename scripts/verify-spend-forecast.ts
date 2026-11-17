@@ -148,7 +148,7 @@ ok("a linked bill settles itself when its payment arrives", () => {
   assert.equal(settleBill({ ...rent, due: "2026-11-01" }, [t], "x"), null, "once moved, the same payment does not settle it again");
   assert.equal(settleBill({ ...rent, merchant: null }, [t], "x"), null, "not linked: left to the person");
   assert.equal(settleBill(rent, [{ ...t, date: "2026-10-20", usd: 900 }], "x"), null, "far from the date and the amount: not this bill");
-  assert.deepEqual(settleBill(rent, [{ ...t, date: "2026-10-20" }], "x"), { due_date: "2026-11-01" }, "paid late at the usual amount still counts");
+  assert.equal(settleBill(rent, [{ ...t, date: "2026-10-20" }], "x"), null, "outside seven days requires manual review");
   assert.deepEqual(settleBill({ ...rent, recurrence: "none" }, [t], "now"), { completed_at: "now" }, "a one-off is completed");
 });
 ok("a bill behind by two months catches up to the next unpaid date", () => {
@@ -235,7 +235,7 @@ ok("make it a bill: a payment that already is a bill, or looks like one", () => 
 ok("one rule for a paid bill on the website and the phone (D-148)", () => {
   const netflix: Bill = { description: "Netflix", category: "subscriptions", usd: 15, due: "2026-11-18", recurrence: "monthly" };
   const pay = (date: string, usd = 15.49, description = "NETFLIX.COM") => ({ date, usd, description });
-  assert.ok(paysBill(netflix, netflix.due, pay("2026-11-10"), "2026-11-12"), "paid 8 days early is paid");
+  assert.ok(!paysBill(netflix, netflix.due, pay("2026-11-10"), "2026-11-12"), "eight days early is outside the window");
   assert.ok(!paysBill(netflix, netflix.due, pay("2026-11-02"), "2026-11-12"), "last period's late payment is not this one");
   assert.ok(!paysBill(netflix, netflix.due, pay("2026-11-10", 30), "2026-11-12"), "a different amount is not the bill");
   assert.ok(!paysBill(netflix, netflix.due, pay("2026-11-10", 15, "HULU"), "2026-11-12"), "another name is not the bill");
@@ -243,7 +243,7 @@ ok("one rule for a paid bill on the website and the phone (D-148)", () => {
   const daycare: Bill = { description: "Daycare", category: "childcare", usd: 200, due: "2026-11-14", recurrence: "weekly" };
   assert.ok(!paysBill(daycare, daycare.due, pay("2026-11-07", 200, "DAYCARE CENTER"), "2026-11-12"), "last week's payment is last week's");
   assert.ok(paysBill(daycare, daycare.due, pay("2026-11-12", 200, "DAYCARE CENTER"), "2026-11-12"), "two days early is this week's");
-  assert.equal(paidByName([{ id: "t", category: null, ...pay("2026-11-10") }], [{ ...netflix, id: "n" }], "2026-11-12").size, 1, "the website moves a bill paid early on");
+  assert.equal(paidByName([{ id: "t", category: null, ...pay("2026-11-12") }], [{ ...netflix, id: "n" }], "2026-11-12").size, 1, "the website moves a bill paid early on");
 });
 
 console.log(`Spend forecast ok: ${n} checks.`);
