@@ -69,6 +69,7 @@ export const ACCOUNT_TYPE_COLORS = {
   brokerage: COLOR_PALETTE[0],
   cash: COLOR_PALETTE[3],
   home: COLOR_PALETTE[8],
+  crypto: COLOR_PALETTE[6],
 } as const;
 
 /** Keep saved legacy category hues in the same family without rewriting user data. */

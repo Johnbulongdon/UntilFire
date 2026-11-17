@@ -25,6 +25,7 @@ const sections: LegalSection[] = [
       "Account: your email address, and a display name if you add one. If you sign in with Google or Apple, we receive the email address they share with us.",
       "What you enter: income, spending, budgets, transactions, balances, goals, your plan and its assumptions, and your answers to the onboarding questions.",
       "Connected banks: if you connect a bank, Plaid sends us account names, balances, holdings and transactions for the accounts you choose. We never see or store your bank username or password.",
+      "Coinbase: if you connect Coinbase, you paste a view-only API key you made in your Coinbase account. We store it encrypted and use it only to read your total crypto balance. We refuse keys that can trade or move money.",
       "Payments: if you subscribe to Pro on the website, Stripe handles your card. We store whether you subscribe and your Stripe customer reference, never your card number. If you subscribe in the iOS app, Apple handles the payment; we store whether you subscribe, when it renews and Apple's reference for the purchase.",
       "Usage: which pages and features are used, device and browser type, errors, and screen recordings of how pages are used, so we can fix problems and improve the product. We don't send your amounts, names or email address in these events, and recordings hide amounts and everything you type.",
     ],
@@ -39,7 +40,7 @@ const sections: LegalSection[] = [
   {
     title: "Who helps us run UntilFire",
     body: [
-      "Supabase stores accounts and data. Vercel hosts the website. Plaid connects banks. Stripe takes payments on the website and Apple in the iOS app. PostHog records usage and errors. Sentry records crash reports from the phone app, tied to your account ID only. Resend sends email. OpenRouter runs the model that suggests a category for a transaction, given its description and amount only.",
+      "Supabase stores accounts and data. Vercel hosts the website. Plaid connects banks. Coinbase supplies crypto balances if you connect it. Stripe takes payments on the website and Apple in the iOS app. PostHog records usage and errors. Sentry records crash reports from the phone app, tied to your account ID only. Resend sends email. OpenRouter runs the model that suggests a category for a transaction, given its description and amount only.",
       "Each receives only what it needs for that job, under its own privacy terms.",
     ],
   },
