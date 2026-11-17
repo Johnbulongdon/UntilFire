@@ -752,7 +752,7 @@ function TransactionHistoryNotice({ status }: { status: "loading" | "error" }) {
   );
 }
 
-function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, mortgageMonthly, growthRate, withdrawalRate, actuals: _actuals = {}, actualIncome = 0, actualExpenses = 0, cityName = "", prevIncome = 0, prevExpenses = 0, userName = "", displayCurrency, displayRates, plaidAccounts = [], retirementCityCol = 0, retirementCityName = "", lifestyleMultiplier = 1.0, fireAge = 0, nwSnapshots = [], recentTransactions = [], plaidHoldings = [], budgetMode = "manual", histMonthsCount = 0, userJoinedAt = "", freeResult = null, bills = [], onOpenFreeToSpend, onOpenNeeds, monthlyNeedsExpenses, monthlyWorkCosts, taxEnabled = false, retirementTaxRate = 0, rothPct = 0, contributionFacts, onTabChange, onOpenCompare, onFreedomDateChange, plan, spendToggles = {}, homeValue = 0, spreadCategories = [], coastRetireAge = 60, budget = {}, expectedRows = [], onExpectedAdded, onBillPaid, onSetupStep, transactionHistory, onOpenTransactions, hasUpcomingPayday, spendingAccounts, onSpendToggle, onOpenBankSetup }: {
+function DashTab({ currentNetWorth, userId, income, expenses, k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, mortgageMonthly, growthRate, withdrawalRate, actuals: _actuals = {}, actualIncome = 0, actualExpenses = 0, cityName = "", prevIncome = 0, prevExpenses = 0, userName = "", displayCurrency, displayRates, plaidAccounts = [], retirementCityCol = 0, retirementCityName = "", lifestyleMultiplier = 1.0, fireAge = 0, nwSnapshots = [], recentTransactions = [], plaidHoldings = [], budgetMode = "manual", histMonthsCount = 0, userJoinedAt = "", freeResult = null, bills = [], onOpenFreeToSpend, onOpenNeeds, monthlyNeedsExpenses, monthlyWorkCosts, taxEnabled = false, retirementTaxRate = 0, rothPct = 0, contributionFacts, onTabChange, onOpenCompare, onFreedomDateChange, plan, spendToggles = {}, homeValue = 0, spreadCategories = [], coastRetireAge = 60, budget = {}, expectedRows = [], onExpectedAdded, onBillPaid, onSetupStep, transactionHistory, onOpenTransactions, hasUpcomingPayday, spendingAccounts, onSpendToggle, onOpenBankSetup }: {
   spendingAccounts: SpendAccount[];
   onSpendToggle: (id: string, on: boolean) => void;
   onOpenBankSetup: () => void;
@@ -761,6 +761,8 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
   onOpenTransactions: () => void;
   spreadCategories?: string[];
   /** Typed on the phone; in net worth only (audit round 2). */
+  /** Shared total used by Net Worth and its history, including Coinbase. */
+  currentNetWorth: number;
   homeValue?: number;
   /** The age Coast FIRE counts to: pension access, as in Plan → Compare. */
   coastRetireAge?: number;
@@ -1269,14 +1271,11 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
     ? "Connected balances shown where available"
     : "Using manual balances";
   // Debts by the same rule as everywhere (effectiveDebts), cards included: they are owed.
-  const debtsNow = effectiveDebts({ totalDebt, mortgageBalance, plaidAccounts });
   // Net worth is everything owned less everything owed, all cash and a typed home included, the same
   // figure as the Net worth tab and the phone (lib/net-worth). `investable` leaves out the safety pot (audit round 3).
-  const ownedNow = effectiveBalances({ k401, rothIRA, taxable, cashSavings, plaidAccounts });
-  const hasBalanceInputs = plaidAccounts.some((a) => a.balance_current != null)
+  const hasBalanceInputs = currentNetWorth !== 0 || plaidAccounts.some((a) => a.balance_current != null)
     || [k401, rothIRA, taxable, cashSavings, homeValue, totalDebt, mortgageBalance].some((balance) => balance !== 0);
   const hasCashBalance = cashSavings !== 0 || plaidAccounts.some((a) => a.type === "depository" && a.balance_current != null);
-  const currentNetWorth = ownedNow.k401 + ownedNow.rothIRA + ownedNow.taxable + ownedNow.cashSavings + homeValue - debtsNow.otherDebt - debtsNow.mortgage - debtsNow.cards;
   // The one "left", the same as Budget and the phone (lib/everyday-left, audit round 3).
   const monthKeyNow = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const monthRowsNow = recentTransactions.filter((t) => t.date.startsWith(monthKeyNow))
@@ -6530,7 +6529,7 @@ export default function Dashboard() {
               </div>
             ) : <SavedPlanLoading />)}
             {tab === "overview" && !profileLoading && (
-              <DashTab homeValue={homeValue} spreadCategories={spreadCategories} coastRetireAge={compareRetireAge}
+              <DashTab currentNetWorth={netWorthToday} homeValue={homeValue} spreadCategories={spreadCategories} coastRetireAge={compareRetireAge}
                 plan={plan}
                 contributionFacts={contributionFacts}
                 freeResult={freeResult}

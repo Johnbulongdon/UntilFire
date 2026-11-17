@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-17 — Home and Net Worth use the same total
+
+- Home now receives the shared net-worth total, including Coinbase, instead of calculating a separate total without crypto. Regression checks cover crypto inclusion and the Home data path. No account records or projection assumptions changed.
+
+
 ## 2026-11-17 — Readable payment names below the spending chart
 
 - Full payment names and dates wrap below the chart instead of covering its lines in small truncated pills. TypeScript, changed-file lint and diff checks pass; signed-in visual acceptance remains pending.

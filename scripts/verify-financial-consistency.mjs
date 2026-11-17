@@ -18,7 +18,19 @@ const load=(file,mocks={},names)=>{
  const exports={};vm.runInNewContext(ts.transpileModule(code,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,Date,Math,console,connectedBalance:currency.connectedBalance,connectedDebt:currency.connectedDebt,...cash,...shares,require:id=>{if(!(id in mocks))throw Error('Unexpected import '+id);return mocks[id]}});return exports;
 };
 const balances=load('mobile/src/lib/balances.ts',{'@/engine':{...cash,...shares},'@engine/account-currency.ts':currency});
-const web=load('app/dashboard/page.tsx',{},['normalizePlaidSubtype','isRetirementInvestmentAccount','isBrokerageInvestmentAccount','effectiveBalances','effectiveDebts','calcProjection','exactFreedomDateFrom']);
+const web=load('app/dashboard/page.tsx',{},['normalizePlaidSubtype','isRetirementInvestmentAccount','isBrokerageInvestmentAccount','effectiveBalances','effectiveDebts','fullNetWorth','calcProjection','exactFreedomDateFrom']);
+check('net worth includes crypto once without changing other balances',()=>{
+ const input={k401:1000,rothIRA:2000,taxable:3000,cashSavings:4000,totalDebt:500,mortgageBalance:0,homeValue:0,plaidAccounts:[]};
+ assert.equal(web.fullNetWorth({...input,cryptoUsd:1493.33})-web.fullNetWorth(input),1493.33);
+ assert.equal(web.fullNetWorth({...input,cryptoUsd:0}),web.fullNetWorth(input));
+});
+check('Home receives the canonical Net Worth total, including crypto-only accounts',()=>{
+ const source=readFileSync('app/dashboard/page.tsx','utf8');
+ assert.ok(source.includes('<DashTab currentNetWorth={netWorthToday}'));
+ assert.ok(source.includes('function DashTab({ currentNetWorth,'));
+ assert.ok(source.includes('const hasBalanceInputs = currentNetWorth !== 0 ||'));
+ assert.ok(!source.includes('const currentNetWorth = ownedNow.'));
+});
 const mobile=load('mobile/src/lib/projection.ts',{'@/engine':{REAL_RETURN:.069},'@engine/release-gates.ts':{TAX_ESTIMATES_AVAILABLE:false},'@engine/freedom-cash.ts':cash});
 // Extracted engine globals (release gate and default return) are injected through a tiny prefix below.
 const webEngine=(()=>{let source=readFileSync('app/dashboard/page.tsx','utf8');const ast=ts.createSourceFile('page.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);const names=['calcProjection','exactFreedomDateFrom'];source=ast.statements.filter(n=>ts.isFunctionDeclaration(n)&&names.includes(n.name?.text)).map(n=>n.getText(ast)).join('\n');const exports={};vm.runInNewContext(ts.transpileModule('const REAL_RETURN=.069,TAX_ESTIMATES_AVAILABLE=false;'+source+'\nexports.calcProjection=calcProjection;exports.exactFreedomDateFrom=exactFreedomDateFrom;',{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports,...cash,Date,Math});return exports;})();
