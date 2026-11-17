@@ -1,3 +1,4 @@
+import { netWorthHistoryPoints, type CryptoValue } from '@engine/net-worth-total.ts'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import NetInfo from '@react-native-community/netinfo'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -71,6 +72,8 @@ export interface TodayProgress { done: string[]; acks: string[] }
 export type MerchantRule = { category: string; sub_category: string | null; need: 'need' | 'want' }
 
 export interface AccountData {
+  coinbase?: CryptoValue | null
+  netWorthHistory?: {value:number;at:string}[]
   /** Pro, on this account or through the household (lib/supabase isPro). */
   pro: boolean
   /** Monthly take-home from the website's budget. */
@@ -151,7 +154,7 @@ interface AccountContextValue {
  * AccountData gains a field, so a copy saved by an older build is ignored
  * instead of rendering with that field missing.
  */
-const CACHE_VERSION = 7
+const CACHE_VERSION = 8
 const cacheKey = (userId: string) => `account-cache:v${CACHE_VERSION}:${userId}`
 
 const AccountContext = createContext<AccountContextValue | null>(null)
@@ -179,6 +182,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [offline, setOffline] = useState(false)
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const shown = useRef(false)
+  const coinbaseCache = useRef<{ userId:string; state:CryptoValue|null }>({userId:"",state:null})
 
   const refreshRef = useRef<(() => Promise<void>) | null>(null)
   // Track the connection, and reload when it comes back.
@@ -202,6 +206,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         // Belt and braces: fill anything an older copy lacks.
         const d = { ...cached.data, homeLayout: defaultLayout() }
         d.profile = { ...d.profile, comparisons: d.profile?.comparisons ?? [] }
+        coinbaseCache.current = {userId,state:d.coinbase ?? null}
         setData(d); setSavedAt(cached.savedAt); shown.current = true
       }
     }
@@ -211,7 +216,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const today = isoDay(new Date())
     const since = `${addMonths(monthOf(today), -HISTORY_MONTHS)}-01`
 
-    const [budgetRes, txRes, plaidRaw, billsRes, goalsRes, snapRes, profileRes, pro] = await Promise.all([
+    const [budgetRes, txRes, plaidRaw, billsRes, goalsRes, snapRes, profileRes, pro, cryptoResult] = await Promise.all([
       supabase.from('user_budget').select('income, expenses, fire_age, fire_assets').eq('user_id', userId).maybeSingle(),
       fetchAllPages<Transaction>((from, to) => supabase.from('expenses')
         .select('id, date, amount, refund_amount, currency, description, category, sub_category, transaction_type, notes, tags, source, plaid_account_id')
@@ -234,10 +239,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         .eq('user_id', userId)
         .order('sort_order'),
       supabase.from('net_worth_snapshots')
-        .select('portfolio_value, captured_at')
+        .select('portfolio_value, net_worth, captured_at')
         .eq('user_id', userId)
-        .order('captured_at', { ascending: true })
-        .limit(120),
+        .order('captured_at', { ascending: false })
+        .limit(365),
       supabase.from('profiles').select('contribution_plan, display_name, default_currency, free_to_spend_accounts').eq('user_id', userId).maybeSingle(),
       // Pro as the website decides it: an active Pro subscription, or a household that has one.
       (async () => {
@@ -246,7 +251,20 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const { data } = await supabase.rpc('household_has_pro')
         return data === true
       })().catch(() => false),
+      (async (): Promise<CryptoValue | null> => {
+        const controller = new AbortController()
+        const timeout = setTimeout(() => controller.abort(), 8000)
+        try {
+          const response = await fetch(`${SITE}/api/coinbase`, { signal:controller.signal, headers:{Authorization:`Bearer ${session.access_token}`} })
+          if (!response.ok) return null
+          const state = await response.json()
+          return typeof state.connected === 'boolean' ? state : null
+        } catch { return null } finally { clearTimeout(timeout) }
+      })(),
     ])
+    let coinbase: CryptoValue | null = coinbaseCache.current.userId === userId ? coinbaseCache.current.state : null
+    coinbase = cryptoResult ?? (coinbase ? {...coinbase,sync_error:true,valuation_complete:false} : null)
+    coinbaseCache.current = {userId,state:coinbase}
     // Money shows in the account's currency, at today's rate when it can be fetched.
     const currency = (profileRes.data?.default_currency as string | null) || 'USD'
     setDisplayCurrency(currency, currency === 'USD' ? undefined : (await loadRates()) ?? undefined)
@@ -284,6 +302,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const mortgageBalance = mortgages.reduce((s, m) => s + m.balance, 0)
 
     const next: AccountData = {
+      coinbase,
+      netWorthHistory:netWorthHistoryPoints((snapRes.data ?? []).filter(r=>r.net_worth!=null).map(r=>({net_worth:Number(r.net_worth),captured_at:r.captured_at as string}))),
       pro,
       income: Number(budgetRes.data?.income ?? 0),
       budget,
@@ -344,7 +364,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       homeLayout: defaultLayout(),
       currency,
       contributionPlan: Array.isArray((profileRes.data?.contribution_plan as StoredPlan | null)?.targets) ? (profileRes.data!.contribution_plan as StoredPlan) : null,
-      snapshots: (snapRes.data ?? []).map(r => ({ value: Number(r.portfolio_value), at: r.captured_at as string })),
+      snapshots: [...(snapRes.data ?? [])].reverse().map(r => ({ value: Number(r.portfolio_value), at: r.captured_at as string })),
       balances: effectiveBalances({
         k401: fp.k401 || Number(budgetRes.data?.fire_assets ?? 0),
         rothIRA: fp.rothIRA || 0,

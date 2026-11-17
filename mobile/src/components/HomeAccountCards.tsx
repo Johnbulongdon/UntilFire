@@ -28,7 +28,7 @@ export function GlanceRow({ data }: { data: AccountData }) {
   const efMonths = useMemo(() => safetyMonths(data), [data])
   return (
     <View className="flex-row gap-3">
-      <Tile icon="building.columns.fill" fallback="🏛️" tint={colors.teal} label="Net worth" value={compactMoney(nw.netWorth)} negative={nw.netWorth < 0} onPress={() => router.push('/money/net-worth')} />
+      <Tile icon="building.columns.fill" fallback="🏛️" tint={colors.teal} label="Net worth" value={nw.complete ? compactMoney(nw.netWorth) : `${compactMoney(nw.netWorth)} · partial`} negative={nw.netWorth < 0} onPress={() => router.push('/money/net-worth')} />
       <Tile icon="shield.lefthalf.filled" fallback="🛡️" tint={efMonths != null && efMonths >= 6 ? colors.green : colors.warn} label="Safety"
         value={efMonths == null ? '—' : `${efMonths.toFixed(1)} mo`} onPress={() => router.push('/money/net-worth')} />
     </View>

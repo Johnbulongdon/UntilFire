@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-11-17 — Coinbase follows the account-list layout
+
+- Connected Coinbase appears under What you have using the shared account row, icon, metadata, right-aligned balance and proportional crypto bar. Tap the row for Disconnect; incomplete-value warnings remain visible. Connection setup stays available when disconnected. TypeScript and lint pass with existing warnings; browser visual acceptance is pending.
+
+
+## 2026-11-17 — Net worth audit repairs (local, pending rollout)
+
+- Unknown Coinbase values remain unknown; failed refreshes preserve last confirmed balances and block new net-worth history points. Missing rates and truncated account reads fail valuation rather than silently reducing the total.
+- Website and phone share net-worth arithmetic and include Coinbase, with incomplete-value notices. Home and phone Net Worth charts use net-worth history. Negative asset balances remain visible in the breakdown.
+- No historical rows were rewritten and no production records were changed during implementation.
+
+
+## 2026-11-17 — Home and Net Worth use the same total
+
+- Home now receives the shared net-worth total, including Coinbase, instead of calculating a separate total without crypto. Regression checks cover crypto inclusion and the Home data path. No account records or projection assumptions changed.
+
+
 ## 2026-11-17 — Readable payment names below the spending chart
 
 - Full payment names and dates wrap below the chart instead of covering its lines in small truncated pills. TypeScript, changed-file lint and diff checks pass; signed-in visual acceptance remains pending.

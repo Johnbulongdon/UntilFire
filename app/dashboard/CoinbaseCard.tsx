@@ -6,9 +6,12 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { ACCOUNT_TYPE_COLORS } from "@/lib/categories";
+import { MoneyRow, MoneyTrack, BankLogo } from "./MoneyCards";
 import { Alert, Button, Card, Field, Input } from "@/components/ui";
 
-type Status = { connected: boolean; balance_usd?: number; last_synced_at?: string | null; needs_reconnect?: boolean };
+import { type CryptoValue, cryptoValueKnown } from "@/lib/net-worth-total";
+type Status = CryptoValue;
 
 const ERRORS: Record<string, string> = {
   invalid_key: "Coinbase didn't accept that key. Check you copied the whole key name and private key.",
@@ -25,9 +28,10 @@ async function authed(path: string, init: RequestInit = {}) {
   return fetch(path, { ...init, headers: { ...(init.headers ?? {}), Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" } }).catch(() => null);
 }
 
-export default function CoinbaseCard({ fmtMoney, onBalance }: { fmtMoney: (usd: number) => string; onBalance: (usd: number) => void }) {
-  const [status, setStatus] = useState<Status | null>(null);
+export default function CoinbaseCard({ fmtMoney, onBalance, initialStatus = null, accountTotal = 0 }: { fmtMoney: (usd: number) => string; onBalance: (state: CryptoValue) => void; initialStatus?: CryptoValue | null; accountTotal?: number }) {
+  const [status, setStatus] = useState<Status | null>(initialStatus);
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [name, setName] = useState("");
   const [privateKey, setPrivateKey] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +40,7 @@ export default function CoinbaseCard({ fmtMoney, onBalance }: { fmtMoney: (usd: 
   useEffect(() => {
     authed("/api/coinbase").then(async (r) => {
       const d: Status | null = r?.ok ? await r.json().catch(() => null) : null;
-      if (d) { setStatus(d); onBalance(d.connected ? d.balance_usd ?? 0 : 0); }
+      if (d) { setStatus(d); onBalance(d); }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -48,39 +52,38 @@ export default function CoinbaseCard({ fmtMoney, onBalance }: { fmtMoney: (usd: 
     setBusy(false);
     if (!r?.ok) { setError(ERRORS[d.error] ?? ERRORS.unavailable); return; }
     setName(""); setPrivateKey(""); setOpen(false);
-    setStatus({ connected: true, balance_usd: d.balance_usd, last_synced_at: new Date().toISOString() });
-    onBalance(d.balance_usd ?? 0);
+    setStatus(d);
+    onBalance(d);
   }
 
   async function disconnect() {
     setBusy(true);
-    await authed("/api/coinbase", { method: "DELETE" });
+    const response = await authed("/api/coinbase", { method: "DELETE" });
     setBusy(false);
-    setStatus({ connected: false }); onBalance(0);
+    if (!response?.ok) { setError(ERRORS.unavailable); return; }
+    const disconnected: Status = { connected:false, balance_usd:0, valuation_complete:true };
+    setStatus(disconnected); onBalance(disconnected);
   }
 
   if (!status) return null;
 
   if (status.connected) {
-    return (
-      <Card>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--uf-ink-2)" }}>Coinbase (view only)</div>
-            <div style={{ fontSize: 22, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{fmtMoney(status.balance_usd ?? 0)}</div>
-            {status.last_synced_at && (
-              <div style={{ fontSize: 12, color: "var(--uf-ink-3)" }}>Updated {new Date(status.last_synced_at).toLocaleString()}</div>
-            )}
-          </div>
-          <Button variant="ghost" size="sm" onClick={disconnect} disabled={busy}>Disconnect</Button>
-        </div>
-        {status.needs_reconnect && (
-          <div style={{ marginTop: 12 }}>
-            <Alert tone="warning" title="Coinbase stopped accepting this key. Disconnect, then connect a new view-only key." />
-          </div>
-        )}
-      </Card>
-    );
+    const balance = status.balance_usd;
+    const updated = status.last_synced_at ? `Updated ${new Date(status.last_synced_at).toLocaleString()}` : "Balance unavailable";
+    const share = balance != null && balance > 0 && accountTotal > 0 ? balance / accountTotal : 0;
+    return <MoneyRow name="Coinbase" dot={ACCOUNT_TYPE_COLORS.crypto}
+      icon={<BankLogo name="Coinbase" color="#0052FF" />}
+      meta={`Crypto · View only · ${updated}`}
+      value={balance == null ? "Unavailable" : fmtMoney(balance)}
+      bar={share > 0 ? <MoneyTrack share={share} color={ACCOUNT_TYPE_COLORS.crypto} label={`Coinbase: ${Math.round(share * 100)}% of what you have`} /> : undefined}
+      onClick={() => setExpanded(v => !v)}
+      after={expanded || error || !cryptoValueKnown(status) ? <>
+        {!cryptoValueKnown(status) && <Alert tone="warning" title="Couldn’t refresh the full Coinbase value. Showing the last confirmed balance when available." />}
+        {error && <Alert tone="warning" title={error} />}
+        {status.needs_reconnect && <Alert tone="warning" title="Reconnect Coinbase with a new view-only key." />}
+        {expanded && <div style={{paddingTop:8}}><Button variant="ghost" size="sm" onClick={disconnect} disabled={busy}>Disconnect Coinbase</Button></div>}
+      </> : undefined}
+    />;
   }
 
   return (

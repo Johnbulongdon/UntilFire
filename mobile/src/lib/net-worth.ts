@@ -1,3 +1,4 @@
+import { cryptoValueAmount, cryptoValueKnown, netWorthTotal } from '@engine/net-worth-total.ts'
 import type { AccountData } from '@/state/account'
 
 /** Net worth by the website's rule (D-32, D-35): connected accounts replace typed balances.
@@ -10,6 +11,7 @@ export function netWorthOf(data: AccountData) {
     { label: 'Retirement', value: k401 + rothIRA },
     { label: 'Brokerage', value: taxable },
     { label: 'Home', value: data.typed.homeValue ?? 0 },
+    { label: 'Crypto', value: cryptoValueAmount(data.coinbase ?? null) ?? 0 },
   ].filter(a => a.value !== 0)
   const owed = [
     { label: 'Mortgage', value: mortgage },
@@ -18,5 +20,5 @@ export function netWorthOf(data: AccountData) {
   ].filter(d => d.value > 0)
   const assetTotal = assets.reduce((s, a) => s + a.value, 0)
   const owedTotal = owed.reduce((s, d) => s + d.value, 0)
-  return { assets, owed, assetTotal, owedTotal, netWorth: assetTotal - owedTotal }
+  return { assets, owed, assetTotal, owedTotal, complete:cryptoValueKnown(data.coinbase ?? null), netWorth: netWorthTotal({retirement:k401+rothIRA,brokerage:taxable,cash:cashSavings,home:data.typed.homeValue ?? 0,crypto:cryptoValueAmount(data.coinbase ?? null) ?? 0,otherDebt,mortgage,cards}) }
 }

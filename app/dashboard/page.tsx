@@ -95,6 +95,7 @@ import { useCustomCategories } from "@/lib/useCustomCategories";
 import { Alert, Button, Checkbox, DateField, ICON_PATHS, Input, MoneyDisplay, SegmentedControl } from "@/components/ui";
 import Flag, { flagUri } from "@/app/components/Flag";
 import CoinbaseCard from "./CoinbaseCard";
+import { netWorthTotal, cryptoValueKnown, cryptoValueAmount, type CryptoValue } from "@/lib/net-worth-total";
 import { stampActive } from "@/lib/last-active";
 import { knownWithdrawalLimit, parseWithdrawalLimit, withdrawalsLeftLabel } from "@/lib/savings-limits";
 
@@ -401,7 +402,7 @@ function fullNetWorth(a: {
 }) {
   const eff = effectiveBalances(a);
   const debts = effectiveDebts(a);
-  return eff.k401 + eff.rothIRA + eff.taxable + eff.cashSavings + a.homeValue + (a.cryptoUsd ?? 0) - debts.otherDebt - debts.mortgage - debts.cards;
+  return netWorthTotal({ retirement:eff.k401+eff.rothIRA, brokerage:eff.taxable, cash:eff.cashSavings, home:a.homeValue, crypto:a.cryptoUsd ?? 0, ...debts });
 }
 
 // ─── FIRE Engine ──────────────────────────────────────────────────────────────
@@ -752,7 +753,7 @@ function TransactionHistoryNotice({ status }: { status: "loading" | "error" }) {
   );
 }
 
-function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, mortgageMonthly, growthRate, withdrawalRate, actuals: _actuals = {}, actualIncome = 0, actualExpenses = 0, cityName = "", prevIncome = 0, prevExpenses = 0, userName = "", displayCurrency, displayRates, plaidAccounts = [], retirementCityCol = 0, retirementCityName = "", lifestyleMultiplier = 1.0, fireAge = 0, nwSnapshots = [], recentTransactions = [], plaidHoldings = [], budgetMode = "manual", histMonthsCount = 0, userJoinedAt = "", freeResult = null, bills = [], onOpenFreeToSpend, onOpenNeeds, monthlyNeedsExpenses, monthlyWorkCosts, taxEnabled = false, retirementTaxRate = 0, rothPct = 0, contributionFacts, onTabChange, onOpenCompare, onFreedomDateChange, plan, spendToggles = {}, homeValue = 0, spreadCategories = [], coastRetireAge = 60, budget = {}, expectedRows = [], onExpectedAdded, onBillPaid, onSetupStep, transactionHistory, onOpenTransactions, hasUpcomingPayday, spendingAccounts, onSpendToggle, onOpenBankSetup }: {
+function DashTab({ netWorthHistory = [], netWorthComplete = false, currentNetWorth, userId, income, expenses, k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, mortgageMonthly, growthRate, withdrawalRate, actuals: _actuals = {}, actualIncome = 0, actualExpenses = 0, cityName = "", prevIncome = 0, prevExpenses = 0, userName = "", displayCurrency, displayRates, plaidAccounts = [], retirementCityCol = 0, retirementCityName = "", lifestyleMultiplier = 1.0, fireAge = 0, nwSnapshots = [], recentTransactions = [], plaidHoldings = [], budgetMode = "manual", histMonthsCount = 0, userJoinedAt = "", freeResult = null, bills = [], onOpenFreeToSpend, onOpenNeeds, monthlyNeedsExpenses, monthlyWorkCosts, taxEnabled = false, retirementTaxRate = 0, rothPct = 0, contributionFacts, onTabChange, onOpenCompare, onFreedomDateChange, plan, spendToggles = {}, homeValue = 0, spreadCategories = [], coastRetireAge = 60, budget = {}, expectedRows = [], onExpectedAdded, onBillPaid, onSetupStep, transactionHistory, onOpenTransactions, hasUpcomingPayday, spendingAccounts, onSpendToggle, onOpenBankSetup }: {
   spendingAccounts: SpendAccount[];
   onSpendToggle: (id: string, on: boolean) => void;
   onOpenBankSetup: () => void;
@@ -761,6 +762,10 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
   onOpenTransactions: () => void;
   spreadCategories?: string[];
   /** Typed on the phone; in net worth only (audit round 2). */
+  /** Shared total used by Net Worth and its history, including Coinbase. */
+  currentNetWorth: number;
+  netWorthComplete?: boolean;
+  netWorthHistory?: { net_worth:number; captured_at:string }[];
   homeValue?: number;
   /** The age Coast FIRE counts to: pension access, as in Plan → Compare. */
   coastRetireAge?: number;
@@ -1269,14 +1274,11 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
     ? "Connected balances shown where available"
     : "Using manual balances";
   // Debts by the same rule as everywhere (effectiveDebts), cards included: they are owed.
-  const debtsNow = effectiveDebts({ totalDebt, mortgageBalance, plaidAccounts });
   // Net worth is everything owned less everything owed, all cash and a typed home included, the same
   // figure as the Net worth tab and the phone (lib/net-worth). `investable` leaves out the safety pot (audit round 3).
-  const ownedNow = effectiveBalances({ k401, rothIRA, taxable, cashSavings, plaidAccounts });
-  const hasBalanceInputs = plaidAccounts.some((a) => a.balance_current != null)
+  const hasBalanceInputs = currentNetWorth !== 0 || plaidAccounts.some((a) => a.balance_current != null)
     || [k401, rothIRA, taxable, cashSavings, homeValue, totalDebt, mortgageBalance].some((balance) => balance !== 0);
   const hasCashBalance = cashSavings !== 0 || plaidAccounts.some((a) => a.type === "depository" && a.balance_current != null);
-  const currentNetWorth = ownedNow.k401 + ownedNow.rothIRA + ownedNow.taxable + ownedNow.cashSavings + homeValue - debtsNow.otherDebt - debtsNow.mortgage - debtsNow.cards;
   // The one "left", the same as Budget and the phone (lib/everyday-left, audit round 3).
   const monthKeyNow = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const monthRowsNow = recentTransactions.filter((t) => t.date.startsWith(monthKeyNow))
@@ -1286,13 +1288,14 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
   const typedBudget = useMemo(() => Object.fromEntries(Object.entries(budget).filter((e): e is [string, number] => typeof e[1] === "number")), [budget]);
   const monthLeft = everydayLeft({ budget: typedBudget, bills, spreadCategories, monthRows: monthRowsNow });
   // The net worth tile's line: invested at each of the last 12 month ends (the snapshots behind the curve).
-  const investedByMonth = useMemo(() => {
+  const netWorthByMonth = useMemo(() => {
     const byMonth = new Map<string, number>();
-    for (const snap of [...nwSnapshots].sort((x, y) => x.captured_at.localeCompare(y.captured_at))) {
-      if (snap.portfolio_value > 0) byMonth.set(snap.captured_at.slice(0, 7), snap.portfolio_value);
+    for (const snap of [...netWorthHistory].sort((a,b)=>a.captured_at.localeCompare(b.captured_at))) {
+      if (Number.isFinite(Number(snap.net_worth))) byMonth.set(snap.captured_at.slice(0,7),Number(snap.net_worth));
     }
     return [...byMonth.values()].slice(-12);
-  }, [nwSnapshots]);
+  }, [netWorthHistory]);
+
   // Home's "Until payday" (D-90): cash less bills before payday, the phone's rule; the budget card stands in without one.
   const paydayView = untilPayday(freeResult, bills.map((b) => b.description));
   const paydayEstimate = paydayView ? paydaySpending({ today: now, days: paydayView.days, rows: spendRows, bills, budget: expenses as Record<string, number>, monthlyBudget: monthlyExpenses > 0 ? monthlyExpenses : null }) : null;
@@ -1841,7 +1844,8 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
         <GlanceRow
           usAverage={displayCurrency === "USD"}
           netWorth={hasBalanceInputs ? currentNetWorth : null}
-          invested={investedByMonth}
+          netWorthComplete={netWorthComplete}
+          invested={netWorthByMonth}
           safety={efMonthlyBase > 0 && hasCashBalance ? { months: emergencyFundPlan.coverageMonths, target: EMERGENCY_FUND_TARGET_MONTHS } : null}
           safetySetup={hasCashBalance
             ? { description: "Add your monthly essentials.", action: "Set budget" }
@@ -3395,9 +3399,9 @@ function UserNav({ onProfileClick, isProfileActive }: { onProfileClick: () => vo
 }
 
 // ─── Portfolio Overview Tab ───────────────────────────────────────────────────
-function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, displayCurrency, displayRates, plaidAccounts = [], homeValue = 0, history = [], cryptoUsd = 0, onCryptoUsd }: {
+function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, displayCurrency, displayRates, plaidAccounts = [], homeValue = 0, history = [], cryptoUsd = 0, netWorthComplete = false }: {
   cryptoUsd?: number;
-  onCryptoUsd?: (usd: number) => void;
+  netWorthComplete?: boolean;
   /** One net worth per day, oldest first (net_worth_snapshots.net_worth). */
   history?: { net_worth: number; captured_at: string }[];
   k401: number; rothIRA: number; taxable: number; cashSavings?: number;
@@ -3414,7 +3418,7 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
   // Debts by the same rule as Home (effectiveDebts): connected replaces typed, cards counted once.
   const debts = effectiveDebts({ totalDebt, mortgageBalance, plaidAccounts });
   const netWorth   = fullNetWorth({ k401, rothIRA, taxable, cashSavings, totalDebt, mortgageBalance, homeValue, plaidAccounts, cryptoUsd });
-  const assets = Math.max(eff.k401, 0) + Math.max(eff.rothIRA, 0) + Math.max(eff.taxable, 0) + Math.max(eff.cashSavings, 0) + homeValue + cryptoUsd;
+  const assets = eff.k401 + eff.rothIRA + eff.taxable + eff.cashSavings + homeValue + cryptoUsd;
   const owed = debts.otherDebt + debts.mortgage + debts.cards;
   // Account types are categories here, so they get category colours (D-40).
   const types = [
@@ -3433,28 +3437,28 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
         sub={<><Fig>{fmtMoney(assets)}</Fig> assets · <Fig>{fmtMoney(owed)}</Fig> debts</>}
       >
         <StackBar label={`Assets: ${types.map((t) => `${t.label} ${fmtMoney(t.value)}`).join(", ")}`} parts={types} />
-        <MoneyKey items={types.filter((t) => t.value > 0).map((t) => (
+        <MoneyKey items={types.filter((t) => t.value !== 0).map((t) => (
           <span key={t.key}><i style={{ display: "inline-block", width: 8, height: 8, borderRadius: 999, background: t.color, marginRight: 6 }} />{t.label} <Fig>{fmtMoney(t.value)}</Fig></span>
         ))} />
       </MoneyHead>
-      <NetWorthLine history={history} today={netWorth} fmtMoney={fmtMoney} />
-      {onCryptoUsd && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoUsd} />}
+      {!netWorthComplete && <Alert tone="warning" title="Net worth is incomplete or uses an older Coinbase balance. History will update after a successful refresh." />}
+      <NetWorthLine history={history} today={netWorthComplete ? netWorth : null} fmtMoney={fmtMoney} />
     </div>
   );
 }
 
 /** A plain line of net worth by day (last value per day), today's figure at the end. */
-function NetWorthLine({ history, today, fmtMoney }: { history: { net_worth: number; captured_at: string }[]; today: number; fmtMoney: (n: number) => string }) {
+function NetWorthLine({ history, today, fmtMoney }: { history: { net_worth: number; captured_at: string }[]; today: number | null; fmtMoney: (n: number) => string }) {
   const byDay = new Map<string, number>();
   for (const h of history) byDay.set(h.captured_at.slice(0, 10), Number(h.net_worth));
-  byDay.set(new Date().toISOString().slice(0, 10), today);
+  if (today !== null) byDay.set(new Date().toISOString().slice(0, 10), today);
   const points = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-365);
   const card: React.CSSProperties = { background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 16, padding: 16, display: "grid", gap: 8 };
   if (points.length < 2) {
     return (
       <div style={card}>
         <div className="uf-t-body" style={{ fontWeight: 700 }}>Your net worth over time</div>
-        <div className="uf-t-small" style={{ color: "var(--uf-ink-2)" }}>Your line starts today. Come back tomorrow to see it move.</div>
+        <div className="uf-t-small" style={{ color: "var(--uf-ink-2)" }}>Your line appears once two confirmed daily balances are available.</div>
       </div>
     );
   }
@@ -3481,7 +3485,9 @@ function NetWorthLine({ history, today, fmtMoney }: { history: { net_worth: numb
 }
 
 // ─── Assets Tab ───────────────────────────────────────────────────────────────
-function AssetsTab({ focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable, setTaxable, cashSavings, setCashSavings, totalDebt = 0, mortgageBalance = 0, growthRate: _growthRate, setGrowthRate: _setGrowthRate, withdrawalRate: _withdrawalRate, setWithdrawalRate: _setWithdrawalRate, actualNetCashflow = 0, displayCurrency, displayRates, plaidAccounts = [], onRefreshAccounts, onUpgradeClick, emergencyFundMonthlyBase = 0, efOverride = null, plaidHoldings = [], plaidSecurities = {}, holdingsNeedsReconnect = [], holdingsLoading = false, accountShares = {}, onShareToggle }: {
+function AssetsTab({ cryptoState = null, onCryptoState, focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable, setTaxable, cashSavings, setCashSavings, totalDebt = 0, mortgageBalance = 0, growthRate: _growthRate, setGrowthRate: _setGrowthRate, withdrawalRate: _withdrawalRate, setWithdrawalRate: _setWithdrawalRate, actualNetCashflow = 0, displayCurrency, displayRates, plaidAccounts = [], onRefreshAccounts, onUpgradeClick, emergencyFundMonthlyBase = 0, efOverride = null, plaidHoldings = [], plaidSecurities = {}, holdingsNeedsReconnect = [], holdingsLoading = false, accountShares = {}, onShareToggle }: {
+  cryptoState?: CryptoValue | null;
+  onCryptoState?: (state: CryptoValue) => void;
   accountShares?: AccountShares; onShareToggle?: (plaidAccountId: string, shared: boolean) => void;
   /** An emergency fund amount set by hand on Contributions, which counts here too (D-37). */
   efOverride?: number | null;
@@ -3707,7 +3713,7 @@ function AssetsTab({ focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable
     { key: "roth", name: "Roth IRA", value: rothIRA, set: setRothIRA, show: !retirementConnected, color: ACCOUNT_TYPE_COLORS.retirement, icon: "🏖️", note: "Your own retirement account." },
     { key: "taxable", name: "Taxable brokerage", value: taxable, set: setTaxable, show: !brokerageConnected, color: ACCOUNT_TYPE_COLORS.brokerage, icon: "📈", note: "Investments outside retirement accounts." },
   ].filter((t) => t.show);
-  const haveTotal = visibleAssets.reduce((sum, a) => sum + Math.max(0, a.balance_current ?? 0), 0) + typedRows.reduce((sum, t) => sum + Math.max(0, t.value), 0);
+  const haveTotal = Math.max(0, cryptoState?.connected ? cryptoState.balance_usd ?? 0 : 0) + visibleAssets.reduce((sum, a) => sum + Math.max(0, a.balance_current ?? 0), 0) + typedRows.reduce((sum, t) => sum + Math.max(0, t.value), 0);
   const eff = effectiveDebts({ totalDebt, mortgageBalance, plaidAccounts });
   const cards = plaidAccounts.filter((a) => a.type === "credit" && (a.balance_current ?? 0) !== 0);
   const efInk = emergencyFundPlan.state === "healthy" ? "var(--uf-pos-ink)" : emergencyFundPlan.state === "rebuilding" ? "var(--uf-ink-2)" : "var(--uf-warn-ink)";
@@ -3723,13 +3729,15 @@ function AssetsTab({ focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
-      {(visibleAssets.length > 0 || typedRows.length > 0) && <>
+      {(visibleAssets.length > 0 || typedRows.length > 0 || cryptoState?.connected) && <>
+        {onCryptoState && !cryptoState?.connected && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoState} initialStatus={cryptoState} />}
         {nwSection("What you have")}
         <MoneyList footer={hiddenAssetCount > 0 || !hideZeroAssets ? (
           <button type="button" onClick={() => setHideZeroAssets((h) => !h)} className="uf-t-small" style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "var(--uf-ink-2)", fontWeight: 600 }}>
             {hideZeroAssets ? `Show ${hiddenAssetCount} account${hiddenAssetCount === 1 ? "" : "s"} at $0` : "Hide accounts at $0"}
           </button>
         ) : undefined}>
+          {cryptoState?.connected && onCryptoState && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoState} initialStatus={cryptoState} accountTotal={haveTotal} />}
           {visibleAssets.map((a) => {
             const meta = getTypeMeta(a.subtype, a.type);
             const bank = bankOf(a);
@@ -6032,18 +6040,23 @@ export default function Dashboard() {
   // (a figure taken earlier would leave connected accounts out). A changed
   // figure later the same day adds a row; the line keeps the day's last one.
   // Coinbase view-only balance (USD); null until asked, so the snapshot waits for it.
-  const [cryptoUsd, setCryptoUsd] = useState<number | null>(null);
+  const [cryptoState, setCryptoState] = useState<CryptoValue | null>(null);
+  const cryptoUsd = cryptoValueAmount(cryptoState);
+  const cryptoReady = cryptoValueKnown(cryptoState);
   useEffect(() => {
+    let active = true;
+    setCryptoState(null);
     supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) { setCryptoUsd(0); return; }
+      if (!session) return;
       const r = await fetch("/api/coinbase", { headers: { Authorization: `Bearer ${session.access_token}` } }).catch(() => null);
       const d = r?.ok ? await r.json().catch(() => null) : null;
-      setCryptoUsd(d?.connected ? Number(d.balance_usd) || 0 : 0);
+      if (active && d && typeof d.connected === "boolean") setCryptoState(d);
     });
-  }, []);
+    return () => { active = false; };
+  }, [userId]);
   const netWorthToday = fullNetWorth({ k401, rothIRA, taxable, cashSavings, totalDebt, mortgageBalance, homeValue, plaidAccounts, cryptoUsd: cryptoUsd ?? 0 });
   useEffect(() => {
-    if (profileLoading || !banksLoaded || nwHistory === null || !userId || cryptoUsd === null) return;
+    if (profileLoading || !banksLoaded || nwHistory === null || !userId || !cryptoReady) return;
     const today = new Date().toISOString().slice(0, 10);
     const last = nwHistory[nwHistory.length - 1];
     if (last && last.captured_at.slice(0, 10) === today && Math.round(Number(last.net_worth)) === Math.round(netWorthToday)) return;
@@ -6059,7 +6072,7 @@ export default function Dashboard() {
       const e = effectiveBalances({ k401, rothIRA, taxable, cashSavings, plaidAccounts });
       return e.k401 + e.rothIRA + e.taxable + e.cashSavings;
     }
-  }, [profileLoading, banksLoaded, nwHistory, userId, netWorthToday, cryptoUsd]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [profileLoading, banksLoaded, nwHistory, userId, netWorthToday, cryptoUsd, cryptoReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Show onboarding modal for new users (income=0, never dismissed)
   useEffect(() => {
@@ -6530,7 +6543,7 @@ export default function Dashboard() {
               </div>
             ) : <SavedPlanLoading />)}
             {tab === "overview" && !profileLoading && (
-              <DashTab homeValue={homeValue} spreadCategories={spreadCategories} coastRetireAge={compareRetireAge}
+              <DashTab netWorthHistory={nwHistory ?? []} netWorthComplete={cryptoReady} currentNetWorth={netWorthToday} homeValue={homeValue} spreadCategories={spreadCategories} coastRetireAge={compareRetireAge}
                 plan={plan}
                 contributionFacts={contributionFacts}
                 freeResult={freeResult}
@@ -6626,9 +6639,9 @@ export default function Dashboard() {
                   displayCurrency={defaultCurrency}
                   displayRates={rates}
                   plaidAccounts={plaidAccounts}
-                  cryptoUsd={cryptoUsd ?? 0} onCryptoUsd={setCryptoUsd}
+                  cryptoUsd={cryptoUsd ?? 0} netWorthComplete={cryptoReady}
                 />
-                <AssetsTab focusBankSetup={bankSetupRequested} accountShares={accountShares} onShareToggle={setAccountShared}
+                <AssetsTab cryptoState={cryptoState} onCryptoState={setCryptoState} focusBankSetup={bankSetupRequested} accountShares={accountShares} onShareToggle={setAccountShared}
                   totalDebt={totalDebt} mortgageBalance={mortgageBalance}
                   k401={k401} setK401={setK401}
                   rothIRA={rothIRA} setRothIRA={setRothIRA}

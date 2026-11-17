@@ -34,6 +34,7 @@
     "test:freedom-progress": "node --experimental-strip-types --no-warnings scripts/verify-freedom-progress.ts",
     "test:payday-plan": "node --experimental-strip-types --no-warnings scripts/verify-payday-plan.ts",
     "test:month-story": "node --experimental-strip-types --no-warnings scripts/verify-month-story.ts",
+    "test:net-worth-audit": "node --experimental-strip-types --no-warnings scripts/verify-net-worth-audit.ts && node scripts/verify-net-worth-route.mjs",
     "test:coinbase-key": "node --experimental-strip-types --no-warnings scripts/verify-coinbase-key.ts",
     "test:plaid-pfc": "node --experimental-strip-types --no-warnings scripts/verify-plaid-pfc.ts",
     "test:transaction-time": "node --experimental-strip-types --no-warnings scripts/verify-transaction-time.ts",

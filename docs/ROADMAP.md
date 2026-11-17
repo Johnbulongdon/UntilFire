@@ -1,5 +1,8 @@
 # UntilFire — Product Roadmap
 
+Net worth audit repairs — Codex, 17 November 2026. Local work on `codex/home-networth-parity`: shared Home/Net Worth/phone totals, Coinbase failure and incomplete-valuation guards, net-worth history charts and negative-asset reconciliation. Next: review, visual acceptance and release authorization. Existing phone `/month-story` route typing error remains outside this change. No production records changed.
+
+
 Recurring-payment matching — Codex, 17 November 2026. Local work on `codex/recurring-payment-matching`: Bilt rent classification, shared seven-day/twenty-percent matching, ambiguous-payment review and regressions. Next: finish verification and review. No deployment or production record changes authorized.
 
 
