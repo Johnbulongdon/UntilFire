@@ -62,7 +62,8 @@ export function buildJwt(k: CoinbaseKey, method: string, path: string, now = Mat
 async function get<T>(k: CoinbaseKey, path: string): Promise<T> {
   // Only GET is ever sent: this link never trades or moves money.
   const res = await fetch(`https://${API_HOST}${path}`, {
-    headers: { Authorization: `Bearer ${buildJwt(k, "GET", path)}` },
+    // Coinbase signs the path without its query string.
+    headers: { Authorization: `Bearer ${buildJwt(k, "GET", path.split("?")[0])}` },
     cache: "no-store",
   });
   if (res.status === 401 || res.status === 403) throw new Error("unauthorized");

@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
   if (!row) return NextResponse.json({ connected: false });
 
   let { balance_usd, last_synced_at, last_error } = row;
-  const stale = !last_synced_at || Date.now() - new Date(last_synced_at).getTime() > STALE_MS;
+  const stale = !last_synced_at || Number(balance_usd) === 0 || last_error !== null || Date.now() - new Date(last_synced_at).getTime() > STALE_MS;
   if (stale || req.nextUrl.searchParams.get("refresh") === "1") {
     try {
       const value = await getPortfolioUsd(decryptKey(row.key_ciphertext), row.portfolio_uuid);
@@ -63,14 +63,16 @@ export async function POST(req: NextRequest) {
   if (!perms.portfolio_uuid) return NextResponse.json({ error: "unavailable" }, { status: 502 });
 
   let balance = 0;
-  try { balance = await getPortfolioUsd(key, perms.portfolio_uuid); } catch { /* shown as 0 until next sync */ }
+  let synced: string | null = new Date().toISOString();
+  try { balance = await getPortfolioUsd(key, perms.portfolio_uuid); }
+  catch (err) { synced = null; console.error("[coinbase/connect] balance", err); } // retried on the next GET
 
   const { error } = await adminClient().from("coinbase_connections").upsert({
     user_id: user.id,
     key_ciphertext: encryptKey(key),
     portfolio_uuid: perms.portfolio_uuid,
     balance_usd: balance,
-    last_synced_at: new Date().toISOString(),
+    last_synced_at: synced,
     last_error: null,
   }, { onConflict: "user_id" });
   if (error) return NextResponse.json({ error: "save_failed" }, { status: 500 });
