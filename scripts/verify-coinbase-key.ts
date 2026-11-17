@@ -2,7 +2,7 @@
 // signs a well-formed JWT, and round-trips the encrypted key.
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { buildJwt, cleanKey, decryptKey, encryptKey, permissionProblem } from "../lib/coinbase.ts";
+import { buildJwt, cleanKey, decryptKey, encryptKey, permissionProblem, valueAccountsUsd } from "../lib/coinbase.ts";
 
 assert.equal(permissionProblem({ can_view: true, can_trade: false, can_transfer: false }), null);
 assert.equal(permissionProblem({ can_view: true, can_trade: true, can_transfer: false }), "can_trade");
@@ -37,5 +37,11 @@ process.env.COINBASE_KEY_ENC_SECRET = "test-secret-that-is-at-least-32-character
 const blob = encryptKey(ed);
 assert.ok(!blob.includes(ed.privateKey));
 assert.deepEqual(decryptKey(blob), ed);
+
+assert.equal(Math.round(valueAccountsUsd([
+  { currency: "BTC", available_balance: { value: "0.5" }, hold: { value: "0.5" } },
+  { currency: "USD", available_balance: { value: "100" } },
+  { currency: "XYZ", available_balance: { value: "9" } },
+], { BTC: "0.00001" })), 100100);
 
 console.log("coinbase key: ok");

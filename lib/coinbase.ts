@@ -75,13 +75,39 @@ export function getKeyPermissions(k: CoinbaseKey) {
   return get<KeyPermissions>(k, "/api/v3/brokerage/key_permissions");
 }
 
-/** Total value of the key's portfolio in USD, as Coinbase prices it. */
-export async function getPortfolioUsd(k: CoinbaseKey, portfolioUuid: string): Promise<number> {
-  const d = await get<{ breakdown?: { portfolio_balances?: { total_balance?: { value?: string; currency?: string } } } }>(
-    k, `/api/v3/brokerage/portfolios/${encodeURIComponent(portfolioUuid)}/breakdown?currency=USD`,
-  );
-  const v = Number(d.breakdown?.portfolio_balances?.total_balance?.value);
-  return Number.isFinite(v) ? v : 0;
+type Amount = { value?: string; currency?: string };
+type Account = { currency?: string; available_balance?: Amount; hold?: Amount };
+
+/** Sum the key's accounts (available + held) and value each coin in USD. */
+export function valueAccountsUsd(accounts: Account[], usdRates: Record<string, string>): number {
+  let total = 0;
+  for (const a of accounts) {
+    const cur = (a.currency ?? a.available_balance?.currency ?? "").toUpperCase();
+    const qty = (Number(a.available_balance?.value) || 0) + (Number(a.hold?.value) || 0);
+    if (!cur || qty === 0) continue;
+    if (cur === "USD") { total += qty; continue; }
+    const perUsd = Number(usdRates[cur]); // units of cur for 1 USD
+    if (perUsd > 0) total += qty / perUsd;
+  }
+  return total;
+}
+
+/** Total value of the key's accounts in USD, at Coinbase's current rates. */
+export async function getPortfolioUsd(k: CoinbaseKey, _portfolioUuid?: string): Promise<number> {
+  const accounts: Account[] = [];
+  let cursor = "";
+  for (let i = 0; i < 10; i++) {
+    const d = await get<{ accounts?: Account[]; has_next?: boolean; cursor?: string }>(
+      k, `/api/v3/brokerage/accounts?limit=250${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+    );
+    accounts.push(...(d.accounts ?? []));
+    if (!d.has_next || !d.cursor) break;
+    cursor = d.cursor;
+  }
+  const r = await fetch(`https://${API_HOST}/v2/exchange-rates?currency=USD`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`coinbase_rates_${r.status}`);
+  const rates = ((await r.json()) as { data?: { rates?: Record<string, string> } }).data?.rates ?? {};
+  return valueAccountsUsd(accounts, rates);
 }
 
 // ─── Encryption at rest (AES-256-GCM) ────────────────────────────────────────
