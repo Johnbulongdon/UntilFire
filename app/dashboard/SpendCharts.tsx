@@ -50,7 +50,7 @@ export function LineView({ range, today, daily, usualByDay, usualMonth, budgetLi
   budgetLine: number[] | null; billsOver?: number;
   /** Budgeted categories against their budget (forecast while running); unbudgeted spending is shown on its own. */
   vsBudget?: number | null; unbudgeted?: number; forecast: number[] | null; periodLabel: string; fmt: (n: number) => string;
-  /** Big bills to name at their step: day index in the range and a short label. */
+  /** Big bills to name at their step: day index in the range and the full payment name. */
   billTags?: { day: number; label: string }[];
 }) {
   // R leaves room on the right for the end-of-month amounts (and, with a budget, the gap between them).
@@ -136,13 +136,6 @@ export function LineView({ range, today, daily, usualByDay, usualMonth, budgetLi
       {end >= 0 && <circle cx={x(end)} cy={y(mine[end])} r={9} fill="var(--uf-chart-1)" opacity={0.18} />}
       {end >= 0 && <circle cx={x(end)} cy={y(mine[end])} r={4.5} fill="var(--uf-chart-1)" stroke="var(--uf-card)" strokeWidth={2} />}
       {/* Where each line lands at the end of the month, so the gap reads without hovering. */}
-      {budgetPath && billTags.map((t) => {
-        // Left of the step, in the empty space above the lines; right of it near the start.
-        const right = t.day < 3, tx = right ? x(t.day) + 18 : x(t.day) - 28;
-        const ty = right ? y(budgetPath[t.day]) - 22 : Math.min(y(budgetPath[t.day]) - 14, (y(budgetPath[Math.max(0, t.day - 1)]) + y(budgetPath[t.day])) / 2);
-        return <g key={`${t.day}-${t.label}`}><rect x={tx - 24} y={ty - 8} width={48} height={16} rx={8} fill="var(--uf-surface)" />
-          <text x={tx} y={ty + 3.5} textAnchor="middle" style={{ fontSize: 9.5, fontWeight: 600, fill: "var(--uf-ink-2)" }}>{t.label.length > 8 ? `${t.label.slice(0, 7)}…` : t.label}</text></g>;
-      })}
       {budgetTotal != null && endSpend != null ? (() => {
         // Spending total, gap pill and budget total in a column at the right, joined by a bracket, clear of the lines.
         const yS = y(endSpend), yB = y(budgetTotal), xe = x(all.length - 1), lx = xe + 12, diff = vsBudget ?? endSpend - budgetTotal;
@@ -180,6 +173,11 @@ export function LineView({ range, today, daily, usualByDay, usualMonth, budgetLi
         </text>
       ))}
     </svg>
+    {budgetPath && billTags.length > 0 && <ul aria-label="Payments in the budget" className="uf-t-small" style={{ listStyle:"none", margin:"8px 0", padding:0, display:"flex", flexWrap:"wrap", gap:"6px 12px", color:"var(--uf-ink-2)" }}>
+      {billTags.filter(t => all[t.day]).map((t, i) => <li key={`${t.day}-${i}`} style={{ minWidth:0, maxWidth:"100%", overflowWrap:"anywhere" }}>
+        <span style={{ color:"var(--uf-ink-3)", whiteSpace:"nowrap" }}>{day(all[t.day])}</span>{" · "}{t.label}
+      </li>)}
+    </ul>}
     {hover != null && (
       <div role="status" className="uf-t-small" style={{ position: "absolute", top: 34, left: `${(x(hover) / W) * 100}%`, transform: `translateX(${hover > all.length / 2 ? "calc(-100% - 10px)" : "10px"})`,
         pointerEvents: "none", zIndex: 5, minWidth: 150, padding: "8px 10px", borderRadius: 8, background: "var(--uf-ink)", color: "var(--uf-card)", boxShadow: "var(--uf-e2)", display: "grid", gap: 3 }}>

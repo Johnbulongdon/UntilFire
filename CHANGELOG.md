@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-17 — Readable payment names below the spending chart
+
+- Full payment names and dates wrap below the chart instead of covering its lines in small truncated pills. TypeScript, changed-file lint and diff checks pass; signed-in visual acceptance remains pending.
+
+
 ## 2026-11-17 — Recurring payment matching (local, pending rollout)
 
 - Recognize bills by their own or linked merchant name within seven days and twenty percent of the expected amount. Unique matches move the due date; ambiguous matches stay for manual review. Bilt payments classified as Housing count as spending rather than being held as possible card repayments. No expected amount is overwritten.
