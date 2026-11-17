@@ -3399,9 +3399,8 @@ function UserNav({ onProfileClick, isProfileActive }: { onProfileClick: () => vo
 }
 
 // ─── Portfolio Overview Tab ───────────────────────────────────────────────────
-function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, displayCurrency, displayRates, plaidAccounts = [], homeValue = 0, history = [], cryptoUsd = 0, onCryptoUsd, netWorthComplete = false }: {
+function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDebt, mortgageBalance, displayCurrency, displayRates, plaidAccounts = [], homeValue = 0, history = [], cryptoUsd = 0, netWorthComplete = false }: {
   cryptoUsd?: number;
-  onCryptoUsd?: (state: CryptoValue) => void;
   netWorthComplete?: boolean;
   /** One net worth per day, oldest first (net_worth_snapshots.net_worth). */
   history?: { net_worth: number; captured_at: string }[];
@@ -3444,7 +3443,6 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
       </MoneyHead>
       {!netWorthComplete && <Alert tone="warning" title="Net worth is incomplete or uses an older Coinbase balance. History will update after a successful refresh." />}
       <NetWorthLine history={history} today={netWorthComplete ? netWorth : null} fmtMoney={fmtMoney} />
-      {onCryptoUsd && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoUsd} />}
     </div>
   );
 }
@@ -3487,7 +3485,9 @@ function NetWorthLine({ history, today, fmtMoney }: { history: { net_worth: numb
 }
 
 // ─── Assets Tab ───────────────────────────────────────────────────────────────
-function AssetsTab({ focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable, setTaxable, cashSavings, setCashSavings, totalDebt = 0, mortgageBalance = 0, growthRate: _growthRate, setGrowthRate: _setGrowthRate, withdrawalRate: _withdrawalRate, setWithdrawalRate: _setWithdrawalRate, actualNetCashflow = 0, displayCurrency, displayRates, plaidAccounts = [], onRefreshAccounts, onUpgradeClick, emergencyFundMonthlyBase = 0, efOverride = null, plaidHoldings = [], plaidSecurities = {}, holdingsNeedsReconnect = [], holdingsLoading = false, accountShares = {}, onShareToggle }: {
+function AssetsTab({ cryptoState = null, onCryptoState, focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable, setTaxable, cashSavings, setCashSavings, totalDebt = 0, mortgageBalance = 0, growthRate: _growthRate, setGrowthRate: _setGrowthRate, withdrawalRate: _withdrawalRate, setWithdrawalRate: _setWithdrawalRate, actualNetCashflow = 0, displayCurrency, displayRates, plaidAccounts = [], onRefreshAccounts, onUpgradeClick, emergencyFundMonthlyBase = 0, efOverride = null, plaidHoldings = [], plaidSecurities = {}, holdingsNeedsReconnect = [], holdingsLoading = false, accountShares = {}, onShareToggle }: {
+  cryptoState?: CryptoValue | null;
+  onCryptoState?: (state: CryptoValue) => void;
   accountShares?: AccountShares; onShareToggle?: (plaidAccountId: string, shared: boolean) => void;
   /** An emergency fund amount set by hand on Contributions, which counts here too (D-37). */
   efOverride?: number | null;
@@ -3713,7 +3713,7 @@ function AssetsTab({ focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable
     { key: "roth", name: "Roth IRA", value: rothIRA, set: setRothIRA, show: !retirementConnected, color: ACCOUNT_TYPE_COLORS.retirement, icon: "🏖️", note: "Your own retirement account." },
     { key: "taxable", name: "Taxable brokerage", value: taxable, set: setTaxable, show: !brokerageConnected, color: ACCOUNT_TYPE_COLORS.brokerage, icon: "📈", note: "Investments outside retirement accounts." },
   ].filter((t) => t.show);
-  const haveTotal = visibleAssets.reduce((sum, a) => sum + Math.max(0, a.balance_current ?? 0), 0) + typedRows.reduce((sum, t) => sum + Math.max(0, t.value), 0);
+  const haveTotal = Math.max(0, cryptoState?.connected ? cryptoState.balance_usd ?? 0 : 0) + visibleAssets.reduce((sum, a) => sum + Math.max(0, a.balance_current ?? 0), 0) + typedRows.reduce((sum, t) => sum + Math.max(0, t.value), 0);
   const eff = effectiveDebts({ totalDebt, mortgageBalance, plaidAccounts });
   const cards = plaidAccounts.filter((a) => a.type === "credit" && (a.balance_current ?? 0) !== 0);
   const efInk = emergencyFundPlan.state === "healthy" ? "var(--uf-pos-ink)" : emergencyFundPlan.state === "rebuilding" ? "var(--uf-ink-2)" : "var(--uf-warn-ink)";
@@ -3729,13 +3729,15 @@ function AssetsTab({ focusBankSetup, k401, setK401, rothIRA, setRothIRA, taxable
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
-      {(visibleAssets.length > 0 || typedRows.length > 0) && <>
+      {(visibleAssets.length > 0 || typedRows.length > 0 || cryptoState?.connected) && <>
+        {onCryptoState && !cryptoState?.connected && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoState} initialStatus={cryptoState} />}
         {nwSection("What you have")}
         <MoneyList footer={hiddenAssetCount > 0 || !hideZeroAssets ? (
           <button type="button" onClick={() => setHideZeroAssets((h) => !h)} className="uf-t-small" style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "var(--uf-ink-2)", fontWeight: 600 }}>
             {hideZeroAssets ? `Show ${hiddenAssetCount} account${hiddenAssetCount === 1 ? "" : "s"} at $0` : "Hide accounts at $0"}
           </button>
         ) : undefined}>
+          {cryptoState?.connected && onCryptoState && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoState} initialStatus={cryptoState} accountTotal={haveTotal} />}
           {visibleAssets.map((a) => {
             const meta = getTypeMeta(a.subtype, a.type);
             const bank = bankOf(a);
@@ -6637,9 +6639,9 @@ export default function Dashboard() {
                   displayCurrency={defaultCurrency}
                   displayRates={rates}
                   plaidAccounts={plaidAccounts}
-                  cryptoUsd={cryptoUsd ?? 0} netWorthComplete={cryptoReady} onCryptoUsd={setCryptoState}
+                  cryptoUsd={cryptoUsd ?? 0} netWorthComplete={cryptoReady}
                 />
-                <AssetsTab focusBankSetup={bankSetupRequested} accountShares={accountShares} onShareToggle={setAccountShared}
+                <AssetsTab cryptoState={cryptoState} onCryptoState={setCryptoState} focusBankSetup={bankSetupRequested} accountShares={accountShares} onShareToggle={setAccountShared}
                   totalDebt={totalDebt} mortgageBalance={mortgageBalance}
                   k401={k401} setK401={setK401}
                   rothIRA={rothIRA} setRothIRA={setRothIRA}

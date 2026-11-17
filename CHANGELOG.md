@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-17 — Coinbase follows the account-list layout
+
+- Connected Coinbase appears under What you have using the shared account row, icon, metadata, right-aligned balance and proportional crypto bar. Tap the row for Disconnect; incomplete-value warnings remain visible. Connection setup stays available when disconnected. TypeScript and lint pass with existing warnings; browser visual acceptance is pending.
+
+
 ## 2026-11-17 — Net worth audit repairs (local, pending rollout)
 
 - Unknown Coinbase values remain unknown; failed refreshes preserve last confirmed balances and block new net-worth history points. Missing rates and truncated account reads fail valuation rather than silently reducing the total.
