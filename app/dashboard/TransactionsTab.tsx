@@ -2180,12 +2180,12 @@ export default function TransactionsTab({ defaultCurrency = "USD", displayCurren
     const txs = transactions.filter((t) => t.transaction_type === "expense")
       .map((t) => ({ id: t.id, date: t.date.slice(0, 10), usd: usd(netAmt(t), t.currency), description: t.description ?? "", category: t.category }));
     for (const bill of listedBills) {
-      const patch = settleBill(bill, txs, new Date().toISOString());
+      const patch = settleBill(bill, txs, new Date().toISOString(), listedBills);
       const key = `${bill.id}|${bill.due}`;
       if (!patch || settling.current.has(key)) continue;
       settling.current.add(key);
       supabase.from("expected_payments").update(patch).eq("id", bill.id!).eq("due_date", bill.due).select("id").then(({ data, error }) => {
-        if (error || !data?.length) return;
+        if (error || !data?.length) { settling.current.delete(key); return; }
         setExpected((prev) => prev.map((r) => (r.id === bill.id ? { ...r, ...patch } : r)));
         showToast(`${bill.description ?? "Bill"} marked paid`);
       });

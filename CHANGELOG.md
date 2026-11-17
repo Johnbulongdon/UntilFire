@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-17 — Recurring payment matching (local, pending rollout)
+
+- Recognize bills by their own or linked merchant name within seven days and twenty percent of the expected amount. Unique matches move the due date; ambiguous matches stay for manual review. Bilt payments classified as Housing count as spending rather than being held as possible card repayments. No expected amount is overwritten.
+
+
 ## 2026-11-16 — "Did you pay?" for bills paid in cash (pending rollout)
 
 - When a bill's due date passes and the app finds no payment for it (paid in cash or from an account that isn't linked), Today asks "Did you pay Rent?". "Yes, I paid" moves the bill to its next date, the same as Mark paid, with no made-up transaction, so Until payday and Safe to spend stop counting it. "Not yet" asks again in three days. Website and phone.

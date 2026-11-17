@@ -317,25 +317,28 @@ export function unlinkedBillPayments(txs: BillTx[], listed: Bill[], declined: (t
   }
   return out;
 }
-/** How many days before its due date a payment can land and still be that date's: 10, or a third of the gap for shorter repeats (as paymentFor). */
-export const paidLead = (r: Recurrence) => (r === "weekly" ? 2 : r === "biweekly" ? 5 : 10);
-const nameWords = (s: string | null | undefined) => new Set((s ?? "").toLowerCase().match(/[a-z0-9]{3,}|[\u4e00-\u9fff]+/g) ?? []);
 
 /**
  * Has this payment paid the bill's `due` date? The one rule for the website
  * and the phone (D-148): named like the bill or under its linked bank name,
- * within 15% of the amount, and dated from a few days before the due date
- * (`paidLead`) to today. Before, the phone took any payment in the due date's
+ * within 20% of the amount, and dated within seven days of the due date
+ * and no later than today. Before, the phone took any payment in the due date's
  * calendar month, so last period's late payment or last week's daycare paid
  * the next one too, and the website only looked once a bill was overdue, so a
  * bill paid a few days early stayed owed.
  */
 export function paysBill(b: Pick<Bill, "description" | "merchant" | "usd" | "recurrence">, due: string,
-  t: { date: string; usd: number; description: string }, todayIso: string): boolean {
-  if (!(b.usd > 0) || t.date < shiftDay(due, -paidLead(b.recurrence)) || t.date > todayIso) return false;
-  if (Math.abs(t.usd - b.usd) > 0.15 * b.usd) return false;
-  const words = nameWords(t.description);
-  return namesMatch(b as Bill, t.description) || [...nameWords(b.description)].some((w) => words.has(w));
+  t: { date: string; usd: number; description: string }, todayIso: string, forReview = false): boolean {
+  const date = t.date.slice(0, 10);
+  if (!Number.isFinite(b.usd) || !Number.isFinite(t.usd) || b.usd <= 0 || t.usd <= 0) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))) return false;
+  if (date < shiftDay(due, -7) || date > shiftDay(due, 7) || date > todayIso.slice(0, 10)) return false;
+  // Short repeats have overlapping seven-day windows. Only the closest
+  // occurrence can be automatic; the wider window is available for review.
+  const gap = b.recurrence === "weekly" ? 7 : b.recurrence === "biweekly" ? 14 : Infinity;
+  if (!forReview && Math.abs(Date.parse(date) - Date.parse(due)) / 86400000 >= gap / 2) return false;
+  if (Math.round(Math.abs(t.usd - b.usd) * 100) > Math.round(b.usd * 20)) return false;
+  return namesMatch(b as Bill, t.description);
 }
 
 /**
@@ -347,50 +350,40 @@ export function paysBill(b: Pick<Bill, "description" | "merchant" | "usd" | "rec
  */
 export function paidByName(txs: BillTx[], listed: Bill[], todayIso: string): Map<string, Bill> {
   const out = new Map<string, Bill>();
-  for (const b of listed) {
-    if (!b.id) continue;
-    const t = txs.find((t) => !out.has(t.id) && paysBill(b, b.due, t, todayIso));
-    if (t) out.set(t.id, b);
+  const candidates = listed.map(b => ({ b, txs: txs.filter(t => paysBill(b, b.due, t, todayIso)) }));
+  for (const { b, txs: hits } of candidates) {
+    if (!b.id || hits.length !== 1) continue;
+    const t = hits[0];
+    if (candidates.filter(c => c.txs.some(x => x.id === t.id)).length === 1) out.set(t.id, b);
   }
   return out;
 }
+
 const shiftDay = (iso: string, n: number) => {
   const [y, m, d] = iso.split("-").map(Number);
   return isoDay(new Date(y, m - 1, d + n));
 };
 
-/**
- * The payment for a linked bill's current due date: a payment under the
- * bank's confirmed name, in that due date's period, and either within 5 days
- * of the date or within 15% of the amount. Periods sit back to back, from a
- * few days before one due date to the same point before the next (10 days
- * for monthly and longer, a third of the gap for shorter repeats), so rent
- * paid early or weeks late still counts, and no payment counts for two dates.
- */
+/** A single eligible payment. Multiple candidates require manual review. */
 export function paymentFor(b: Bill, txs: BillTx[]): BillTx | undefined {
-  if (!b.merchant) return undefined;
-  const [y, m, d] = b.due.split("-").map(Number), due = new Date(y, m - 1, d);
-  let from = shiftDay(b.due, -15), to = shiftDay(b.due, 16); // a one-off: two weeks either side
-  if (b.recurrence !== "none") {
-    const next = isoDay(addRecurrence(due, b.recurrence));
-    const lead = Math.min(10, Math.round((Date.parse(next) - Date.parse(b.due)) / 86_400_000 / 3));
-    from = shiftDay(b.due, -lead); to = shiftDay(next, -lead);
-  }
-  const near = (t: BillTx) => t.date >= shiftDay(b.due, -5) && t.date <= shiftDay(b.due, 5);
-  return txs.find((t) => t.date >= from && t.date < to && sameMerchant(b.merchant!, t.description)
-    && (near(t) || Math.abs(t.usd - b.usd) <= 0.15 * Math.max(t.usd, b.usd)));
+  const hits = txs.filter(t => paysBill(b, b.due, t, "9999-12-31"));
+  return hits.length === 1 ? hits[0] : undefined;
 }
 
 /**
- * Settles a linked bill against its payments (D-31): a repeat moves past
+ * Settles a named or linked bill against its payments (D-31): a repeat moves past
  * every due date that has its payment, a paid one-off is completed. Null
  * when nothing is paid. Catches up several periods at once, so a bill linked
  * in October that was paid in September and October lands on November.
  */
-export function settleBill(b: Bill & { completed?: boolean }, txs: BillTx[], nowIso: string): { due_date: string } | { completed_at: string } | null {
+export function settleBill(b: Bill & { completed?: boolean }, txs: BillTx[], nowIso: string, listed: Bill[] = [b]): { due_date: string } | { completed_at: string } | null {
   if (!b.id || b.completed) return null;
   let cur: Bill = b, patch: ReturnType<typeof markPaid> | null = null;
-  for (let i = 0; i < 36 && paymentFor(cur, txs); i++) {
+  const used = new Set<string>();
+  for (let i = 0; i < 36; i++) {
+    const payment = paymentFor(cur, txs.filter(t => !used.has(t.id) && t.date <= nowIso.slice(0, 10)));
+    if (!payment || listed.some(other => other.id !== b.id && namesMatch(other, payment.description) && Math.abs(other.usd - payment.usd) <= other.usd * 0.2)) break;
+    used.add(payment.id);
     patch = markPaid(cur, nowIso);
     if (!("due_date" in patch)) break;
     cur = { ...cur, due: patch.due_date };

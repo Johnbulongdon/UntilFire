@@ -5593,19 +5593,19 @@ export default function Dashboard() {
     const txs = recentTransactions.filter((t) => t.transaction_type === "expense")
       .map((t, i) => ({ id: String(i), date: t.date.slice(0, 10), usd: toUSD(netAmt(t), t.currency, rates), description: t.description ?? "", category: t.category ?? null }));
     for (const r of committedRows) {
-      if (!r.id || !r.match_merchant || r.transaction_type !== "expense") continue;
+      if (!r.id || r.transaction_type !== "expense") continue;
       const recurrence = (["weekly", "biweekly", "monthly", "quarterly", "annual"].includes(r.recurrence ?? "") ? r.recurrence : "none") as Recurrence;
       const patch = settleBill({ id: r.id, description: r.description ?? null, category: r.category, merchant: r.match_merchant,
-        usd: toUSD(Number(r.amount) || 0, r.currency ?? "USD", rates), due: r.due_date.slice(0, 10), recurrence }, txs, new Date().toISOString());
+        usd: toUSD(Number(r.amount) || 0, r.currency ?? "USD", rates), due: r.due_date.slice(0, 10), recurrence }, txs, new Date().toISOString(), listedHomeBills);
       const key = `${r.id}|${r.due_date}`;
       if (!patch || settledRef.current.has(key)) continue;
       settledRef.current.add(key);
       supabase.from("expected_payments").update(patch).eq("id", r.id).eq("due_date", r.due_date).select("id").then(({ data, error }) => {
-        if (error || !data?.length) return;
+        if (error || !data?.length) { settledRef.current.delete(key); return; }
         setCommittedRows((prev) => "completed_at" in patch ? prev.filter((x) => x.id !== r.id) : prev.map((x) => (x.id === r.id ? { ...x, ...patch } : x)));
       });
     }
-  }, [committedRows, recentTransactions, rates]);
+  }, [committedRows, recentTransactions, rates, listedHomeBills]);
 
   const committedRemainingUSD = useMemo(
     () => thisMonthBills.reduce((sum, x) => sum + x.owed, 0),

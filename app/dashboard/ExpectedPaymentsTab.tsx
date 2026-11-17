@@ -14,7 +14,7 @@ import { ladderViewFromPlan, type AccountFacts } from "@/lib/contribution-ladder
 import type { StoredPlan } from "@/lib/contribution";
 import { parseIsoDate } from "@/lib/contribution-schedule";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, SUB_CATEGORIES } from "@/lib/categories";
-import { guessBillCategory, settleBill } from "@/lib/spend-forecast";
+import { guessBillCategory, settleBill, paysBill, type Bill } from "@/lib/spend-forecast";
 import { DEFAULT_NOTICE_DAYS, daysUntil as leaseDaysUntil, isRent, noticeDeadline } from "@/lib/lease";
 import { useCustomCategories } from "@/lib/useCustomCategories";
 import { monthActuals, type FlagTx } from "@/lib/transaction-flags";
@@ -431,7 +431,7 @@ export default function ExpectedPaymentsTab({
         ? isoDay(addRecurrence(current, item.recurrence as Recurrence))
         : item.due_date;
       const { data } = await supabase
-        .from("expected_payments").update({ due_date, completed_at: null }).eq("id", item.id).select().single();
+        .from("expected_payments").update({ due_date, completed_at: null }).eq("id", item.id).eq("due_date", item.due_date).select().single();
       if (data) {
         setPayments(prev => prev.map(p => p.id === item.id ? (data as ExpectedPayment) : p)
                                 .sort((a, b) => a.due_date.localeCompare(b.due_date)));
@@ -496,7 +496,7 @@ export default function ExpectedPaymentsTab({
     const patch = merchant && settleBill({
       id: row.id, description: row.description, category: row.category, merchant, usd: toUSD(row.amount, row.currency, displayRates),
       due: row.due_date.slice(0, 10), recurrence: row.recurrence, completed: isDone(row),
-    }, pastExpenses, new Date().toISOString());
+    }, pastExpenses, new Date().toISOString(), payments.filter(p => p.transaction_type === "expense" && !isDone(p)).map(p => ({ id:p.id, description:p.description, merchant:p.id === row.id ? merchant : p.match_merchant, category:p.category, usd:toUSD(p.amount,p.currency,displayRates), due:p.due_date.slice(0,10), recurrence:p.recurrence })));
     if (patch) {
       const { data: settled } = await supabase.from("expected_payments").update(patch).eq("id", row.id).eq("due_date", row.due_date).select().single();
       if (settled) row = settled as ExpectedPayment;
@@ -541,9 +541,20 @@ export default function ExpectedPaymentsTab({
   const scheduledItems=useMemo(()=>payments.filter(p=>p.due_date).map(p=>({id:p.id,description:p.description,amountUSD:toUSD(p.amount,p.currency,displayRates),type:p.transaction_type,dueDate:p.due_date.slice(0,10),recurrence:p.recurrence,category:p.category,completed:isDone(p)})),[payments,displayRates]);
   const categoryEmoji = (category: string | null | undefined, income: boolean) =>
     [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES, ...customCats].find((c) => c.key === category)?.emoji ?? (income ? "💵" : "🧾");
+  const matchingBills: Bill[] = payments.filter(p => p.transaction_type === "expense" && !isDone(p)).map(p => ({
+    id:p.id, description:p.description, merchant:p.match_merchant, category:p.category,
+    usd:toUSD(p.amount,p.currency,displayRates), due:p.due_date.slice(0,10), recurrence:p.recurrence,
+  }));
+  const reviews = matchingBills.flatMap(b => {
+    const candidates = pastExpenses.filter(t => paysBill(b,b.due,t,todayStr(),true));
+    const shared = candidates.some(t => matchingBills.some(o => o.id !== b.id && paysBill(o,b.due,t,todayStr(),true)));
+    const overlaps = candidates.some(t => !paysBill(b,b.due,t,todayStr()));
+    return candidates.length > 1 || shared || overlaps ? [{ bill:b, candidates }] : [];
+  });
+  const reviewIds = new Set(reviews.map(r => r.bill.id));
   const completed = payments.filter(isDone).sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
-  const overdue = pending.filter(p => daysUntil(p.due_date) < 0).sort((a, b) => a.due_date.localeCompare(b.due_date));
-  const upcoming = pending.filter(p => daysUntil(p.due_date) >= 0).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const overdue = pending.filter(p => !reviewIds.has(p.id) && daysUntil(p.due_date) < 0).sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const upcoming = pending.filter(p => !reviewIds.has(p.id) && daysUntil(p.due_date) >= 0).sort((a, b) => a.due_date.localeCompare(b.due_date));
 
   const totalIncomingUSD = pending.filter(p => p.transaction_type === "income").reduce((s, p) => s + toUSD(p.amount, p.currency, displayRates), 0);
   const totalOutgoingUSD = pending.filter(p => p.transaction_type === "expense").reduce((s, p) => s + toUSD(p.amount, p.currency, displayRates), 0);
@@ -784,6 +795,16 @@ export default function ExpectedPaymentsTab({
           fmt={formatAmount} compact={(usd) => formatUSDInCurrency(usd, displayCurrency, displayRates, { compact: true })} />
       )}
 
+      {reviews.length > 0 && <section aria-label="Payments needing review" style={{ display:"grid", gap:12 }}>
+        <strong>Needs review</strong>
+        {reviews.map(({bill,candidates}) => <div key={bill.id} style={{padding:16,border:"1px solid var(--uf-border)",borderRadius:12}}>
+          <strong>{bill.description}</strong>
+          <p>Check the possible matches before marking this bill paid.</p>
+          {candidates.map(t => <div key={t.id}>{t.date} · {t.description} · {formatAmount(t.usd)}</div>)}
+          <Button variant="secondary" size="sm" onClick={() => { const item=payments.find(p=>p.id===bill.id); if(item) openEditForm(item); }}>Review bill</Button>
+          <Button variant="primary" size="sm" onClick={() => { const item=payments.find(p=>p.id===bill.id); if(item) void toggleCompleted(item); }}>Confirm {bill.description} paid</Button>
+        </div>)}
+      </section>}
       {view === "list" && overdue.length > 0 && (
         <section style={{ display: "grid", gap: 8 }}>
           <span className="uf-t-small" style={{ color: "var(--uf-neg-ink)", fontWeight: 700 }}>Overdue · {overdue.length}</span>

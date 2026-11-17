@@ -1,5 +1,5 @@
 import { paydaySpending } from '@engine/payday-spending.ts'
-import { paysBill, type Bill as ForecastBill } from '@engine/spend-forecast.ts'
+import { paidByName, type Bill as ForecastBill } from '@engine/spend-forecast.ts'
 import { expandExpected, isoDay, looksLikeCardPayment, type ExpectedItem, type ForecastEvent } from '@/engine'
 import { spentUSD, toUSD, type AccountData, type Bill, type Transaction } from '@/state/account'
 
@@ -26,27 +26,17 @@ export function upcoming(bills: Bill[], days = 30, now = new Date()): BillEvent[
     .sort((a, b) => a.iso.localeCompare(b.iso))
 }
 
-/**
- * Bills and paydays less the bill occurrences already paid, by the website's
- * rule (lib/spend-forecast paysBill, D-148): a spending transaction named like
- * the bill, or under the bank name it was linked to (rent paid as
- * "BILT PAYMENT", D-133), within 15% of the amount, from a few days before
- * that due date to today. Each payment pays one occurrence.
- */
+/** Remove only unambiguous payments using the shared website matcher. */
 export function unpaid(events: BillEvent[], bills: Bill[], transactions: Transaction[]): BillEvent[] {
   const byId = new Map(bills.map(b => [b.id, b]))
-  const used = new Set<string>()
-  const spends = transactions.filter(isSpend)
-  const now = today()
-  return events.filter(e => {
-    const bill = byId.get(e.billId)
-    if (e.type !== 'expense' || !bill) return true
-    const due = e.overdue ? bill.due_date.slice(0, 10) : e.iso
-    const b = { description: bill.description, merchant: bill.match_merchant, usd: Math.abs(e.amount), recurrence: bill.recurrence as ForecastBill['recurrence'] }
-    const paid = spends.find(t => !used.has(t.id) && paysBill(b, due, { date: t.date.slice(0, 10), usd: spentUSD(t), description: t.description ?? '' }, now))
-    if (paid) used.add(paid.id)
-    return !paid
+  const spends = transactions.filter(isSpend).map(t => ({ id:t.id, date:t.date.slice(0,10), usd:spentUSD(t), description:t.description ?? '', category:t.category }))
+  const candidates = events.filter(e => e.type === 'expense' && byId.has(e.billId)).map(e => {
+    const bill = byId.get(e.billId)!
+    return { id: e.billId + '|' + e.iso, description:bill.description, merchant:bill.match_merchant, category:bill.category,
+      usd:Math.abs(e.amount), due:e.overdue ? bill.due_date.slice(0,10) : e.iso, recurrence:bill.recurrence as ForecastBill['recurrence'] }
   })
+  const paid = new Set([...paidByName(spends, candidates, today()).values()].map(b => b.id))
+  return events.filter(e => !paid.has(e.billId + '|' + e.iso))
 }
 
 export const today = () => isoDay(new Date())

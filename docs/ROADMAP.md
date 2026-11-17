@@ -1,5 +1,8 @@
 # UntilFire — Product Roadmap
 
+Recurring-payment matching — Codex, 17 November 2026. Local work on `codex/recurring-payment-matching`: Bilt rent classification, shared seven-day/twenty-percent matching, ambiguous-payment review and regressions. Next: finish verification and review. No deployment or production record changes authorized.
+
+
 N3 acquisition follow-up — Codex, 12 November 2026. In review in [PR #403](https://github.com/Johnbulongdon/UntilFire/pull/403): one-click automatic prospect lookup replaces required seed URLs; public finance reading lists discover linked websites, published contact evidence supports review, and saved/opted-out contacts are skipped. No JSON or paid provider required. No contacts imported or emails sent. Browser and live-yield acceptance pending; no Now priority displaced.
 
 ## Current priorities

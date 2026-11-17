@@ -25,6 +25,7 @@
     "test:dividend-cover": "node --experimental-strip-types --no-warnings scripts/verify-dividend-cover.ts",
     "test:spend-range": "node --experimental-strip-types --no-warnings scripts/verify-spend-range.ts",
     "test:transaction-flags": "node --experimental-strip-types --no-warnings scripts/verify-transaction-flags.ts",
+    "test:recurring-matching": "node --experimental-strip-types --no-warnings scripts/verify-recurring-matching.ts",
     "test:spend-forecast": "node --experimental-strip-types --no-warnings scripts/verify-spend-forecast.ts",
     "test:lease": "node --experimental-strip-types --no-warnings scripts/verify-lease.ts",
     "test:dashboard-layout": "node --experimental-strip-types --no-warnings scripts/verify-dashboard-layout.ts",

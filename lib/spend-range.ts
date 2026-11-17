@@ -147,6 +147,9 @@ const CARD_PAYMENT = [
   /信用卡还款|还信用卡/,
 ];
 
-export function looksLikeCardPayment(t: Pick<RangeTx, "description" | "transaction_type">): boolean {
+export function looksLikeCardPayment(t: Pick<RangeTx, "description" | "transaction_type"> & { category?: string | null; sub_category?: string | null }): boolean {
+  // Bilt handles rent as well as credit cards. An explicitly classified rent
+  // payment is spending; the merchant name alone must not hide it.
+  if (/\bbilt\b/i.test(t.description ?? "") && t.category === "housing") return false;
   return t.transaction_type === "expense" && CARD_PAYMENT.some((re) => re.test(t.description ?? ""));
 }
