@@ -33,7 +33,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       user_id: user.id,
       plaid_access_token: item.plaid_access_token,
       cursor: item.cursor ?? null,
-    });
+    }, { liveBalance: true });
     return NextResponse.json(result);
   } catch (err) {
     console.error("[plaid/sync]", err);

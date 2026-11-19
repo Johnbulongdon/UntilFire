@@ -32,7 +32,12 @@ export interface SyncResult { added: number; modified: number; removed: number; 
 
 /** Throws if Plaid or a critical transaction/cursor write fails; the balance refresh and
  *  tagging steps log and carry on, as the Sync button always has. */
-export async function syncPlaidItem(admin: Admin, plaid: PlaidApi, item: SyncItem): Promise<SyncResult> {
+export async function syncPlaidItem(
+  admin: Admin,
+  plaid: PlaidApi,
+  item: SyncItem,
+  opts: { liveBalance?: boolean } = {},
+): Promise<SyncResult> {
   const userId = item.user_id;
   let cursor: string | undefined = item.cursor ?? undefined;
   const added: PlaidTransaction[] = [];
@@ -169,11 +174,20 @@ export async function syncPlaidItem(admin: Admin, plaid: PlaidApi, item: SyncIte
     if (error) throw new Error("Could not remove imported transactions");
   }
 
-  // Refresh account balances. accountsGet returns the balances Plaid already
-  // holds, which it refreshes on its own schedule; it is not the billed
-  // real-time balance call.
+  // Refresh account balances. The Sync button asks for a live (billed) balance;
+  // the daily cron uses Plaid's saved one (free).
   try {
-    const accountsResp = await plaid.accountsGet({ access_token: item.plaid_access_token });
+    let accountsResp;
+    if (opts.liveBalance) {
+      try {
+        accountsResp = await plaid.accountsBalanceGet({ access_token: item.plaid_access_token });
+      } catch (liveErr) {
+        console.error("[plaid/sync] accountsBalanceGet, falling back to accountsGet:", liveErr);
+        accountsResp = await plaid.accountsGet({ access_token: item.plaid_access_token });
+      }
+    } else {
+      accountsResp = await plaid.accountsGet({ access_token: item.plaid_access_token });
+    }
     const accountRows = accountsResp.data.accounts.map((a) => ({
       user_id: userId,
       plaid_item_id: item.id,
