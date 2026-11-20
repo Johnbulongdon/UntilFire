@@ -15,6 +15,12 @@ const badges: {
   data?: Record<string, string>;
 }[] = [
   {
+    name: "LaunchScaler",
+    href: "https://www.launchscaler.com/products/untilfire.com",
+    src: "/badges/launchscaler.svg",
+    rel: "noopener",
+  },
+  {
     name: "Founder.best",
     href: "https://www.founder.best/products/untilfire?ref=founderbest",
     src: "https://www.founder.best/top1.png",
