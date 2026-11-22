@@ -84,6 +84,9 @@ export default function BrandedIntake({
     [housing, setHousing] = useState(""),
     [investing, setInvesting] = useState<string[]>([]);
   const [direction,setDirection]=useState("forward");
+  // The homepage estimate already asked income, expenses and invested, so the
+  // questions skip those three screens rather than ask them twice.
+  const skipMoney = !!initialAmounts;
   const goToStep=(next:number)=>{setDirection(next<step?"back":"forward");setStep(next)};
   const heading = useRef<HTMLHeadingElement>(null),
     rate = FALLBACK_RATES[currency] ?? 1,
@@ -395,7 +398,7 @@ export default function BrandedIntake({
     }
     if (!valid) return;
     if (step < 9) {
-      goToStep(step + 1);
+      goToStep(skipMoney && step === 2 ? 6 : step + 1);
       return;
     }
     try {
@@ -435,7 +438,7 @@ export default function BrandedIntake({
           <button
             type="button"
             aria-label="Previous question"
-            onClick={() => (step === 0 ? onBack() : goToStep(step - 1))}
+            onClick={() => (step === 0 ? onBack() : goToStep(skipMoney && step === 6 ? 2 : step - 1))}
           >
             <ArrowLeft size={19} />
           </button>
