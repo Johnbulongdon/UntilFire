@@ -42,6 +42,7 @@ import {
 import Nav from "@/app/components/landing/Nav";
 import BrandedIntake from "@/app/components/landing/BrandedIntake";
 import LandingPage from "@/app/components/landing/NextHorizonLanding";
+import type { HeroAmounts } from "@/app/components/landing/HeroEstimate";
 import CityScreen, { type CityState } from "@/app/components/landing/CityScreen";
 import OnboardingShell, { ONBOARDING_CSS } from "@/app/components/landing/OnboardingShell";
 import type { SceneIcon } from "@/app/components/landing/OnboardingScene";
@@ -1193,6 +1194,8 @@ export default function HomeClient() {
 
   // Each step reports its live answer for the scene's tag.
   const [answers, setAnswers] = useState<Partial<Record<Screen, string>>>({});
+  // Amounts typed into the homepage estimate, so the questions open filled in.
+  const [heroAmounts, setHeroAmounts] = useState<HeroAmounts | null>(null);
   const reportAnswer = useMemo(() => Object.fromEntries(WIZARD.map(({ screen: key }) =>
     [key, (text: string) => setAnswers(previous => previous[key] === text ? previous : { ...previous, [key]: text })])) as Record<string, (text: string) => void>, []);
   const wizardIndex = WIZARD.findIndex(w => w.screen === screen);
@@ -1517,11 +1520,11 @@ export default function HomeClient() {
       `}</style>
 
       {screen === "hero" ? (
-        <LandingPage onStart={() => setScreen("city")} signedIn={signedIn} referred={!!landingSource?.startsWith("ref-")} />
+        <LandingPage onStart={() => { setHeroAmounts(null); setScreen("city"); }} onEstimate={amounts => { setHeroAmounts(amounts); setScreen("city"); }} signedIn={signedIn} referred={!!landingSource?.startsWith("ref-")} />
       ) : (
       <>
       <div hidden={screen === "reveal"}>
-        <BrandedIntake initialCity={cityState} initialCurrency={currency} startAt={screen === "income" ? 3 : 0}
+        <BrandedIntake initialCity={cityState} initialCurrency={currency} initialAmounts={heroAmounts} startAt={screen === "income" ? 3 : heroAmounts ? 1 : 0}
           currencyForState={stateToCurrency} onBack={()=>setScreen("hero")}
           onStep={index=>{const ids:Record<number,CalculatorStepId>={1:'city',3:'income',4:'savings',5:'portfolio',6:'age'};if(ids[index])trackCalculatorStepViewed(ids[index],landingSource)}}
           onComplete={answer=>{setCityState(answer.city);setCurrency(answer.currency);setIncome(answer.income);setSavings(answer.income/12-answer.expenses);setPortfolioBalance(answer.invested);setCurrentAge(answer.age);setScreen("reveal")}}/>
