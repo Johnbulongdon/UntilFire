@@ -6,6 +6,7 @@ import { FreedomCard, GlanceRow, NextMoveCard, UntilPaydayCard } from '@/app/das
 import type { CalculatorPrefill } from '@/lib/journey'
 import type { PaydayLine } from '@/lib/payday-line'
 import { FALLBACK_RATES } from '@/lib/currency'
+import { backdropMove, isoFrom } from '@/lib/backdrop-sample'
 
 // A still, blurred glimpse of the real Home behind the sign-up card, drawn
 // with the dashboard's own cards. The visitor's calculator numbers fill the
@@ -28,8 +29,9 @@ function projection(p: CalculatorPrefill | null, now: number): { label: string; 
 }
 
 const PAST = Array.from({ length: 21 }, (_, i) => 3100 - i * 30 - (i > 4 ? 120 : 0) - (i > 12 ? 90 : 0))
-const LINE: PaydayLine = {
-  span: 31, today: 20, startIso: '2026-10-01', past: PAST,
+// Dated from today (payday in 11 days), so the sample never shows past dates.
+const sampleLine = (today: Date): PaydayLine => ({
+  span: 31, today: 20, startIso: isoFrom(today, -20), past: PAST,
   dips: [{ day: 5, usd: 120, category: 'Shopping' }],
   bills: [
     { day: 22, usd: 15, before: 2290, description: 'Netflix', category: 'Subscriptions' },
@@ -38,7 +40,7 @@ const LINE: PaydayLine = {
     { day: 30, usd: 500, before: 2140, description: 'Rent', category: 'Housing' },
   ],
   end: 1640,
-}
+})
 const ICONS: Record<string, string> = { Subscriptions: '📺', Phone: '📱', Utilities: '⚡', Housing: '🏠', Shopping: '🛍️' }
 
 export default function HomeBackdrop({ prefill }: { prefill: CalculatorPrefill | null }) {
@@ -49,6 +51,17 @@ export default function HomeBackdrop({ prefill }: { prefill: CalculatorPrefill |
   const yearsAway = Math.max(0, year - now)
   const income = prefill?.monthlyIncome ?? 0
   const rate = income > 0 ? ((prefill?.monthlySavings ?? 0) / income) * 100 : 23
+  const today = new Date()
+  // Same first step as the results (lib/first-step), so the glimpse agrees with them.
+  const move = backdropMove(prefill ? {
+    monthlySpend: prefill.monthlySpendEstimate ?? (prefill.annualCost ?? 0) / 12,
+    monthlySavings: prefill.monthlySavings,
+    saved: prefill.portfolioBalance,
+  } : null)
+  const moveTitle = move.kind === 'invest' ? `Invest ${fmt(move.amount)} a month`
+    : move.kind === 'pot' ? `Put ${fmt(move.amount)} into your safety pot`
+    : `Close your ${fmt(move.amount)} monthly gap`
+  const payoff = move.kind === 'invest' ? 'Your safety pot is full' : move.kind === 'pot' ? 'A buffer before anything else' : 'Spend less than you earn first'
 
   return (
     <div aria-hidden inert style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', userSelect: 'none', zIndex: 0 }}>
@@ -82,12 +95,12 @@ export default function HomeBackdrop({ prefill }: { prefill: CalculatorPrefill |
           </FreedomCard>
           <div className="uf-backdrop-two" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <NextMoveCard fmt={fmt} onOpen={noop} onSnooze={noop} move={{
-              key: 'backdrop', title: 'Put $300 into your safety pot', payoff: 'A buffer before anything else', door: 'plan', tab: 'contributions', button: 'Open your plan',
-              split: [{ label: 'Safety pot', amount: 300 }, { label: '401(k) match', amount: 250 }, { label: 'Invest', amount: 150 }],
+              key: 'backdrop', title: moveTitle, payoff, door: 'plan', tab: 'contributions', button: 'Open your plan',
+              split: move.split,
             }} />
-            <UntilPaydayCard everyday={650} line={LINE} paydayIso="2026-11-01" billCount={4} billTotal={650} icon={(c) => ICONS[c ?? ''] ?? '💳'} fmt={fmt} onOpen={noop} />
+            <UntilPaydayCard everyday={650} line={sampleLine(today)} paydayIso={isoFrom(today, 11)} billCount={4} billTotal={650} icon={(c) => ICONS[c ?? ''] ?? '💳'} fmt={fmt} onOpen={noop} />
           </div>
-          <GlanceRow netWorth={prefill?.portfolioBalance ?? 184200} invested={[]} safety={{ months: 4.2, target: 6 }} savingsRate={rate} fmt={fmt} onNetWorth={noop} onSafety={noop} onSavings={noop} />
+          <GlanceRow netWorth={prefill?.portfolioBalance ?? 184200} invested={[]} safety={{ months: move.potMonths, target: 6 }} savingsRate={rate} fmt={fmt} onNetWorth={noop} onSafety={noop} onSavings={noop} />
         </div>
       </div>
 
