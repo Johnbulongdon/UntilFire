@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-22 — Invite page says "free FIRE planner"
+
+- The creator invite headline, the creator hero after sign-in and the invite page's search description now say "free FIRE planner" instead of "free calculator". The embed widget keeps its calculator name. Website only.
+
 ## 2026-11-22 — Sign-up backdrop agrees with "Free now"
 
 - When your savings already cover your freedom number, the blurred Home behind the sign-up card now says "Keep spending near $X a month", the same as your results, instead of "Invest $2,000 a month". Website only.
