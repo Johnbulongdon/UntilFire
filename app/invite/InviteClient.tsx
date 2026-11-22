@@ -69,7 +69,7 @@ function Pitch({ onStart, signedIn = false }: { onStart?: () => void; signedIn?:
           <div className={`${styles.inner} ${styles.heroWrap}`}>
             <div className={styles.hero}>
               <Badge tone="positive">For creators</Badge>
-              <h1 className={`uf-t-display ${styles.title}`}>Earn {REFERRAL_RATE_LABEL} for sharing a free calculator</h1>
+              <h1 className={`uf-t-display ${styles.title}`}>Earn {REFERRAL_RATE_LABEL} for sharing a free FIRE planner</h1>
               <div className={styles.offer} aria-label="The offer">
                 <div><span className={`uf-t-data ${styles.big}`}>{REFERRAL_RATE_LABEL}</span><span className="uf-t-small">of what readers pay</span></div>
                 <div><span className={`uf-t-data ${styles.big}`}>{REFERRAL_MONTHS} mo</span><span className="uf-t-small">per reader</span></div>

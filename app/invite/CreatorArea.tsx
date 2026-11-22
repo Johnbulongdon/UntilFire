@@ -136,7 +136,7 @@ function JoinForm({ token, onJoined, existingCode }: { token: string; onJoined: 
     </form>
   );
   return (
-    <Hero title={`Earn ${REFERRAL_RATE_LABEL} for sharing a free calculator`} card={form}>
+    <Hero title={`Earn ${REFERRAL_RATE_LABEL} for sharing a free FIRE planner`} card={form}>
       <p className={`uf-t-body ${styles.onDark}`} style={{ margin: 0 }}>Pick your link and where to be paid. Takes a minute.</p>
     </Hero>
   );
