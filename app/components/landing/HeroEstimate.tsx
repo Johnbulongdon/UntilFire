@@ -49,7 +49,7 @@ export default function HeroEstimate({
       </div>
       <div className={e.result} role="status" aria-live="polite" aria-atomic="true">
         <span>Work could become optional in</span>
-        <strong>{!r ? "—" : r.years === 0 ? "Now" : (r.year ?? "Not at this pace")}</strong>
+        <strong data-empty={!r || undefined}>{!r ? "Your year" : r.years === 0 ? "Now" : (r.year ?? "Not at this pace")}</strong>
         <small>
           {!r
             ? "Add your income and expenses to see your year."
