@@ -207,6 +207,9 @@ check('friend credits are private, like the rest', read('supabase/migrations/004
   const path = freedomPath({ monthlyIncome: 5000, monthlySpending: 3000, invested: 25000 });
   check('embed: the curve ends on the freedom year, at the target', path.length - 1 === Math.ceil(years) && path[path.length - 1] >= 900000 && path[path.length - 2] < 900000, path.length);
   check('embed: a curve that never arrives stops at 65 years', freedomPath({ monthlyIncome: 2000, monthlySpending: 3000, invested: 0 }).length === 66);
+  const over = quickFreedom({ monthlyIncome: 4000, monthlySpending: 5000, invested: 300000 }, now);
+  check('embed: a monthly shortfall is drawn from savings, as in the full result (calcFIRE)', Math.abs(over.years - yearsToTarget(300000, -12000, 1500000)) < 1e-9 && over.year === 2062, JSON.stringify(over));
+  check('embed: a shortfall curve ends on its year and never goes below zero', freedomPath({ monthlyIncome: 4000, monthlySpending: 5000, invested: 300000 }).length - 1 === Math.ceil(over.years) && freedomPath({ monthlyIncome: 1000, monthlySpending: 5000, invested: 100000 }).every(v => v >= 0));
 }
 const mw = read('middleware.ts');
 {

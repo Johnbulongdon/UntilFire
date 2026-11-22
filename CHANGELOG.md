@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-22 — Quick estimate counts a monthly shortfall
+
+- When you spend more than you earn but already have money invested, the homepage estimate, the app's first estimate and the embed now take the shortfall out of your savings, like your full results and the dashboard. Before, they treated it as zero and showed a much earlier year (for example 2051 instead of 2062).
+- The homepage note "Expenses are at or above income" now only shows when that's true. If you save a little but won't get there within 65 years, it says so instead.
+
 ## 2026-11-22 — Invite page says "free FIRE planner"
 
 - The creator invite headline, the creator hero after sign-in and the invite page's search description now say "free FIRE planner" instead of "free calculator". The embed widget keeps its calculator name. Website only.

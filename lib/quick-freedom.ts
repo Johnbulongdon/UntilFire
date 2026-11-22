@@ -13,7 +13,9 @@ export function quickFreedom(input: { monthlyIncome: number; monthlySpending: nu
   const target = spending * 12 * 25
   const saving = income - spending
   const savingsRate = income > 0 ? Math.max(0, saving / income) : 0
-  const years = spending > 0 ? yearsToTarget(invested, Math.max(0, saving) * 12, target, REAL_RETURN) : null
+  // A shortfall is drawn from what's invested, as in calcFIRE, so a result
+  // with expenses above income matches the full result, not a rosier one.
+  const years = spending > 0 ? yearsToTarget(invested, saving * 12, target, REAL_RETURN) : null
   return {
     target,
     savingsRate,
@@ -32,11 +34,11 @@ export function quickFreedom(input: { monthlyIncome: number; monthlySpending: nu
 export function freedomPath(input: { monthlyIncome: number; monthlySpending: number; invested: number }): number[] {
   const spending = Math.max(0, input.monthlySpending || 0)
   const target = spending * 12 * 25
-  const saving = Math.max(0, (input.monthlyIncome || 0) - spending) * 12
+  const saving = ((input.monthlyIncome || 0) - spending) * 12
   let balance = Math.max(0, input.invested || 0)
   const points = [balance]
   while (balance < target && points.length <= 65) {
-    balance = balance * (1 + REAL_RETURN) + saving
+    balance = Math.max(0, balance * (1 + REAL_RETURN) + saving)
     points.push(balance)
   }
   return points
