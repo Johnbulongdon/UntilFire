@@ -56,8 +56,11 @@ export default function BrandedIntake({
   onComplete,
   currencyForState,
   onStep,
+  initialAmounts,
 }: {
   initialCity: CityState | null;
+  /** Monthly income and expenses and the invested total, already typed on the homepage. */
+  initialAmounts?: { income: number; expenses: number; invested: number } | null;
   initialCurrency?: SupportedCurrency;
   startAt?: number;
   onBack: () => void;
@@ -69,9 +72,9 @@ export default function BrandedIntake({
     [city, setCity] = useState(initialCity),
     [currency, setCurrency] = useState(initialCurrency),
     [query, setQuery] = useState(initialCity?.name ?? ""),
-    [income, setIncome] = useState(""),
-    [expenses, setExpenses] = useState(""),
-    [invested, setInvested] = useState(""),
+    [income, setIncome] = useState(initialAmounts ? String(initialAmounts.income) : ""),
+    [expenses, setExpenses] = useState(initialAmounts ? String(initialAmounts.expenses) : ""),
+    [invested, setInvested] = useState(initialAmounts ? String(initialAmounts.invested) : ""),
     [age, setAge] = useState(""),
     [mode, setMode] = useState("Expenses"),
     [savedInput, setSavedInput] = useState(""),

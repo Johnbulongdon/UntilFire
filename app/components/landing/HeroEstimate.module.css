@@ -1,0 +1,20 @@
+.card { margin: 28px auto 0; width: 100%; max-width: 640px; display: grid; gap: 16px; padding: 20px; border-radius: 24px; background: var(--uf-card); border: 1px solid var(--uf-border); color: var(--uf-ink); text-align: left; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.field { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; }
+.field small { font-size: 12px; font-weight: 500; color: var(--uf-ink-2); }
+.input { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 12px; border: 1px solid var(--uf-border-2); border-radius: 12px; background: var(--uf-ground); }
+.input:focus-within { outline: 2px solid var(--uf-ink); outline-offset: 2px; }
+.input > span { color: var(--uf-ink-2); font-weight: 700; }
+.input input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--uf-ink); font: inherit; font-size: 17px; font-weight: 700; outline: none; }
+.result { display: grid; gap: 4px; padding: 16px 18px; border-radius: 18px; background: var(--uf-yellow); color: #151719; }
+.result span { font-size: 13px; font-weight: 600; }
+.result strong { font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+.result small { font-size: 13px; color: #3d3a2a; }
+.cta { justify-self: center; }
+.note { margin: 0; text-align: center; font-size: 12px; color: var(--uf-ink-2); }
+@media (max-width: 640px) {
+  .card { padding: 16px; margin-top: 20px; }
+  .fields { grid-template-columns: 1fr; }
+  .result strong { font-size: 34px; }
+  .cta { justify-self: stretch; }
+}

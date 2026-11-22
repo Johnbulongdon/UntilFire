@@ -36,6 +36,7 @@ import DirectoryBadges from "./DirectoryBadges";
 import LandingStories from "./LandingStories";
 import LandingWorld from "./LandingWorld";
 import LandingBackdrop from "./LandingBackdrop";
+import HeroEstimate, { type HeroAmounts } from "./HeroEstimate";
 import { quickFreedom, freedomPath } from "@/lib/quick-freedom";
 import {
   PRO_ANNUAL_LABEL,
@@ -451,10 +452,13 @@ function SpendingPicture() {
 }
 export default function NextHorizonLanding({
   onStart,
+  onEstimate,
   signedIn,
   referred,
 }: {
   onStart: () => void;
+  /** The hero's three amounts, carried into the questions. */
+  onEstimate?: (amounts: HeroAmounts) => void;
   signedIn?: boolean;
   referred?: boolean;
 }) {
@@ -493,7 +497,10 @@ export default function NextHorizonLanding({
             See what today&apos;s money decisions mean for when work becomes
             optional.
           </p>
-          <StartButton onStart={onStart} />
+          <HeroEstimate
+            buttonClass={s.primary}
+            onContinue={(amounts) => (amounts && onEstimate ? onEstimate(amounts) : onStart())}
+          />
           <Reassurance expanded />
         </section>
         <section
