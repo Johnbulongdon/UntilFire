@@ -1,0 +1,44 @@
+/**
+ * What the blurred Home behind the sign-up card shows for "Your next move",
+ * the safety pot and Until payday. It follows the visitor's own first step
+ * (lib/first-step, the same rule as the results they just saw), so the
+ * glimpse never says "put money in your safety pot" after "Safety pot full".
+ * Without calculator answers it is a sample that agrees with itself.
+ * Amounts are USD; the caller formats them.
+ */
+import { pickFirstStep } from './first-step.ts'
+
+export type BackdropMove = {
+  /** Which kind of move; the caller words the title. */
+  kind: 'gap' | 'pot' | 'invest'
+  /** The monthly amount the title names. */
+  amount: number
+  /** This month's split, shown only when it has two or more parts. */
+  split: { label: string; amount: number }[]
+  /** Months of bills in the safety pot, 0–6. */
+  potMonths: number
+}
+
+/** A sample visitor: $3,000 a month of bills, $450 saved a month, $12,600 put by (4.2 months). */
+export const SAMPLE = { monthlySpend: 3000, monthlySavings: 450, saved: 12600 }
+
+export function backdropMove(answers: { monthlySpend?: number; monthlySavings?: number; saved?: number } | null): BackdropMove {
+  const a = answers && (answers.monthlySpend ?? 0) > 0
+    ? { monthlySpend: answers.monthlySpend ?? 0, monthlySavings: answers.monthlySavings ?? 0, saved: answers.saved ?? 0 }
+    : SAMPLE
+  const step = pickFirstStep(a) ?? pickFirstStep(SAMPLE)!
+  const save = Math.max(0, Math.round(step.monthlySavings))
+  if (step.kind === 'gap') return { kind: 'gap', amount: Math.round(step.gap), split: [], potMonths: step.monthsCovered }
+  if (step.kind === 'invest') return { kind: 'invest', amount: save, split: [{ label: 'Invest', amount: save }], potMonths: step.monthsCovered }
+  // Fill the pot first; anything left over that month is invested.
+  const toPot = Math.min(save, Math.ceil(step.need - step.have))
+  const split = [{ label: 'Safety pot', amount: toPot }]
+  if (save - toPot > 0) split.push({ label: 'Invest', amount: save - toPot })
+  return { kind: 'pot', amount: toPot, split, potMonths: step.monthsCovered }
+}
+
+/** `YYYY-MM-DD` for `days` from `from`, in local time. */
+export function isoFrom(from: Date, days: number): string {
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}

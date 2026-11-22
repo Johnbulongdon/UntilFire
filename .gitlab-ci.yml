@@ -45,6 +45,7 @@ financial-consistency:
     - npm run test:payday-spending
     - npm run test:payday-plan
     - npm run test:month-story
+    - npm run test:backdrop-sample
     - npm run test:marked-calendar
     - node scripts/verify-provider-links.mjs
     - node --experimental-strip-types scripts/verify-tools-navigation.mjs
