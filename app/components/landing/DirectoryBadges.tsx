@@ -176,6 +176,11 @@ const badges: {
     src: "https://smollaunch.com/badges/featured.svg",
     rel: "noopener",
   },
+  {
+    name: "Startup Fame",
+    href: "https://startupfa.me/s/untilfire?utm_source=www.untilfire.com",
+    src: "https://startupfa.me/badge?t=classic&theme=default",
+  },
 ];
 
 export default function DirectoryBadges() {
