@@ -54,7 +54,9 @@ export default function HeroEstimate({
           {!r
             ? "Add your income and expenses to see your year."
             : r.years === null
-              ? "Expenses are at or above income. Your full plan shows a first move."
+              ? exp >= inc
+                ? "Expenses are at or above income. Your full plan shows a first move."
+                : "Not within 65 years at this pace. Your full plan shows a first move."
               : `Target ${money(r.target)} · ${Math.round(r.savingsRate * 100)}% of income saved`}
         </small>
       </div>
