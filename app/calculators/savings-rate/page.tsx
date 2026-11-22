@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: 'What savings rate do I need to retire early?',
-    a: 'There is no single required savings rate. Compare the rates in the calculator using your current investments and income. Its estimates assume a constant 7% annual real return, applied monthly, and a target of 25 times annual expenses (a 4% withdrawal assumption). Different starting balances, returns, spending or withdrawal rates change the timeline; the results are estimates, not guaranteed retirement dates.',
+    a: 'There is no single required savings rate. Compare the rates in the calculator using your current investments and income. Its estimates assume a constant real return (6.9% a year after inflation by default, the S&P 500 since 1928, and editable), with each year’s savings added at the end of the year, and a target of 25 times annual expenses (a 4% withdrawal assumption). Different starting balances, returns, spending or withdrawal rates change the timeline; the results are estimates, not guaranteed retirement dates.',
   },
   {
     q: 'Does savings rate or income matter more for FIRE?',

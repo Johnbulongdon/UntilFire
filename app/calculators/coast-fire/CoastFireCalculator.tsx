@@ -406,9 +406,10 @@ export default function CoastFireCalculator() {
                   min={0} max={10_000} step={1} format={money}
                   hint="What you add to investments now. Coasting is when this can stop." />
                 <Slider label="Stop paying in at" value={Math.min(result.retire, Math.max(currentAge, stopAge))} onChange={setStopAge}
-                  min={currentAge} max={retireAge} step={1} format={ageLabel}
+                  min={currentAge} max={result.retire} step={1} format={ageLabel}
                   hint="The dot on the chart. Drag either." />
-                <Slider label="Retire at" value={retireAge} onChange={setRetireAge}
+                {/* The age the results use: never at or below current age. */}
+                <Slider label="Retire at" value={result.retire} onChange={setRetireAge}
                   min={currentAge + 1} max={85} step={1} format={ageLabel}
                   hint="When spending starts, not when contributions stop." />
                 <Slider label="Annual spending in retirement" value={annualExpenses} onChange={setAnnualExpenses}

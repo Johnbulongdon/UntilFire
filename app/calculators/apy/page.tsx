@@ -123,7 +123,7 @@ export default function APYPage() {
             </div>
             <p className="uf-t-small" style={{ margin: 0, color: 'var(--uf-ink-3)', lineHeight: 1.7 }}>
               Going the other way — APY back to APR — is the same formula rearranged:
-              APR = n × ((1 + APY)<sup>1/n</sup> − 1). The calculator above does both.
+              APR = n × ((1 + APY)<sup>1/n</sup> − 1). The calculator above starts from APR; use this formula to go the other way.
             </p>
           </article>
           <article style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 18, padding: '26px 24px' }}>
