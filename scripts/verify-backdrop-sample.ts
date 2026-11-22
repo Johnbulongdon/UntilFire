@@ -8,6 +8,13 @@ assert.equal(full.amount, 2000)
 assert.equal(full.potMonths, 6)
 assert.ok(!full.split.some((s) => /401/.test(s.label)), 'no made-up 401(k) match')
 
+// Already free (results said "Keep spending near $4,000 a month"): the backdrop says the same, no invest split.
+const free = backdropMove({ monthlySpend: 4000, monthlySavings: 2000, saved: 1500000, alreadyFree: true })
+assert.equal(free.kind, 'free')
+assert.equal(free.amount, 4000)
+assert.deepEqual(free.split, [])
+assert.equal(free.potMonths, 6)
+
 // Pot not full: the pot gets what it still needs, the rest is invested, and the parts add up to the monthly saving.
 const pot = backdropMove({ monthlySpend: 3000, monthlySavings: 2000, saved: 17000 })
 assert.equal(pot.kind, 'pot')

@@ -57,11 +57,13 @@ export default function HomeBackdrop({ prefill }: { prefill: CalculatorPrefill |
     monthlySpend: prefill.monthlySpendEstimate ?? (prefill.annualCost ?? 0) / 12,
     monthlySavings: prefill.monthlySavings,
     saved: prefill.portfolioBalance,
+    alreadyFree: !!prefill.fireTarget && (prefill.portfolioBalance ?? 0) >= prefill.fireTarget,
   } : null)
-  const moveTitle = move.kind === 'invest' ? `Invest ${fmt(move.amount)} a month`
+  const moveTitle = move.kind === 'free' ? `Keep spending near ${fmt(move.amount)} a month`
+    : move.kind === 'invest' ? `Invest ${fmt(move.amount)} a month`
     : move.kind === 'pot' ? `Put ${fmt(move.amount)} into your safety pot`
     : `Close your ${fmt(move.amount)} monthly gap`
-  const payoff = move.kind === 'invest' ? 'Your safety pot is full' : move.kind === 'pot' ? 'A buffer before anything else' : 'Spend less than you earn first'
+  const payoff = move.kind === 'free' ? 'Your savings cover your number' : move.kind === 'invest' ? 'Your safety pot is full' : move.kind === 'pot' ? 'A buffer before anything else' : 'Spend less than you earn first'
 
   return (
     <div aria-hidden inert style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', userSelect: 'none', zIndex: 0 }}>

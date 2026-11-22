@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-22 — Sign-up backdrop agrees with "Free now"
+
+- When your savings already cover your freedom number, the blurred Home behind the sign-up card now says "Keep spending near $X a month", the same as your results, instead of "Invest $2,000 a month". Website only.
+
 ## 2026-11-22 — A first step for people who are already free
 
 - When your savings already cover your freedom number, Your first step no longer says "Invest $2,000 a month" (or "Close your gap" when you live off your savings). It says "Keep spending near $X a month", with your savings against your number. Website only.

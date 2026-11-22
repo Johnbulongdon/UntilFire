@@ -2,7 +2,8 @@
  * What the blurred Home behind the sign-up card shows for "Your next move",
  * the safety pot and Until payday. It follows the visitor's own first step
  * (lib/first-step, the same rule as the results they just saw), so the
- * glimpse never says "put money in your safety pot" after "Safety pot full".
+ * glimpse never says "put money in your safety pot" after "Safety pot full",
+ * or "invest" after "Free now".
  * Without calculator answers it is a sample that agrees with itself.
  * Amounts are USD; the caller formats them.
  */
@@ -10,8 +11,8 @@ import { pickFirstStep } from './first-step.ts'
 
 export type BackdropMove = {
   /** Which kind of move; the caller words the title. */
-  kind: 'gap' | 'pot' | 'invest'
-  /** The monthly amount the title names. */
+  kind: 'free' | 'gap' | 'pot' | 'invest'
+  /** The monthly amount the title names (monthly spending when already free). */
   amount: number
   /** This month's split, shown only when it has two or more parts. */
   split: { label: string; amount: number }[]
@@ -22,12 +23,13 @@ export type BackdropMove = {
 /** A sample visitor: $3,000 a month of bills, $450 saved a month, $12,600 put by (4.2 months). */
 export const SAMPLE = { monthlySpend: 3000, monthlySavings: 450, saved: 12600 }
 
-export function backdropMove(answers: { monthlySpend?: number; monthlySavings?: number; saved?: number } | null): BackdropMove {
+export function backdropMove(answers: { monthlySpend?: number; monthlySavings?: number; saved?: number; alreadyFree?: boolean } | null): BackdropMove {
   const a = answers && (answers.monthlySpend ?? 0) > 0
-    ? { monthlySpend: answers.monthlySpend ?? 0, monthlySavings: answers.monthlySavings ?? 0, saved: answers.saved ?? 0 }
+    ? { monthlySpend: answers.monthlySpend ?? 0, monthlySavings: answers.monthlySavings ?? 0, saved: answers.saved ?? 0, alreadyFree: answers.alreadyFree }
     : SAMPLE
   const step = pickFirstStep(a) ?? pickFirstStep(SAMPLE)!
   const save = Math.max(0, Math.round(step.monthlySavings))
+  if (step.kind === 'free') return { kind: 'free', amount: Math.round(step.monthlySpend), split: [], potMonths: step.monthsCovered }
   if (step.kind === 'gap') return { kind: 'gap', amount: Math.round(step.gap), split: [], potMonths: step.monthsCovered }
   if (step.kind === 'invest') return { kind: 'invest', amount: save, split: [{ label: 'Invest', amount: save }], potMonths: step.monthsCovered }
   // Fill the pot first; anything left over that month is invested.
