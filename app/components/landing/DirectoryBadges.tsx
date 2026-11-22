@@ -197,6 +197,12 @@ const badges: {
     src: "https://r2.direasy-multi-tenant.focusapps.app/uploads/616d0b1a-3979-4b8c-94d1-b4f1fedd3ead/1783232956807/nynif7cioz/featured-on-light.svg",
     rel: "noopener noreferrer",
   },
+  {
+    name: "Findly.tools",
+    href: "https://findly.tools/untilfire",
+    src: "https://findly.tools/badges/findly-tools-badge-light.svg",
+    rel: "noopener noreferrer",
+  },
 ];
 
 export default function DirectoryBadges() {
