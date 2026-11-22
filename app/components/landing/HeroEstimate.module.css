@@ -7,7 +7,7 @@
 .input { display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; box-sizing: border-box; height: 52px; padding: 0 14px; border: 1px solid var(--uf-border-2); border-radius: 14px; background: var(--uf-ground); transition: border-color 0.15s ease; }
 .input:hover { border-color: var(--uf-ink-2); }
 .input:focus-within { outline: 2px solid var(--uf-ink); outline-offset: 2px; }
-.input input:focus, .input input:focus-visible { outline: none; box-shadow: none; }
+.card .input input:focus, .card .input input:focus-visible { outline: none; box-shadow: none; }
 .input > span { color: var(--uf-ink-2); font-weight: 700; }
 .input input { flex: 1 1 0; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--uf-ink); font: inherit; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; outline: none; }
 .input input::placeholder { color: var(--uf-ink-2); opacity: 0.6; }
