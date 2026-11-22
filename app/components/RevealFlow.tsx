@@ -151,7 +151,8 @@ export default function RevealFlow(props: RevealFlowProps) {
     monthlySpend: prefill.monthlySpendEstimate ?? (prefill.annualCost ?? 0) / 12,
     monthlySavings: prefill.monthlySavings ?? 0,
     saved: prefill.portfolioBalance ?? 0,
-  }), [prefill.monthlySpendEstimate, prefill.annualCost, prefill.monthlySavings, prefill.portfolioBalance]);
+    alreadyFree: isAlreadyFire,
+  }), [prefill.monthlySpendEstimate, prefill.annualCost, prefill.monthlySavings, prefill.portfolioBalance, isAlreadyFire]);
   const flow = useMemo(() => !firstStep ? [2, 3, 4, 5] : firstStep.kind === "invest" ? [2, 3, 4, 5, 9] : [2, 3, 4, 9], [firstStep]);
   const next = () => setStep((s) => { const i = flow.indexOf(s); return i >= 0 && i < flow.length - 1 ? flow[i + 1] : 7; });
   const back = () => setStep((s) => { const i = flow.indexOf(s); return i > 0 ? flow[i - 1] : s === 7 ? flow[flow.length - 1] : s; });
@@ -363,6 +364,14 @@ export default function RevealFlow(props: RevealFlowProps) {
           {step === 9 && firstStep && (() => {
             const f = firstStep;
             const covered = Math.floor(f.monthsCovered + 1e-9);
+            if (f.kind === "free") return (
+              <div style={col}>
+                {stepPill}
+                <h1 style={{ ...head, ...seq(1) }}>Keep spending near {monthlyMoney(f.monthlySpend)} a month</h1>
+                <div style={{ ...key, ...seq(9) }}>Your {formatCompact(f.have)} covers your {formatCompact(fireTarget)} number</div>
+                <div style={{ ...subtle, ...seq(10) }}>Spending more raises the number you need</div>
+              </div>
+            );
             if (f.kind === "invest") return (
               <div style={col}>
                 {stepPill}
