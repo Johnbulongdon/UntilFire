@@ -181,6 +181,22 @@ const badges: {
     href: "https://startupfa.me/s/untilfire?utm_source=www.untilfire.com",
     src: "https://startupfa.me/badge?t=classic&theme=default",
   },
+  {
+    name: "ShinyLaunch",
+    href: "https://shinylaunch.com/product/untilfire",
+    src: "https://shinylaunch.com/assets/images/badge.png",
+  },
+  {
+    name: "LaunchClash",
+    href: "https://launchclash.com/product/untilfire",
+    src: "https://launchclash.com/assets/images/badge.png",
+  },
+  {
+    name: "TinyHunt",
+    href: "https://tinyhunt.dev/projects/untilfire?utm_source=badge",
+    src: "https://r2.direasy-multi-tenant.focusapps.app/uploads/616d0b1a-3979-4b8c-94d1-b4f1fedd3ead/1783232956807/nynif7cioz/featured-on-light.svg",
+    rel: "noopener noreferrer",
+  },
 ];
 
 export default function DirectoryBadges() {
