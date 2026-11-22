@@ -164,6 +164,18 @@ const badges: {
     src: "https://www.clapstorm.com/badge?slug=untilfire&variant=featured&theme=dark",
     rel: "nofollow noopener",
   },
+  {
+    name: "Turbo0",
+    href: "https://turbo0.com/item/untilfire",
+    src: "https://img.turbo0.com/badge-listed-light.svg",
+    rel: "noopener noreferrer",
+  },
+  {
+    name: "Smol Launch",
+    href: "https://smollaunch.com",
+    src: "https://smollaunch.com/badges/featured.svg",
+    rel: "noopener",
+  },
 ];
 
 export default function DirectoryBadges() {
