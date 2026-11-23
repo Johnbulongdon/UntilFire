@@ -57,7 +57,7 @@ const FAQ = [
 const ALL = GROUPS.flatMap((g) => g.items)
 
 export const metadata: Metadata = {
-  title: 'Financial Calculators for FIRE Planning | UntilFire',
+  title: 'Free FIRE Calculators: FIRE Number, Coast FIRE & More | UntilFire',
   description:
     'Free FIRE calculators for retirement planning, savings rate, Coast FIRE, compound interest, and APY. Use each tool on its own or calculate your full FIRE date.',
   keywords:

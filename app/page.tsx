@@ -1,9 +1,9 @@
 import HomeClient from "./HomeClient";
 
 export const metadata = {
-  title: "UntilFire — FIRE Calculator & Financial Freedom Planner",
+  title: "Free FIRE Calculator: Find Your FIRE Date | UntilFire FIRE Planner",
   description:
-    "Estimate your FIRE number and freedom date free with UntilFire, from your income, spending and savings. No login required.",
+    "Free FIRE calculator: find your FIRE date and FIRE number from your income, spending and savings. No login required.",
   alternates: { canonical: "https://www.untilfire.com/" },
   openGraph: {
     title: "UntilFire — FIRE Calculator & Financial Freedom Planner",
