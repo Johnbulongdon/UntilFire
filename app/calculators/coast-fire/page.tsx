@@ -3,6 +3,27 @@ import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import Link from 'next/link'
 import CoastFireCalculator from './CoastFireCalculator'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
+import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
+import { formatMoney } from '@/lib/money'
+
+/**
+ * The Social Security example, from the same maths as the calculator: the
+ * worked example below (35, $50,000 a year, 4%, 7% real) plus a benefit from
+ * 67. Computed rather than typed in, so the text cannot drift from the model.
+ */
+const SS = { age: 35, spend: 50_000, wr: 0.04, r: 0.07, benefit: 24_000, benefitAge: 67 }
+const k = (n: number) => formatMoney(Math.round(n / 1000) * 1000)
+const ssIncome = (annual: number) => (annual > 0 ? [{ annual, startAge: SS.benefitAge }] : [])
+const coastWith = (retire: number, annual: number) =>
+  coastNumberAt(coastTarget(SS.spend, SS.wr, SS.r, retire, ssIncome(annual)), SS.r, SS.age, retire)
+const ssLasting = (SS.spend - SS.benefit) / SS.wr
+const ssTarget = coastTarget(SS.spend, SS.wr, SS.r, 65, ssIncome(SS.benefit))
+const SS_ROWS = [0, 12_000, 24_000, 36_000].map((annual) => ({
+  annual,
+  at65: coastWith(65, annual),
+  at55: coastWith(55, annual),
+}))
+const SS_MAX = Math.max(...SS_ROWS.map((row) => Math.max(row.at65, row.at55)))
 
 // The rendered FAQ and structured answers share one source.
 const faqs = [
@@ -41,15 +62,15 @@ const faqs = [
 ]
 
 export const metadata: Metadata = {
-  title: 'Coast FIRE Calculator — Find Your Coast FI Number | UntilFire',
+  title: 'Coast FIRE Calculator with Social Security & Pensions | UntilFire',
   description:
     'Find your Coast FIRE number and the age you could stop saving. Includes Social Security, pensions and couples, with inflation-adjusted returns. Free, no login.',
   keywords:
-    'coast FIRE calculator, coast FI calculator, coast fire number, coast FI number, barista FIRE calculator, semi-retirement calculator, how much to save to coast',
+    'coast FIRE calculator, coast FIRE calculator with social security, coast FI calculator, coast fire number, coast FI number, barista FIRE calculator, semi-retirement calculator, how much to save to coast',
   alternates: { canonical: 'https://www.untilfire.com/calculators/coast-fire' },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: 'Coast FIRE Calculator | UntilFire',
+    title: 'Coast FIRE Calculator with Social Security | UntilFire',
     description: 'Estimate when you could stop retirement contributions and compare the assumptions behind your Coast FIRE plan.',
     url: 'https://www.untilfire.com/calculators/coast-fire',
     siteName: 'UntilFire',
@@ -140,6 +161,52 @@ export default function CoastFirePage() {
             <p className="uf-t-small" style={{ margin: '0 0 var(--uf-s5)', color: 'var(--uf-ink-3)', lineHeight: 1.7 }}>
               The ratio is what matters, not the currency — read these in whatever you spend in.
               Change any assumption in the calculator above and the whole curve moves.
+            </p>
+
+            <h2 className="uf-t-h2" style={{ margin: '0 0 var(--uf-s4)' }}>Coast FIRE with Social Security</h2>
+            <p className="uf-t-body" style={{ margin: '0 0 var(--uf-s4)', color: 'var(--uf-ink-2)', lineHeight: 1.75 }}>
+              Social Security or a pension pays part of your spending for you, so your portfolio needs
+              less. Take the same example and add {formatMoney(SS.benefit)} a year of Social Security
+              from {SS.benefitAge}, in today&apos;s money. Your portfolio now covers{' '}
+              {formatMoney(SS.spend - SS.benefit)} a year for good, which needs {formatMoney(ssLasting)} at
+              4%. It also pays the full {formatMoney(SS.spend)} from 65 until the benefit starts at{' '}
+              {SS.benefitAge}, which adds about {k(ssTarget - ssLasting)}. The target falls to about{' '}
+              {k(ssTarget)}, and the Coast number at {SS.age} falls from {k(SS_ROWS[0].at65)} to{' '}
+              <strong>{k(SS_ROWS[2].at65)}</strong>.
+            </p>
+            <p className="uf-t-body" style={{ margin: '0 0 var(--uf-s3)', color: 'var(--uf-ink-2)', lineHeight: 1.75 }}>
+              Retiring early weakens that help: your portfolio has to bridge every year before the
+              benefit starts. The chart shows the Coast number at {SS.age} for different benefits
+              starting at {SS.benefitAge}.
+            </p>
+            <div
+              role="img"
+              aria-label={`Coast FIRE number at ${SS.age} by yearly Social Security from ${SS.benefitAge}. ${SS_ROWS.map((row) => `${row.annual ? formatMoney(row.annual) : 'None'}: ${k(row.at65)} retiring at 65, ${k(row.at55)} at 55`).join('. ')}.`}
+              style={{ display: 'grid', gap: 'var(--uf-s3)', margin: '0 0 var(--uf-s3)' }}
+            >
+              {SS_ROWS.map((row) => (
+                <div key={row.annual} aria-hidden>
+                  <div className="uf-t-small" style={{ fontWeight: 700, color: 'var(--uf-ink)', margin: '0 0 4px' }}>
+                    {row.annual ? `${formatMoney(row.annual)} a year` : 'No Social Security'}
+                  </div>
+                  {[
+                    { label: 'Retire at 65', value: row.at65, color: 'var(--uf-teal)' },
+                    { label: 'Retire at 55', value: row.at55, color: 'var(--uf-chart-2)' },
+                  ].map((bar) => (
+                    <div key={bar.label} style={{ display: 'grid', gridTemplateColumns: '84px minmax(0, 1fr) 72px', alignItems: 'center', gap: 8, margin: '0 0 4px' }}>
+                      <span className="uf-t-small" style={{ color: 'var(--uf-ink-3)' }}>{bar.label}</span>
+                      <span style={{ display: 'block', height: 12, borderRadius: 6, background: 'var(--uf-border)' }}>
+                        <span style={{ display: 'block', height: '100%', width: `${(bar.value / SS_MAX) * 100}%`, borderRadius: 6, background: bar.color }} />
+                      </span>
+                      <span className="uf-t-data" style={{ fontSize: 13, textAlign: 'right', fontWeight: 700 }}>{k(bar.value)}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p className="uf-t-small" style={{ margin: '0 0 var(--uf-s5)', color: 'var(--uf-ink-3)', lineHeight: 1.7 }}>
+              $50,000 a year, 4% withdrawal rate, 7% real return, age {SS.age} today. Use the estimate on
+              your own Social Security statement in the calculator above; these are scenarios, not advice.
             </p>
 
             <h2 className="uf-t-h2" style={{ margin: '0 0 var(--uf-s4)' }}>How to choose your Coast FIRE inputs</h2>

@@ -204,7 +204,8 @@ export default function CoastFireCalculator() {
           <p className="uf-t-lead" style={{ color: 'var(--uf-ink-2)', margin: 0, lineHeight: 1.7 }}>
             Coast FIRE is the point where you can stop paying into retirement and let what you
             already hold finish the job. Not the point where you stop working — just the point where
-            the saving becomes optional.
+            the saving becomes optional. Add Social Security or a pension to see how much it
+            lowers your number.
           </p>
         </header>
 
