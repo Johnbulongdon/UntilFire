@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.untilfire.com/calculators' },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: 'Financial Calculators for FIRE Planning | UntilFire',
+    title: 'Free FIRE Calculators: FIRE Number, Coast FIRE & More | UntilFire',
     description:
       'Explore free calculators for FIRE planning, retirement math, savings rate, compounding, and Coast FIRE.',
     url: 'https://www.untilfire.com/calculators',
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
   twitter: {
     images: [DEFAULT_OG_IMAGE.url],
     card: 'summary_large_image',
-    title: 'Financial Calculators for FIRE Planning | UntilFire',
+    title: 'Free FIRE Calculators: FIRE Number, Coast FIRE & More | UntilFire',
     description:
       'Explore free calculators for FIRE planning, retirement math, savings rate, compounding, and Coast FIRE.',
   },
