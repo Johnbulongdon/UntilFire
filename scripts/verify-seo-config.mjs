@@ -186,5 +186,11 @@ assert.match(stateCsvSource, /state\.avgCityColAccross/, 'State reference CSV sh
 // button (D-13). It was lost in the landing redesign (274a215) and restored.
 assert.doesNotMatch(heroCtaRow, /fire-type/, 'Approved landing start action stays focused; personality is a secondary Profile flow');
 
+// The hub's city range is computed from the table it lists. Hardcoded figures
+// drifted once ($875k to $2.75M and "3.1x" against a table of ~$1.1M to $1.9M).
+const fireNumberHubSource = fs.readFileSync(path.join(repoRoot, 'app/fire-number/page.tsx'), 'utf8');
+assert.doesNotMatch(fireNumberHubSource, /\$875k|\$2\.75M|3\.1x/, 'FIRE-number hub must take its city range from the table, not hardcoded figures');
+assert.match(heroSource, /play\.google\.com\/store\/apps\/details\?id=com\.untilfire\.app/, 'Homepage hero should link to the Android app on Google Play');
+
 console.log('SEO config checks passed');
 

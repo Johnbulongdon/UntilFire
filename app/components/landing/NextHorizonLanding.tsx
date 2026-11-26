@@ -47,6 +47,9 @@ import {
 import "./next-horizon.css";
 import s from "./ConnectedLanding.module.css";
 const SAMPLE = { monthlyIncome: 4500, monthlySpending: 3000, invested: 135000 };
+// Same app id as mobile/src/components/UpdateGate.tsx.
+const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=com.untilfire.app";
 // A dated public example, independent of any visitor's account or local clock.
 const EXAMPLE_DATE = new Date("2026-10-30T12:00:00Z");
 const YEAR_MS = 365.25 * 864e5;
@@ -499,6 +502,16 @@ export default function NextHorizonLanding({
           </p>
           <StartButton onStart={onStart} />
           <Reassurance expanded />
+          <a
+            className={s.playLink}
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener"
+          >
+            <Smartphone size={15} aria-hidden="true" />
+            Also on Android: get it on Google Play
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </section>
         <section
           className={s.preview}
