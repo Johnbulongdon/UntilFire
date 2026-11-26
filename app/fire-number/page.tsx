@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TAX_ESTIMATES_AVAILABLE } from "@/lib/release-gates";
 
 import Link from "next/link";
-import { CITIES, STATE_TAX, isUS } from "@/lib/fire-data";
+import { CITIES, STATE_TAX, isUS, US_CITY_COST_DATA_UPDATED } from "@/lib/fire-data";
 import { formatMoney } from "@/lib/money";
 import { countriesByCost } from "@/lib/country-pages";
 import { cityPagePath } from "@/lib/city-pages";
@@ -12,6 +12,16 @@ import { DEFAULT_OG_IMAGE } from "@/lib/site"
 
 
 const US_CITIES = CITIES.filter((c) => isUS(c.state));
+
+// The hero's range and the FAQ's ratio come from the same table the page
+// lists, so they can't drift from it. They once said $875k to $2.75M and
+// "3.1x" while the table said about $1.1M to $1.9M.
+const US_BY_COST = [...US_CITIES].sort((a, b) => a.col - b.col);
+const CHEAPEST = US_BY_COST[0];
+const PRICIEST = US_BY_COST[US_BY_COST.length - 1];
+const target = (col: number) => formatMoney(col * 25, { style: "compact" });
+const COST_RATIO = (PRICIEST.col / CHEAPEST.col).toFixed(1);
+const VARY_ANSWER = `Cost of living is the main driver: housing, food, transport and healthcare all vary between US cities. A year of living costs about ${COST_RATIO}x more in ${PRICIEST.name} than in ${CHEAPEST.name}, so at 25x yearly spending the baseline FIRE number runs from about ${target(CHEAPEST.col)} to about ${target(PRICIEST.col)}.`;
 
 export const metadata: Metadata = {
   title: "FIRE Number by City — How Much to Retire in US Cities | UntilFire",
@@ -69,11 +79,15 @@ export default function FireNumberHubPage() {
           <h1 style={{ fontSize: 40, fontWeight: 800, color: "var(--uf-green-900)", letterSpacing: "-0.8px", margin: "0 0 16px", lineHeight: 1.1 }}>
             FIRE Number by City
           </h1>
-          <p style={{ fontSize: 17, color: "var(--uf-ink-2)", margin: "0 0 32px", lineHeight: 1.65, maxWidth: 600 }}>
-            The cost to retire varies enormously across the US — from{" "}
-            <strong style={{ color: "var(--uf-green-900)" }}>$875k in Wichita, KS</strong> to{" "}
-            <strong style={{ color: "var(--uf-green-900)" }}>$2.75M in San Francisco, CA</strong>. Pick your city to
-            find your exact FIRE number with local cost-of-living data and state tax rates.
+          <p style={{ fontSize: 17, color: "var(--uf-ink-2)", margin: "0 0 12px", lineHeight: 1.65, maxWidth: 600 }}>
+            The cost to retire varies across the US, from{" "}
+            <strong style={{ color: "var(--uf-green-900)" }}>{target(CHEAPEST.col)} in {CHEAPEST.name}</strong> to{" "}
+            <strong style={{ color: "var(--uf-green-900)" }}>{target(PRICIEST.col)} in {PRICIEST.name}</strong>. Pick your city to
+            find your FIRE number with local cost-of-living data.
+          </p>
+          <p style={{ fontSize: 12, color: "var(--uf-ink-3)", margin: "0 0 28px", lineHeight: 1.6 }}>
+            City cost baselines last reviewed {US_CITY_COST_DATA_UPDATED}.{" "}
+            <Link href="/fire-number/fire-by-state" style={{ color: "var(--uf-green-900)", fontWeight: 600 }}>How they&apos;re built</Link>
           </p>
 
           {/* Quick stats */}
@@ -247,7 +261,7 @@ export default function FireNumberHubPage() {
           <div style={{ display: "grid", gap: 16 }}>
             <article style={{ borderTop: "1px solid var(--uf-border)", paddingTop: 16 }}>
               <h3 style={{ margin: "0 0 8px", color: "var(--uf-ink)", fontSize: 18 }}>Why does the FIRE number vary so much by city?</h3>
-              <p style={{ margin: 0, color: "var(--uf-ink-2)", fontSize: 15, lineHeight: 1.75 }}>Cost of living is the primary driver. Housing, food, transportation, and healthcare all vary significantly across US cities. San Francisco has a ~3.1x higher cost of living than Wichita, KS — which means a $100,000 annual budget in San Francisco requires roughly a $3.1M portfolio, versus $1M in Wichita.</p>
+              <p style={{ margin: 0, color: "var(--uf-ink-2)", fontSize: 15, lineHeight: 1.75 }}>{VARY_ANSWER}</p>
             </article>
             <article style={{ borderTop: "1px solid var(--uf-border)", paddingTop: 16 }}>
               <h3 style={{ margin: "0 0 8px", color: "var(--uf-ink)", fontSize: 18 }}>Do I have to use the median cost of living for my city?</h3>
@@ -304,7 +318,7 @@ export default function FireNumberHubPage() {
               {
                 '@type': 'Question',
                 name: 'Why does the FIRE number vary so much by city?',
-                acceptedAnswer: { '@type': 'Answer', text: 'Cost of living is the primary driver. Housing, food, transportation, and healthcare all vary significantly across US cities. San Francisco has a ~3.1x higher cost of living than Wichita, KS — which means a $100,000 annual budget in San Francisco requires roughly a $3.1M portfolio, versus $1M in Wichita.' },
+                acceptedAnswer: { '@type': 'Answer', text: VARY_ANSWER },
               },
               {
                 '@type': 'Question',
