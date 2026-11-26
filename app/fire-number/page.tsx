@@ -14,8 +14,8 @@ import { DEFAULT_OG_IMAGE } from "@/lib/site"
 const US_CITIES = CITIES.filter((c) => isUS(c.state));
 
 // The hero's range and the FAQ's ratio come from the same table the page
-// lists, so they can't drift from it. They once said $875k to $2.75M and
-// "3.1x" while the table said about $1.1M to $1.9M.
+// lists, so they can't drift from it. Hardcoded figures once contradicted
+// the table (see scripts/verify-seo-config.mjs).
 const US_BY_COST = [...US_CITIES].sort((a, b) => a.col - b.col);
 const CHEAPEST = US_BY_COST[0];
 const PRICIEST = US_BY_COST[US_BY_COST.length - 1];
