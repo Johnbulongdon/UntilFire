@@ -1,7 +1,29 @@
+const { withSentryConfig } = require('@sentry/nextjs/config')
+
+// Source maps are uploaded only when the build has a token and a project.
+// A missing token must not fail the build; reporting still works from the DSN.
+const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN
+const sentryOrg = process.env.SENTRY_ORG
+const sentryProject = process.env.SENTRY_PROJECT
+const uploadSourceMaps = Boolean(sentryAuthToken && sentryOrg && sentryProject)
+const sentryRelease = process.env.VERCEL_GIT_COMMIT_SHA || undefined
+const sentryEnvironment = process.env.VERCEL_ENV || undefined
+
+if (!uploadSourceMaps) {
+  console.log(
+    'Sentry source map upload skipped (set SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT to enable it).',
+  )
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
+  // Vercel exposes these on the server. The browser bundle only sees NEXT_PUBLIC_*.
+  env: {
+    ...(sentryRelease ? { NEXT_PUBLIC_SENTRY_RELEASE: sentryRelease } : {}),
+    ...(sentryEnvironment ? { NEXT_PUBLIC_VERCEL_ENV: sentryEnvironment } : {}),
+  },
   async headers() {
     return [
       {
@@ -85,4 +107,24 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+module.exports = withSentryConfig(nextConfig, {
+  org: sentryOrg,
+  project: sentryProject,
+  authToken: sentryAuthToken,
+  silent: !process.env.CI,
+  telemetry: false,
+  sourcemaps: {
+    disable: !uploadSourceMaps,
+  },
+  release: {
+    name: sentryRelease,
+    create: uploadSourceMaps,
+    finalize: uploadSourceMaps,
+  },
+  webpack: {
+    automaticVercelMonitors: false,
+    treeshake: {
+      removeDebugLogging: true,
+    },
+  },
+})

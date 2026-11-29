@@ -1,4 +1,11 @@
+import * as Sentry from '@sentry/nextjs'
 import posthog from 'posthog-js'
+import { sentryInitOptions } from './lib/sentry-options'
+
+const sentryOptions = sentryInitOptions()
+if (sentryOptions) Sentry.init(sentryOptions)
+
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart
 
 posthog.init(process.env.NEXT_PUBLIC_POSTHOG_KEY!, {
   api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,

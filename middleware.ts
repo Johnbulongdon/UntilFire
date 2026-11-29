@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 
 export function middleware(request: NextRequest) {
   const response = NextResponse.next();
+  // The policy only sets framing, base and object rules. Browser reports go
+  // to the host in NEXT_PUBLIC_SENTRY_DSN. A fetch allow-list that named only
+  // that host would block PostHog, Supabase and Stripe.
   response.headers.set("X-Content-Type-Options", "nosniff");
   // The creator calculator (/embed/<code>, D-27) is made to sit inside other
   // people's pages; everything else stays unframeable.

@@ -108,11 +108,13 @@
     "test:pay-months": "node --experimental-strip-types --no-warnings scripts/verify-pay-months.ts",
     "test:payday-spending": "node --experimental-strip-types --no-warnings scripts/verify-payday-spending.mjs",
     "test:prospect-collector": "node --test scripts/verify-prospect-collector.mjs scripts/verify-prospect-discovery.mjs",
-    "test:accounts-directory": "node scripts/verify-accounts-directory.cjs"
+    "test:accounts-directory": "node scripts/verify-accounts-directory.cjs",
+    "test:sentry-reporting": "node --experimental-strip-types --no-warnings scripts/verify-sentry-reporting.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "^3.1.0",
     "@paper-design/shaders-react": "0.0.81",
+    "@sentry/nextjs": "^11.20.0",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.91.0",
     "@types/d3-geo": "^3.1.0",
