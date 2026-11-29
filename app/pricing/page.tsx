@@ -53,12 +53,17 @@ export default function PricingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
+            // Digital subscription. SoftwareApplication (not a merchant Product)
+            // so Search Console does not require shipping, returns, or reviews.
             "@context": "https://schema.org",
-            "@type": "Product",
+            "@type": "SoftwareApplication",
             name: "UntilFire Pro",
             description: "FIRE planning with unlimited bank connections and one-click needs and wants tagging.",
             url: pricingUrl,
-            brand: { "@type": "Brand", name: "UntilFire" },
+            image: siteUrl("/icon.png"),
+            applicationCategory: "FinanceApplication",
+            operatingSystem: "Any",
+            publisher: { "@type": "Organization", name: "UntilFire", url: siteUrl("/") },
             offers: [
               {
                 "@type": "Offer",

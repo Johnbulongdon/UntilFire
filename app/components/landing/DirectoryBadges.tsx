@@ -12,6 +12,8 @@ const badges: {
   /** Optional dark-mode image; `src` is then the light-mode one. */
   srcDark?: string;
   rel?: string;
+  /** Issued alt text, when a directory's verifier expects that exact string. */
+  alt?: string;
   data?: Record<string, string>;
 }[] = [
   {
@@ -203,6 +205,12 @@ const badges: {
     src: "https://findly.tools/badges/findly-tools-badge-light.svg",
     rel: "noopener noreferrer",
   },
+  {
+    name: "SaaSRow",
+    href: "https://saasrow.pwa.pit.world/software/1bfbafdb-e3da-466a-9bf4-179a1dcc652a",
+    src: "https://saasrow.pwa.pit.world/software/1bfbafdb-e3da-466a-9bf4-179a1dcc652a/badge.svg",
+    alt: "FIRE Calculator - Find Your Freedom Date in 60 Seconds on SaaSRow",
+  },
 ];
 
 export default function DirectoryBadges() {
@@ -223,7 +231,7 @@ export default function DirectoryBadges() {
             >
               <img
                 src={b.src}
-                alt={`Featured on ${b.name}`}
+                alt={b.alt ?? `Featured on ${b.name}`}
                 height={36}
                 loading="lazy"
                 className={b.srcDark ? "nh-badge-light" : undefined}
