@@ -1,13 +1,17 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import SavingsRateCalculator from './SavingsRateCalculator'
+import Byline from '@/app/components/Byline'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 
+// Page one (7.6) with no clicks: say what the answer looks like. 50% is 15
+// years from zero at the recommended 6.9% (yearsToTarget), and
+// test:fire-number checks both figures against it. One title for search,
+// social cards and X.
+const TITLE = 'Savings Rate Calculator: Save 50%, Retire in 15 Years | UntilFire'
+
 export const metadata: Metadata = {
-  // Page one (7.6) with no clicks: say what the answer looks like. 50% is 15
-  // years from zero at the recommended 6.9% (yearsToTarget), and
-  // test:fire-number checks both figures against it.
-  title: 'Savings Rate Calculator: Save 50%, Retire in 15 Years | UntilFire',
+  title: TITLE,
   description:
     'Save 10% and FIRE takes about 42 years; save 50% and it takes 15. Enter your take-home pay and spending to see your savings rate and years to FIRE. Free, no signup.',
   keywords:
@@ -15,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.untilfire.com/calculators/savings-rate' },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: 'Savings Rate Calculator | UntilFire',
+    title: TITLE,
     description: 'Find your savings percentage and compare estimated years to financial independence. Free, no signup required.',
     url: 'https://www.untilfire.com/calculators/savings-rate',
     siteName: 'UntilFire',
@@ -24,7 +28,7 @@ export const metadata: Metadata = {
   twitter: {
     images: [DEFAULT_OG_IMAGE.url],
     card: 'summary_large_image',
-    title: 'Savings Rate Calculator | UntilFire',
+    title: TITLE,
     description: 'Find your savings percentage and compare estimated years to financial independence. Free, no signup required.',
   },
 }
@@ -59,7 +63,7 @@ const faqs = [
 export default function SavingsRatePage() {
   return (
     <>
-      <SavingsRateCalculator />
+      <SavingsRateCalculator byline={<Byline />} />
 
       <section style={{ background: 'var(--uf-surface)', padding: '0 24px 72px', fontFamily: "'Inter', sans-serif" }}>
         <div style={{ maxWidth: 960, margin: '0 auto', display: 'grid', gap: 18 }}>

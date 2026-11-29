@@ -1,10 +1,14 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import PurchaseImpactCalculator from './PurchaseImpactCalculator'
+import Byline from '@/app/components/Byline'
 import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 
+// One title for search, social cards and X.
+const TITLE = 'Purchase Impact Calculator — What Does Buying This Really Cost You? | UntilFire'
+
 export const metadata: Metadata = {
-  title: 'Purchase Impact Calculator — What Does Buying This Really Cost You? | UntilFire',
+  title: TITLE,
   description:
     'See the real cost of any purchase: its compound value at your FIRE date and how many days it delays your financial independence. Free, no login required.',
   keywords:
@@ -12,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/calculators/purchase-impact` },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: 'Purchase Impact Calculator | UntilFire',
+    title: TITLE,
     description: 'Enter a price to see how much it would grow by your freedom date — and how many days it delays your retirement.',
     url: `${SITE_URL}/calculators/purchase-impact`,
     siteName: 'UntilFire',
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
   twitter: {
     images: [DEFAULT_OG_IMAGE.url],
     card: 'summary_large_image',
-    title: 'Purchase Impact Calculator | UntilFire',
+    title: TITLE,
     description: 'Enter a price to see how much it would grow by your freedom date and how many days it delays your retirement.',
   },
 }
@@ -48,7 +52,7 @@ const faqs = [
 export default function PurchaseImpactPage() {
   return (
     <>
-      <PurchaseImpactCalculator />
+      <PurchaseImpactCalculator byline={<Byline />} />
 
       <section style={{ background: 'var(--uf-surface)', padding: '0 24px 72px', fontFamily: "'Inter', sans-serif" }}>
         <div style={{ maxWidth: 960, margin: '0 auto', display: 'grid', gap: 18 }}>

@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import Link from 'next/link'
 import CoastFireCalculator from './CoastFireCalculator'
+import Byline from '@/app/components/Byline'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
 import { formatMoney } from '@/lib/money'
@@ -61,8 +62,11 @@ const faqs = [
   },
 ]
 
+// One title for search, social cards and X.
+const TITLE = 'Coast FIRE Calculator with Social Security & Pensions | UntilFire'
+
 export const metadata: Metadata = {
-  title: 'Coast FIRE Calculator with Social Security & Pensions | UntilFire',
+  title: TITLE,
   description:
     'Find your Coast FIRE number and the age you could stop saving. Includes Social Security, pensions and couples, with inflation-adjusted returns. Free, no login.',
   keywords:
@@ -70,7 +74,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.untilfire.com/calculators/coast-fire' },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: 'Coast FIRE Calculator with Social Security | UntilFire',
+    title: TITLE,
     description: 'Estimate when you could stop retirement contributions and compare the assumptions behind your Coast FIRE plan.',
     url: 'https://www.untilfire.com/calculators/coast-fire',
     siteName: 'UntilFire',
@@ -79,7 +83,7 @@ export const metadata: Metadata = {
   twitter: {
     images: [DEFAULT_OG_IMAGE.url],
     card: 'summary_large_image',
-    title: 'Coast FIRE Calculator | UntilFire',
+    title: TITLE,
     description: 'Estimate when you could stop retirement contributions and compare the assumptions behind your Coast FIRE plan.',
   },
 }
@@ -87,7 +91,7 @@ export const metadata: Metadata = {
 export default function CoastFirePage() {
   return (
     <>
-      <CoastFireCalculator />
+      <CoastFireCalculator byline={<Byline />} />
       {/* One h1 per page. The calculator owns it — this section used to open
           with a second one, and its intro paragraph repeated what the
           calculator now says above the fold. The FAQ stays because it is the

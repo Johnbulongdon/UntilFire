@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 import {
   ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine, ReferenceDot,
@@ -73,7 +73,7 @@ const perMonth = (v: number) => `${formatMoney(v / 12)}/mo`
  */
 const YEARS_PAST_RETIREMENT = 10
 
-export default function CoastFireCalculator() {
+export default function CoastFireCalculator({ byline }: { byline?: ReactNode }) {
   const [currentAge, setCurrentAge] = useState(30)
   const [currentSavings, setCurrentSavings] = useState(50_000)
   const [monthlyContribution, setMonthlyContribution] = useState(1_000)
@@ -202,11 +202,11 @@ export default function CoastFireCalculator() {
             Coast FIRE Calculator
           </h1>
           <p className="uf-t-lead" style={{ color: 'var(--uf-ink-2)', margin: 0, lineHeight: 1.7 }}>
-            Coast FIRE is the point where you can stop paying into retirement and let what you
-            already hold finish the job. Not the point where you stop working — just the point where
-            the saving becomes optional. Add Social Security or a pension to see how much it
-            lowers your number.
+            Your Coast FIRE number is what you need invested today to reach your retirement target
+            with no more saving: a $1.25 million target in 30 years needs about $164,000 now at 7%
+            after inflation. Add Social Security or a pension to see how much it lowers your number.
           </p>
+          {byline}
         </header>
 
         <div className="uf-calc">

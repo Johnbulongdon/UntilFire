@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import PercentileTrack from '@/app/components/PercentileTrack'
 import { Badge, Card, Field, Input } from '@/components/ui'
@@ -18,7 +18,10 @@ import ShareResult from './ShareResult'
  * reachable from search without doing the calculator first. It hands on to
  * the freedom date, which is what the product is for.
  */
-export default function NetWorthByAgeCalculator() {
+// The all-ages median, for the answer at the top. Same source as the table below.
+const MEDIAN_ALL = percentileToday(NET_WORTH_BENCHMARKS, 'all', 50, NET_WORTH_INFLATION)
+
+export default function NetWorthByAgeCalculator({ byline }: { byline?: ReactNode }) {
   const [ageRaw, setAgeRaw] = useState('')
   const [netWorthRaw, setNetWorthRaw] = useState('')
 
@@ -50,9 +53,11 @@ export default function NetWorthByAgeCalculator() {
             Net Worth by Age: How Do You Compare?
           </h1>
           <p className="uf-t-lead" style={{ color: 'var(--uf-ink-2)', margin: 0, lineHeight: 1.7 }}>
-            See how your net worth compares with US households your age, from the Federal Reserve&apos;s
-            Survey of Consumer Finances, adjusted to today&apos;s dollars. Free, no sign-up.
+            {MEDIAN_ALL != null && <>The median US household net worth is about {formatMoney(MEDIAN_ALL, { style: 'compact' })} across all ages. </>}
+            Enter yours to see where you stand for your age, from the Federal Reserve&apos;s Survey of
+            Consumer Finances in today&apos;s dollars. Free, no sign-up.
           </p>
+          {byline}
         </header>
 
         {/* ph-no-capture keeps this block out of session recordings, so what
