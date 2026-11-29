@@ -1,6 +1,6 @@
 # UntilFire — Product Roadmap
 
-Signup count matches the phone — Cursor, 29 November 2026. In review. Website `funnel_signup_completed` still fires on every sign-in. `funnel_signup_new_user` fires once per new website account, skipping internal user ids, so a completed-signup insight can match Android. No visible change. Outside Now/Next; no Now item displaced. Not merged and not deployed.
+Signup count matches the phone — Cursor, 29 November 2026. In review in [MR !29](https://gitlab.com/ngjohn101/untilfire-personal-deploy/-/merge_requests/29). Website `funnel_signup_completed` still fires on every sign-in. `funnel_signup_new_user` fires once per new website account, skipping internal user ids, so a completed-signup insight can match Android. No visible change. Outside Now/Next; no Now item displaced. Not merged and not deployed.
 
 SaaSRow badge and pricing structured data — Cursor, 29 November 2026. In review in [MR !27](https://gitlab.com/ngjohn101/untilfire-personal-deploy/-/merge_requests/27). Homepage Listed on includes the issued SaaSRow badge in the server-rendered HTML. Pricing JSON-LD describes UntilFire Pro as SoftwareApplication with the app icon and the existing $9/month and $79/year offers. No reviews, ratings, shipping, or return policy. Outside Now/Next; no production deploy from this change.
 
