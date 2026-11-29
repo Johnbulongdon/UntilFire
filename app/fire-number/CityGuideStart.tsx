@@ -23,7 +23,7 @@ export default function CityGuideStart({ city, slug, explorer }: { city: City; s
         <div><i aria-hidden="true">🏠</i><strong>{formatMoney(city.col / 12)}</strong><span>Monthly spending</span></div>
         <div><i aria-hidden="true">📊</i><strong>{range ? `${formatMoney(range.low, { style: 'compact' })}${range.capped ? '+' : `–${formatMoney(range.high, { style: 'compact' })}`}` : formatMoney(city.col, { style: 'compact' })}</strong><span>{range ? 'Yearly range' : 'Yearly spending'}</span></div>
       </div>
-      <p className="city-guide-note">{us ? `Cost data: US Census Bureau rents (American Community Survey), reviewed ${US_CITY_COST_DATA_UPDATED}.` : 'Illustrative USD comparison baseline, not a local-currency household budget.'} {range && `Annual spending range: ${formatMoney(range.low)}${range.capped ? ' or more' : `–${formatMoney(range.high)}`}.`} <a href="#city-guide-sources">Sources & assumptions</a></p>
+      <p className="city-guide-note">{us ? `Rent from US Census Bureau data (American Community Survey), reviewed ${US_CITY_COST_DATA_UPDATED}.` : 'Illustrative USD comparison baseline, not a local-currency household budget.'} {range && `Annual spending range: ${formatMoney(range.low)}${range.capped ? ' or more' : `–${formatMoney(range.high)}`}.`} <a href="#city-guide-sources">Sources & assumptions</a></p>
     </section>
     <section className="city-guide-product" aria-labelledby="city-plan-heading">
       <h2 id="city-plan-heading">That’s the city. Now see your own path.</h2>

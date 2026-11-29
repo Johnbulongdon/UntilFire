@@ -10,7 +10,7 @@ export default function Byline() {
   const ready = authorReady()
   if (!ready && !showAuthorPlaceholder()) return null
   return (
-    <p style={{ margin: 'var(--uf-s3) 0 0', color: 'var(--uf-ink-2)', fontSize: 14, lineHeight: 1.5 }}>
+    <p style={{ margin: 'var(--uf-s3) 0 var(--uf-s4)', color: 'var(--uf-ink-2)', fontSize: 14, lineHeight: 1.5 }}>
       By{' '}
       <Link href={AUTHOR_PAGE} rel="author" style={{ color: 'var(--uf-green)', fontWeight: 700, textDecoration: 'none' }}>
         {ready ? AUTHOR.name : AUTHOR_NAME_PLACEHOLDER}
