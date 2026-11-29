@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-29 — SaaSRow badge and pricing structured data
+
+- The homepage Listed on row includes the SaaSRow badge, using the link and image SaaSRow issued, in the page HTML.
+- The pricing page describes UntilFire Pro as software, with the same $9/month and $79/year offers and the app icon. It is no longer marked up as a shop product. No reviews, ratings, shipping, or return policy were added.
+
 ## 2026-11-22 — Quick estimate counts a monthly shortfall
 
 - When you spend more than you earn but already have money invested, the homepage estimate, the app's first estimate and the embed now take the shortfall out of your savings, like your full results and the dashboard. Before, they treated it as zero and showed a much earlier year (for example 2051 instead of 2062).
