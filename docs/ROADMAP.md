@@ -1,6 +1,6 @@
 # UntilFire — Product Roadmap
 
-SaaSRow badge and pricing structured data — Cursor, 29 November 2026. In review. Homepage Listed on includes the issued SaaSRow badge in the server-rendered HTML. Pricing JSON-LD describes UntilFire Pro as SoftwareApplication with the app icon and the existing $9/month and $79/year offers. No reviews, ratings, shipping, or return policy. Outside Now/Next; no production deploy from this change.
+SaaSRow badge and pricing structured data — Cursor, 29 November 2026. In review in [MR !27](https://gitlab.com/ngjohn101/untilfire-personal-deploy/-/merge_requests/27). Homepage Listed on includes the issued SaaSRow badge in the server-rendered HTML. Pricing JSON-LD describes UntilFire Pro as SoftwareApplication with the app icon and the existing $9/month and $79/year offers. No reviews, ratings, shipping, or return policy. Outside Now/Next; no production deploy from this change.
 
 Recurring-payment matching — Codex, 17 November 2026. Local work on `codex/recurring-payment-matching`: Bilt rent classification, shared seven-day/twenty-percent matching, ambiguous-payment review and regressions. Next: finish verification and review. No deployment or production record changes authorized.
 
