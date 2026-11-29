@@ -15,10 +15,17 @@ interface SignInUser {
  * sent, so anyone who takes more than a minute to type it would count as
  * returning. The email is confirmed at the first successful sign-in by
  * either method, and Google accounts are confirmed as they are created.
+ *
+ * Not `last_sign_in_at` either. Supabase sets that to now on the first
+ * sign-in and again when the callback page is refreshed, so it cannot tell
+ * a re-entry from the original sign-in. A missing or unparseable time is
+ * not a first sign-in.
  */
 export function isFirstSignIn(user: SignInUser, now = Date.now()): boolean {
   const firstIn = user.email_confirmed_at ?? user.confirmed_at ?? user.created_at
-  return now - new Date(firstIn).getTime() < 60_000
+  const confirmedAt = new Date(firstIn).getTime()
+  if (!Number.isFinite(confirmedAt)) return false
+  return now - confirmedAt < 60_000
 }
 
 export type SignInMethod = 'google' | 'email'

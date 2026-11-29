@@ -22,6 +22,7 @@ import {
   type RevealStepViewedProperties,
   type SignupStartedProperties,
   type SignupCompletedProperties,
+  type SignupNewUserProperties,
   type DashboardFirstViewProperties,
   type PaywallProperties,
   type CheckoutStartedProperties,
@@ -232,6 +233,25 @@ export function trackSignupCompleted(input: { isNewUser: boolean; authProvider: 
   // send_instantly: fires right before a hard navigation in the OAuth
   // callback; queued events would otherwise be dropped on page unload.
   capture(FunnelEvents.SIGNUP_COMPLETED, props, { sendInstantly: true });
+}
+
+/**
+ * Once per new website account. Same instant-send as trackSignupCompleted,
+ * because both fire and then the page navigates. Internal accounts are not
+ * sent: NEXT_PUBLIC_INTERNAL_USER_IDS is the exclusion, and identify still
+ * sets is_internal for the project filter.
+ */
+export function trackSignupNewUser(input: { userId: string; authProvider: string }) {
+  if (isInternalUser(input.userId)) return;
+  // Built as the interface, not passed through withVersion's generic: that
+  // widens `true` and `'web'` to boolean and string.
+  const props: SignupNewUserProperties = {
+    is_new_user: true,
+    auth_provider: input.authProvider,
+    platform: 'web',
+    ...withVersion({}),
+  };
+  capture(FunnelEvents.SIGNUP_NEW_USER, props, { sendInstantly: true });
 }
 
 export function trackDashboardFirstView(input: {
