@@ -4,8 +4,9 @@
  */
 
 import type { Session } from '@supabase/supabase-js'
-import { identifyUser, trackSignupCompleted } from './analytics'
+import { identifyUser, isInternalUser, trackSignupCompleted, trackSignupNewUser } from './analytics'
 import { isFirstSignIn, type SignInMethod } from './auth-user'
+import { claimNewSignupEmit, shouldEmitNewSignup, type NewSignupStore } from './signup-new-user'
 
 /**
  * Where sign-in lands. A page can ask to be returned to (the creator invite
@@ -28,10 +29,28 @@ export function afterSignInPath(): string {
   return '/dashboard'
 }
 
+function signupStore(): NewSignupStore | null {
+  try {
+    if (typeof localStorage === 'undefined') return null
+    return localStorage
+  } catch {
+    return null
+  }
+}
+
 export function finishSignIn(session: Session, method: SignInMethod): void {
   identifyUser(session.user.id)
   const isNewUser = isFirstSignIn(session.user)
+  // Still every sign-in, so insights that already count this event do not
+  // change. The new-account event below is the one that matches the phone.
   trackSignupCompleted({ isNewUser, authProvider: method })
+  if (shouldEmitNewSignup({
+    userId: session.user.id,
+    isNewUser,
+    isInternal: isInternalUser(session.user.id),
+  }) && claimNewSignupEmit(session.user.id, signupStore())) {
+    trackSignupNewUser({ userId: session.user.id, authProvider: method })
+  }
   if (isNewUser) {
     fetch('/api/email/welcome', {
       method: 'POST',
@@ -41,8 +60,8 @@ export function finishSignIn(session: Session, method: SignInMethod): void {
       },
     }).catch(() => {})
   }
-  // Brief delay so the PostHog request for funnel_signup_completed can
-  // flush before the hard navigation.
+  // Brief delay so the PostHog requests can flush before the hard navigation.
+  // Both signup events are sent instantly; this covers a slow beacon.
   setTimeout(() => {
     window.location.href = afterSignInPath()
   }, 300)

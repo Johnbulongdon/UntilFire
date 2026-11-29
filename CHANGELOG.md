@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 — New website accounts counted once
+
+- Signing in on the website still records `funnel_signup_completed` every time, including when you come back. A new `funnel_signup_new_user` event is recorded once per new account, which is what the phone already does with its signup event. Nothing on the page changes. Not merged.
+
 ## 2026-11-29 — SaaSRow badge and pricing structured data
 
 - The homepage Listed on row includes the SaaSRow badge, using the link and image SaaSRow issued, in the page HTML.
