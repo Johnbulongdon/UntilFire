@@ -1,5 +1,7 @@
 # UntilFire — Product Roadmap
 
+Website error reporting — Cursor, 29 November 2026. In review on `cursor/sentry-web-reporting-6a8c`. The website had no `@sentry/nextjs` setup, so browser and server errors never reached Sentry org `untilfire` (the phone app reports to project `untilfire-app`). Reporting stays off until `NEXT_PUBLIC_SENTRY_DSN` is set, and source maps upload only with an auth token. No session replay. A separate Sentry project such as `untilfire-web` is recommended and was not created. Outside Now/Next as a reliability fix; no Now item displaced. Not merged and not deployed.
+
 SaaSRow badge and pricing structured data — Cursor, 29 November 2026. In review in [MR !27](https://gitlab.com/ngjohn101/untilfire-personal-deploy/-/merge_requests/27). Homepage Listed on includes the issued SaaSRow badge in the server-rendered HTML. Pricing JSON-LD describes UntilFire Pro as SoftwareApplication with the app icon and the existing $9/month and $79/year offers. No reviews, ratings, shipping, or return policy. Outside Now/Next; no production deploy from this change.
 
 Recurring-payment matching — Codex, 17 November 2026. Local work on `codex/recurring-payment-matching`: Bilt rent classification, shared seven-day/twenty-percent matching, ambiguous-payment review and regressions. Next: finish verification and review. No deployment or production record changes authorized.
