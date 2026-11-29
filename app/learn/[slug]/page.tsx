@@ -4,6 +4,8 @@ import { cityLandingPages } from '@/lib/city-pages'
 import styles from './Article.module.css'
 import FireNumberQuick from './FireNumberQuick'
 import { SITE_URL } from '@/lib/site'
+import Byline from '@/app/components/Byline'
+import { AUTHOR, AUTHOR_PAGE, authorReady } from '@/lib/author'
 import {
   getLearnArticle,
   getLearnArticleMeta,
@@ -15,6 +17,14 @@ import {
 
 type Props = {
   params: Promise<{ slug: string }>
+}
+
+// "2026-09-25" -> "September 25, 2026". A bare date is a calendar day, so read it in UTC.
+function longDate(iso: string) {
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T00:00:00Z` : iso)
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' })
 }
 
 export async function generateStaticParams() {
@@ -41,6 +51,7 @@ export async function generateMetadata({ params }: Props) {
       description: article.description,
       type: 'article',
       publishedTime: article.publishedAt,
+      ...(article.updatedAt ? { modifiedTime: article.updatedAt } : {}),
       url: `https://www.untilfire.com/learn/${article.slug}`,
       siteName: 'UntilFire',
       images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630 }],
@@ -89,7 +100,9 @@ export default async function LearnArticlePage({ params }: Props) {
                 description: article.description,
                 datePublished: article.publishedAt,
                 dateModified: article.updatedAt ?? article.publishedAt,
-                author: { '@type': 'Organization', name: 'UntilFire', url: SITE_URL },
+                author: authorReady()
+                  ? { '@type': 'Person', name: AUTHOR.name, url: `${SITE_URL}${AUTHOR_PAGE}` }
+                  : { '@type': 'Organization', name: 'UntilFire', url: SITE_URL },
                 publisher: { '@type': 'Organization', name: 'UntilFire', url: SITE_URL },
                 url: articleUrl,
                 mainEntityOfPage: { '@id': articleUrl },
@@ -142,10 +155,17 @@ export default async function LearnArticlePage({ params }: Props) {
           <span>{primaryStage.label}</span>
           <span>{article.category}</span>
           <span>{article.readTime}</span>
-          <span>{article.updatedAt ? `Updated ${article.updatedAt}` : article.publishedAt}</span>
+          {/* updatedAt is set by hand when the article itself is revised, so
+              this date only moves when the content does. */}
+          <span>
+            {article.updatedAt
+              ? <>Last updated <time dateTime={article.updatedAt}>{longDate(article.updatedAt)}</time></>
+              : <>Published <time dateTime={article.publishedAt}>{longDate(article.publishedAt)}</time></>}
+          </span>
         </div>
         <h1>{article.title}</h1>
         <p className="uf-article-dek">{article.description}</p>
+        <Byline />
         <div style={{ display: 'grid', gap: 16, marginBottom: 26 }}>
           <div
             style={{

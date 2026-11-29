@@ -192,5 +192,26 @@ const fireNumberHubSource = fs.readFileSync(path.join(repoRoot, 'app/fire-number
 assert.doesNotMatch(fireNumberHubSource, /\$875k|\$2\.75M|3\.1x/, 'FIRE-number hub must take its city range from the table, not hardcoded figures');
 assert.match(heroSource, /play\.google\.com\/store\/apps\/details\?id=com\.untilfire\.app/, 'Homepage hero should link to the Android app on Google Play');
 
+// Signals AI search uses to trust a page: a named author, primary sources,
+// the answer first, one title everywhere, and a real last-updated date.
+const read = (file) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
+assert.match(read('lib/author.ts'), /VERCEL_ENV === 'preview'/, 'Author placeholder must only show on preview builds');
+const founderSource = read('app/about/founder/page.tsx');
+assert.match(founderSource, /notFound\(\)/, 'Founder page must 404 in production until the bio is in');
+assert.match(founderSource, /robots: ready \? undefined : \{ index: false/, 'Founder page must stay noindex until the bio is in');
+const fourPercentSource = read('app/calculators/4-percent-rule/page.tsx');
+assert.match(fourPercentSource, /aaii\.com\/journal\/article\/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable/, '4% rule page must link the Trinity Study');
+assert.match(fourPercentSource, /financialplanningassociation\.org\/[^'"]*Determining%20Withdrawal%20Rates/, '4% rule page must link Bengen (1994)');
+for (const calculator of ['4-percent-rule', 'coast-fire', 'savings-rate', 'net-worth-by-age', 'purchase-impact']) {
+  const source = read(`app/calculators/${calculator}/page.tsx`);
+  const metadataBlock = source.split('export const metadata')[1]?.split(/\r?\n\}\r?\n/)[0] ?? '';
+  const titles = [...metadataBlock.matchAll(/^\s*title:\s*([^,\r\n]+),?\r?$/gm)].map((m) => m[1].trim());
+  assert.ok(titles.length >= 3 && titles.every((t) => t === 'TITLE'), `${calculator}: title, openGraph.title and twitter.title must all use TITLE`);
+  assert.match(source, /byline=\{<Byline \/>\}/, `${calculator}: calculator should carry the founder byline`);
+}
+const learnArticleSource = read('app/learn/[slug]/page.tsx');
+assert.match(learnArticleSource, /Last updated <time dateTime=\{article\.updatedAt\}>/, 'Guides should show a Last updated date from updatedAt');
+assert.doesNotMatch(learnArticleSource, /updatedAt\s*\?\?\s*new Date|lastUpdated:\s*new Date/, 'Guide dates must not move at build or request time');
+
 console.log('SEO config checks passed');
 
