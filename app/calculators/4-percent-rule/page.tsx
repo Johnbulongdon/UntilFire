@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import FourPercentRuleCalculator from './FourPercentRuleCalculator'
+import Byline from '@/app/components/Byline'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 import { formatMoney } from '@/lib/money'
 
@@ -75,8 +76,15 @@ const faqs = [
   },
 ]
 
+// Primary sources for the 4% rule, linked from "How this calculator works".
+const BENGEN_URL = 'https://www.financialplanningassociation.org/sites/default/files/2021-04/MAR04%20Determining%20Withdrawal%20Rates%20Using%20Historical%20Data.pdf'
+const TRINITY_URL = 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable'
+
+// One title for search, social cards and X, so the page reads the same everywhere.
+const TITLE = 'FIRE Number Calculator — How Much Do You Need to Retire? | UntilFire'
+
 export const metadata: Metadata = {
-  title: 'FIRE Number Calculator — How Much Do You Need to Retire? | UntilFire',
+  title: TITLE,
   description:
     'Free FIRE number calculator. Enter your annual retirement expenses and see exactly how much you need to retire. Compare withdrawal rates from 3% to 5% using the 4% rule.',
   keywords:
@@ -84,7 +92,7 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.untilfire.com/calculators/4-percent-rule' },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: '4% Rule Calculator — How Much Do You Need to Retire? | UntilFire',
+    title: TITLE,
     description: 'Calculate your FIRE number using the safe withdrawal rate. Adjust the rate and see the impact.',
     url: 'https://www.untilfire.com/calculators/4-percent-rule',
     siteName: 'UntilFire',
@@ -93,7 +101,7 @@ export const metadata: Metadata = {
   twitter: {
     images: [DEFAULT_OG_IMAGE.url],
     card: 'summary_large_image',
-    title: 'FIRE Number Calculator | UntilFire',
+    title: TITLE,
     description: 'Calculate exactly how much you need to retire. Adjust the withdrawal rate and see how it changes your target.',
   },
 }
@@ -107,7 +115,7 @@ const td = { padding: '8px', borderBottom: '1px solid var(--uf-border)', fontSiz
 export default function FourPercentRulePage() {
   return (
     <>
-      <FourPercentRuleCalculator />
+      <FourPercentRuleCalculator byline={<Byline />} />
       <section style={{ background: 'var(--uf-ground)', padding: '0 var(--uf-s6) 72px' }}>
         <div style={{ maxWidth: 1040, margin: '0 auto', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>
           <article style={card}>
@@ -204,10 +212,14 @@ export default function FourPercentRulePage() {
             <ul style={{ margin: 0, paddingLeft: 20, color: 'var(--uf-ink-2)', fontSize: 16, lineHeight: 1.75 }}>
               <li>Everything is in today&apos;s dollars. The withdrawal rate is the first year&apos;s share; after that the amount rises with prices.</li>
               <li>It starts at the plain rule (4%, no tax, no other income) so the first number matches the familiar 25×. Each factor shows our recommendation and what it changes.</li>
-              <li>The recommended withdrawal rate follows how long the money has to last, planning to age 95: 4% for up to 30 years (what the Trinity Study tested), 3.5% for up to 45 and 3% beyond.</li>
+              <li>The recommended withdrawal rate follows how long the money has to last, planning to age 95: 4% for up to 30 years (what the <a href={TRINITY_URL} target="_blank" rel="noopener" style={{ color: 'var(--uf-green)', fontWeight: 800 }}>Trinity Study</a> tested), 3.5% for up to 45 and 3% beyond.</li>
               <li>Other income only counts if it starts when you stop working. Income that starts later, like Social Security, needs a projection over time, which the <Link href="/?source=calculator-4-percent-rule" style={{ color: 'var(--uf-green)', fontWeight: 800 }}>freedom date calculator</Link> does.</li>
               <li>Worked example: $60,000 a year at 4% is $1,500,000. With $12,000 of other income and 10% tax, it is $48,000 ÷ 0.9 ÷ 4% = $1,333,333.</li>
             </ul>
+            <p style={{ ...body, margin: '12px 0 0', fontSize: 14 }}>
+              Sources: William P. Bengen, <a href={BENGEN_URL} target="_blank" rel="noopener" style={{ color: 'var(--uf-green)', fontWeight: 800 }}>&ldquo;Determining Withdrawal Rates Using Historical Data&rdquo;</a>, Journal of Financial Planning, October 1994.
+              Cooley, Hubbard and Walz, <a href={TRINITY_URL} target="_blank" rel="noopener" style={{ color: 'var(--uf-green)', fontWeight: 800 }}>&ldquo;Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable&rdquo;</a> (the Trinity Study), AAII Journal, February 1998.
+            </p>
           </article>
 
           <article style={card}>
