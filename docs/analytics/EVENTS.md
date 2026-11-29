@@ -23,7 +23,8 @@ funnel_landing_viewed
            → funnel_reveal_step_viewed (step_id=freedom_age … save, or unreachable)
            → funnel_reveal_cta_clicked
            → funnel_signup_started
-           → funnel_signup_completed
+           → funnel_signup_completed   (every sign-in; kept for existing insights)
+           → funnel_signup_new_user    (website, first sign-in only, once per account)
            → funnel_dashboard_first_view
            → funnel_paywall_viewed     (dashboard upgrade modal opens)
            → funnel_checkout_started   (Stripe checkout URL returned)
@@ -224,17 +225,45 @@ querying history.
 
 - **Where**: `lib/auth-finish.ts` (`finishSignIn`), called by
   `app/auth/callback/page.tsx` once Supabase has a session from Google or from
-  a link in a sign-in email, and by `app/login/page.tsx` once an emailed code
-  is accepted.
+  a link in a sign-in email, and by `app/components/auth/SignInCard.tsx` once
+  an emailed code is accepted (the card is on `/login` and on the calculator's
+  save step). It fires on every sign-in, including people coming back.
+  That behaviour is kept so existing insights do not change. Count new
+  website accounts with `funnel_signup_new_user` instead.
 - **Properties**:
   - `is_new_user` - boolean. The account's first sign-in: its email was
     confirmed in the last minute (`isFirstSignIn`). Until 2026-09-24 this
     compared the account's creation time instead, which an emailed code sets
-    when the code is sent, not when it is used.
+    when the code is sent, not when it is used. `last_sign_in_at` is not
+    used: a refresh of the callback sets it to now as well, so it cannot
+    tell a re-entry from the first sign-in.
   - `auth_provider` - `google` | `email`: how they signed in this time. Not
     Supabase's `app_metadata.provider`, which is the account's first
     provider. Email links carry `via=email` back to the callback.
 - **Side effect**: `posthog.identify(userId)` runs alongside the event.
+
+### `funnel_signup_new_user`
+
+- **Where**: `lib/auth-finish.ts` (`finishSignIn`), and nowhere else. Sent
+  only when `isFirstSignIn` is true, the user id is not in
+  `NEXT_PUBLIC_INTERNAL_USER_IDS`, and this browser has not already sent it
+  for that id. The claim is stored in `localStorage` (`uf_signup_new_user`)
+  and in memory for the page, so a refresh or a second pass through the
+  callback does not send it again. The phone does not emit this name. Its
+  `funnel_signup_completed` is already first-sign-in only
+  (`mobile/src/state/auth.tsx`, `welcomeIfNew`).
+- **Properties**:
+  - `is_new_user` - always `true`.
+  - `auth_provider` - `google` | `email`, the same value as
+    `funnel_signup_completed` for this sign-in.
+  - `platform` - `web`.
+  - `funnel_event_version` - `1`.
+- **Completed signups**: count this event for the website. For a total that
+  also includes the phone, add `funnel_signup_completed` where
+  `is_new_user` is true and `surface` is `android_app` or `ios_app`. Do not
+  also count website `funnel_signup_completed` rows, or each new website
+  account is counted twice. Exclude internal people with `is_internal` is
+  not true. The website event is also withheld for those user ids.
 
 ### `funnel_dashboard_first_view`
 
@@ -280,7 +309,8 @@ read both (`mobile/src/lib/analytics.ts`): `funnel_calculator_step_viewed`
 carries `step_id`/`step_index` from `CALCULATOR_STEP_INDEX` (the phone-only
 `pay` and `know` questions have `step_index: null`), `funnel_calculator_revealed`
 carries `years_to_fire_bucket` in `bucketYears` values, and sign-up events carry
-`auth_provider`. On the phone, the welcome screen signs in before onboarding, so
+`auth_provider`. The phone's `funnel_signup_completed` fires only for a first
+sign-in (`is_new_user: true`); it does not emit `funnel_signup_new_user`. On the phone, the welcome screen signs in before onboarding, so
 `funnel_signup_*` usually precede the calculator steps there; filter by `surface` when
 reading a funnel's order. Release builds get the project key from `eas.json`
 (`preview` and `production`); development builds and Expo Go stay off unless

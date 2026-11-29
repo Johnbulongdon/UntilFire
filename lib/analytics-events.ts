@@ -30,7 +30,12 @@ export const FunnelEvents = {
   // itself, somewhere in the middle, or on the save step without clicking.
   REVEAL_STEP_VIEWED: 'funnel_reveal_step_viewed',
   SIGNUP_STARTED: 'funnel_signup_started',
+  // Every sign-in, including people coming back. Kept so existing insights
+  // stay valid. New accounts are SIGNUP_NEW_USER.
   SIGNUP_COMPLETED: 'funnel_signup_completed',
+  // One event per genuinely new website account. The phone has no separate
+  // name: it emits SIGNUP_COMPLETED only from a first sign-in.
+  SIGNUP_NEW_USER: 'funnel_signup_new_user',
   DASHBOARD_FIRST_VIEW: 'funnel_dashboard_first_view',
   PAYWALL_VIEWED: 'funnel_paywall_viewed',
   CHECKOUT_STARTED: 'funnel_checkout_started',
@@ -170,6 +175,13 @@ export interface SignupStartedProperties extends BaseFunnelProperties {
 export interface SignupCompletedProperties extends BaseFunnelProperties {
   is_new_user: boolean;
   auth_provider: string;
+}
+
+/** Website-only. `is_new_user` is always true; the event is not sent otherwise. */
+export interface SignupNewUserProperties extends BaseFunnelProperties {
+  is_new_user: true;
+  auth_provider: string;
+  platform: 'web';
 }
 
 export interface DashboardFirstViewProperties extends BaseFunnelProperties {

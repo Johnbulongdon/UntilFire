@@ -4,6 +4,10 @@
 
 - The website initializes Sentry in the browser, on the server and on the edge when `NEXT_PUBLIC_SENTRY_DSN` is set. With no DSN it sends nothing. Source maps upload only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` are all set, so a build without a token still succeeds. No session replay. Events stay off until those Vercel variables exist and the site is redeployed.
 
+## 2026-11-29 — New website accounts counted once
+
+- Signing in on the website still records `funnel_signup_completed` every time, including when you come back. A new `funnel_signup_new_user` event is recorded once per new account, which is what the phone already does with its signup event. Nothing on the page changes. Not merged.
+
 ## 2026-11-29 — SaaSRow badge and pricing structured data
 
 - The homepage Listed on row includes the SaaSRow badge, using the link and image SaaSRow issued, in the page HTML.

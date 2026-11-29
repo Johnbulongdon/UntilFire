@@ -25,8 +25,8 @@
     "deploymentEnabled": {
       "main": true,
       "claude/*": false,
-      "codex/onboarding-motion": false,
-      "cursor/*": false
+      "cursor/*": false,
+      "codex/onboarding-motion": false
     }
   }
 }
