@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01 — A failed service worker registration stays quiet
+
+- The site still registers `/sw.js` after the page loads, and only when the browser has service workers. If that registration fails, the failure is ignored instead of becoming an unhandled rejection. Nothing on the page changes. Not merged.
+
 ## 2026-11-29 — Website errors can reach Sentry
 
 - The website initializes Sentry in the browser, on the server and on the edge when `NEXT_PUBLIC_SENTRY_DSN` is set. With no DSN it sends nothing. Source maps upload only when `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` are all set, so a build without a token still succeeds. No session replay. Events stay off until those Vercel variables exist and the site is redeployed.
