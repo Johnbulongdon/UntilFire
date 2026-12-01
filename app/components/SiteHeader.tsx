@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/app/components/Logo";
+import { trackHeaderAuthCtaClicked } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth-context";
 import styles from "./SiteHeader.module.css";
 
@@ -68,7 +69,19 @@ export default function SiteHeader({
         ))}
       </nav>
       <div className={styles.actions}>
-        {showSignIn && !isSignedIn && <Link href="/login" className={styles.signIn}>Log in</Link>}
+        {showSignIn && !isSignedIn && (
+          <Link
+            href="/login"
+            className={styles.signIn}
+            onClick={() =>
+              trackHeaderAuthCtaClicked(
+                window.matchMedia("(max-width: 760px)").matches ? "mobile_menu" : "header",
+              )
+            }
+          >
+            Log in or sign up
+          </Link>
+        )}
         {isSignedIn ? (
           <Link className={styles.cta} href="/dashboard">Dashboard</Link>
         ) : onStart ? (

@@ -77,6 +77,10 @@ export const FunnelEvents = {
   CANCEL_FLOW: 'funnel_cancel_flow',
   // Home → Get set up: each step as it is finished, and the one-tap confirms. Never amounts or names.
   SETUP_CHECKLIST: 'funnel_setup_checklist',
+  // Logged-out site header. The visible words are "Log in or sign up"; the
+  // link is still /login. Name has no funnel_ prefix: it is a header click,
+  // not a step in the numbered calculator funnel.
+  HEADER_AUTH_CTA_CLICKED: 'header_auth_cta_clicked',
 } as const;
 
 export type FunnelEventName =
@@ -316,6 +320,15 @@ export interface CancelFlowProperties extends BaseFunnelProperties {
   step: 'opened' | 'reason' | 'kept' | 'cancelled' | 'resumed';
   reason?: string;
 }
+export type HeaderAuthCtaLocation = 'header' | 'mobile_menu';
+
+/** Logged-out header link to /login. No account or money fields. */
+export interface HeaderAuthCtaClickedProperties extends BaseFunnelProperties {
+  surface: 'website';
+  location: HeaderAuthCtaLocation;
+  label: 'log_in_or_sign_up';
+}
+
 /** Get set up: `step` is a lib/setup-steps id; `done_count` is how many of the five are done after it. */
 export interface SetupChecklistProperties extends BaseFunnelProperties {
   action: 'step_done' | 'found_confirmed' | 'opened' | 'folded' | 'finished';

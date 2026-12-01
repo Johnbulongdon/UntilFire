@@ -573,6 +573,12 @@ tools get used. Counts and enums only; no amounts, merchants or dates.
   `branded` (false without the UntilFire name; the poster, timeline and Reddit
   text are always unbranded). Never the plan's amounts, ages or dates.
 
+### `header_auth_cta_clicked`
+
+- **Where**: the logged-out site header link to `/login` (`app/components/SiteHeader.tsx`). One link, in the top bar on desktop and on a phone. It is not a second control inside the dropdown.
+- **Properties**: `surface` (`website`), `location` (`header` above 760px, `mobile_menu` at 760px and below), `label` (`log_in_or_sign_up`). `funnel_event_version` is added by the shared helper. No account or money fields.
+- The visible label is "Log in or sign up". The address stays `/login`.
+
 ## Adding a new event
 
 1. Add the event name to `FunnelEvents` in `lib/analytics-events.ts`.
