@@ -118,6 +118,13 @@ check(
     instrumentation.includes('onRequestError = Sentry.captureRequestError'),
 )
 check('a root render error is captured', read('app/global-error.tsx').includes('Sentry.captureException'))
+const layout = read('app/layout.tsx')
+check(
+  'service worker registration is guarded, waits for load, and swallows rejection',
+  layout.includes("if('serviceWorker'in navigator)") &&
+    layout.includes("window.addEventListener('load'") &&
+    layout.includes("navigator.serviceWorker.register('/sw.js').catch(function(){})"),
+)
 const middleware = read('middleware.ts')
 check(
   'CSP still frames only embeds and does not add connect-src',

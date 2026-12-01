@@ -69,9 +69,11 @@ export default function RootLayout({
             __html: `(function(){try{if(localStorage.getItem('uf-theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()`,
           }}
         />
+        {/* register() returns a promise and rejects in some browsers.
+            This inline script cannot call Sentry, so the failure is ignored. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `if('serviceWorker'in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js')})}`,
+            __html: `if('serviceWorker'in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}`,
           }}
         />
         {/* Existing script (keep) */}
