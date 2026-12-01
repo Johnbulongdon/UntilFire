@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01 — Header says "Log in or sign up"
+
+- The logged-out site header link still goes to `/login`. Its label is now "Log in or sign up" on desktop and in the phone top bar. Below 1000px the header gaps and pill padding are a little tighter, and tighter again on a phone, so the longer label and the menu still fit. A click records `header_auth_cta_clicked`. Not merged.
+
 ## 2026-12-01 — A failed service worker registration stays quiet
 
 - The site still registers `/sw.js` after the page loads, and only when the browser has service workers. If that registration fails, the failure is ignored instead of becoming an unhandled rejection. Nothing on the page changes. Not merged.

@@ -49,6 +49,8 @@ import {
   type CancelFlowProperties,
   type SetupChecklistProperties,
   type ExploreStarredProperties,
+  type HeaderAuthCtaClickedProperties,
+  type HeaderAuthCtaLocation,
 } from './analytics-events';
 
 function isClient(): boolean {
@@ -465,4 +467,15 @@ export function trackSetupChecklist(input: Omit<SetupChecklistProperties, 'funne
 
 export function trackExplorePlanStarted() {
   capture(FunnelEvents.EXPLORE_PLAN_STARTED, withVersion({}));
+}
+
+/** Logged-out header "Log in or sign up". sendInstantly: the link opens /login at once. */
+export function trackHeaderAuthCtaClicked(location: HeaderAuthCtaLocation) {
+  const input: Omit<HeaderAuthCtaClickedProperties, 'funnel_event_version'> = {
+    surface: 'website',
+    location,
+    label: 'log_in_or_sign_up',
+  };
+  const props: HeaderAuthCtaClickedProperties = withVersion(input);
+  capture(FunnelEvents.HEADER_AUTH_CTA_CLICKED, props, { sendInstantly: true });
 }
