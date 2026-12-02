@@ -103,16 +103,21 @@ without an observed click. The sample is small, and separate query/page reports
 do not identify which searches produced those page impressions. Treat this as a
 bounded snippet and usefulness experiment, not proof of a CTR problem.
 
-Lead Austin's search title and description with the estimated answer. Label the
-page's planning figures as USD, and show lower, baseline and higher spending
-scenarios so a visitor can see how the 25x rule changes. Keep the same canonical
-URL and calculators; permanently redirect the generic `/fire-number/austin`
-alias to `/fire-number/austin-tx` and omit the alias from the sitemap rather
-than maintaining two indexable Austin pages. Replace its unrelated international
+A shared city-page title was chosen on 29 November 2026 from 28 days of
+Search Console: "How Much to Retire in {City}? FIRE Number Estimate | UntilFire",
+with the city first. Austin uses that template ("How Much to Retire in Austin?
+FIRE Number Estimate | UntilFire") rather than a separate dollar-led title.
+Descriptions still lead with the estimated answer. Label the page's planning
+figures as USD, and show lower, baseline and higher spending scenarios so a
+visitor can see how the 25x rule changes. Keep the same canonical URL and
+calculators; permanently redirect the generic `/fire-number/austin` alias to
+`/fire-number/austin-tx` and omit the alias from the sitemap rather than
+maintaining two indexable Austin pages. Replace its unrelated international
 "nearby" cards with crawlable comparisons to Dallas,
-Houston, San Antonio and Fort Worth. Do not apply this USD experiment to
-international city pages without local-currency data or a properly sourced
-conversion method.
+Houston, San Antonio and Fort Worth. Do not apply the USD spending-table
+experiment to international city pages without local-currency data or a
+properly sourced conversion method. The city-first title does apply to those
+pages.
 
 After production is confirmed, wait for a complete 28-day window plus reporting
 lag. Review page impressions, clicks, CTR and weighted position together, then

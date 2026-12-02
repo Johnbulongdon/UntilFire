@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Card, Field, Input, Stat } from '@/components/ui'
 import styles from './SavingsRateCalculator.module.css'
@@ -30,7 +30,7 @@ function yearsToFIRE(sr: number, annualReturn = REAL_RETURN, currentSavings = 0,
 
 const BENCHMARK_RATES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 
-export default function SavingsRateCalculator() {
+export default function SavingsRateCalculator({ byline }: { byline?: ReactNode }) {
   const [income, setIncome] = useState('80000')
   const [expenses, setExpenses] = useState('50000')
   const [currentSavings, setCurrentSavings] = useState('20000')
@@ -71,8 +71,9 @@ export default function SavingsRateCalculator() {
             Savings Rate Calculator
           </h1>
           <p style={{ fontSize: 16, color: C.muted, margin: 0, lineHeight: 1.7 }}>
-            See how your savings rate sets your years to freedom.
+            Save 10% of your take-home pay and FIRE takes about 42 years; save 50% and it takes about 15.
           </p>
+          {byline}
         </div>
 
         {/* Inputs remain annual; IDs connect the labels for keyboard and screen-reader use. */}

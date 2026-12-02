@@ -11,7 +11,6 @@ type CityLandingSeed = {
   audienceNote: string
   costAngle: string
   taxAngle: string
-  searchTitle?: string
   searchDescription?: string
   currencyCode?: 'USD'
 }
@@ -31,7 +30,6 @@ const CITY_PAGE_SEEDS: CityLandingSeed[] = [
       'Housing and lifestyle inflation can quietly erase the Texas-tax advantage if your spending rises with income.',
     taxAngle:
       'Texas has no state income tax, which means take-home pay can convert into invested savings faster than in high-tax states.',
-    searchTitle: 'Austin FIRE Number: $1.36M Estimate | UntilFire',
     searchDescription:
       "$1.36M is UntilFire's Austin baseline, based on $54,300 annual spending and the 25x rule. Compare USD spending scenarios and calculate your timeline.",
     currencyCode: 'USD',
@@ -133,12 +131,10 @@ export const cityLandingPages = CITY_PAGE_SEEDS.map((seed) => {
     monthlyCost,
     fireTarget,
     comparedToUsAverage,
-    // Lead with the answer. These pages rank on page one (London 6.2,
-    // Singapore 6.7, Dubai 8.3) with almost no clicks under a title shaped
-    // like every competing result; the number is what the searcher asked for.
-    // The figures are US dollars, so the title says so rather than guessing a
-    // local-currency amount.
-    title: seed.searchTitle ?? `${shortName(city.name)} FIRE Number: ${usdCompact(fireTarget)} (USD) Estimate | UntilFire`,
+    // City first, chosen 29 November 2026 from 28 days of Search Console.
+    // Example: "How Much to Retire in Dubai? FIRE Number Estimate | UntilFire".
+    // The description still leads with the dollar estimate.
+    title: `How Much to Retire in ${shortName(city.name)}? FIRE Number Estimate | UntilFire`,
     description: seed.searchDescription ?? `${usdCompact(fireTarget)} is UntilFire's ${shortName(city.name)} baseline: 25× about ${usd(city.col)} a year of spending, in US dollars. Change the spending and see your own timeline.`,
     canonicalUrl: `https://www.untilfire.com/fire-number/${seed.slug}`,
     heroTitle: `What is a realistic FIRE number in ${city.name}?`,

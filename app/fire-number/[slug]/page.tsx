@@ -130,19 +130,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const rank = getNationalCostRank(data)
 
-  // Lead with the answer, not the category.
-  //
-  // These pages rank 3rd to 9th and take 2.4% of the clicks, against roughly
-  // 5% normal for those positions. The old title — "<City> FIRE Number
-  // Calculator" — is the same shape as every competing result, so nothing in
-  // the SERP distinguishes it. Someone searching "seattle fire number" wants
-  // the number; showing it is the strongest signal that this page has what
-  // they asked for, and the description carries the reason to click anyway:
-  // the generic figure is not theirs until they put their own savings rate in.
+  // City first, the same template as the curated guides. The description
+  // still carries the dollar estimate.
   const target = formatMoney(data.col * 25, { style: "compact" })
+  const title = `How Much to Retire in ${data.name}? FIRE Number Estimate | UntilFire`
 
   return {
-    title: `Retire in ${data.name}: You Need ${target} | UntilFire`,
+    title,
     description: `${target} is the FIRE number for ${data.name} — 25× a local cost of living of ${formatMoney(data.col)}/year. See how many years that is at your savings rate, and what a move would change.`,
     keywords: `${data.name} FIRE number, ${data.name} FIRE calculator, retire in ${data.name}, ${data.name} cost of living, financial independence ${data.name}`,
     robots: {
@@ -151,7 +145,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     alternates: { canonical: `https://www.untilfire.com/fire-number/${data.key}` },
     openGraph: {
-      title: `${data.name} FIRE Number Calculator and Cost Guide`,
+      title,
       description: `${data.name} ranks ${ordinal(rank.rank)} out of ${rank.total} US city baselines in UntilFire. Use local cost and tax context to estimate your target and timeline.`,
       url: `https://www.untilfire.com/fire-number/${data.key}`,
       type: 'website',
@@ -159,7 +153,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${data.name} FIRE Number Calculator and Cost Guide`,
+      title,
       description: `${data.name} FIRE target: ${formatMoney(data.col * 25)} (based on ${formatMoney(data.col)}/year local cost of living).`,
       images: [`/api/og/city/${data.key}`],
     },

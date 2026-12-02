@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, type ReactNode } from 'react'
 import Link from 'next/link'
 import { calcPurchaseImpact, formatDelay, formatFV } from '@/lib/purchase-impact'
 import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
@@ -38,7 +38,7 @@ const labelStyle: React.CSSProperties = {
   letterSpacing: '0.08em',
 }
 
-export default function PurchaseImpactCalculator() {
+export default function PurchaseImpactCalculator({ byline }: { byline?: ReactNode }) {
   const [price,    setPrice]    = useState('1000')
   const [savings,  setSavings]  = useState('50000')
   const [monthly,  setMonthly]  = useState('1000')
@@ -69,8 +69,9 @@ export default function PurchaseImpactCalculator() {
             What does this purchase really cost you?
           </h1>
           <p style={{ fontSize: 16, color: C.muted, maxWidth: 560, lineHeight: 1.7, margin: 0 }}>
-            Every purchase has a hidden cost — the compound growth you give up and the freedom days it takes from you. Enter a price and your FIRE profile to see the real cost.
+            A $1,000 purchase really costs about $3,870 if that money could have grown at 7% a year for the 20 years before your FIRE date. Enter a price and your FIRE profile to see your own cost and the days it adds.
           </p>
+          {byline}
         </header>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 24, alignItems: 'start' }}>

@@ -1,12 +1,12 @@
 import HomeClient from "./HomeClient";
 
 export const metadata = {
-  title: "UntilFire — FIRE Calculator & Financial Freedom Planner",
+  title: "Free FIRE Calculator — Find Your Freedom Date | UntilFire",
   description:
-    "Estimate your FIRE number and freedom date free with UntilFire, from your income, spending and savings. No login required.",
+    "Free FIRE calculator: find your FIRE date and FIRE number from your income, spending and savings. No login required.",
   alternates: { canonical: "https://www.untilfire.com/" },
   openGraph: {
-    title: "UntilFire — FIRE Calculator & Financial Freedom Planner",
+    title: "Free FIRE Calculator — Find Your Freedom Date | UntilFire",
     description:
       "Estimate your FIRE number and freedom date free with UntilFire. Explore when work could become optional, no login required.",
     siteName: "UntilFire",
@@ -15,7 +15,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "UntilFire — FIRE Calculator & Financial Freedom Planner",
+    title: "Free FIRE Calculator — Find Your Freedom Date | UntilFire",
     description:
       "Estimate your FIRE number and freedom date free with UntilFire. Explore when work could become optional, no login required.",
     images: ["https://www.untilfire.com/opengraph-image"],

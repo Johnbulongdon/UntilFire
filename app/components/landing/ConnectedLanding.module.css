@@ -1191,6 +1191,21 @@
   border-radius: 999px;
   background: var(--uf-card);
 }
+.playLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--uf-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.playLink:hover {
+  color: var(--uf-ink);
+}
 
 /* Approved landing polish; keep the opening copy and backlink destinations. */
 .root .days button {

@@ -50,15 +50,15 @@ assert.match(sharedHero, /<h1>What would it take to retire in \{city.name\}\?<\/
 assert.match(source, /CityGuideStart city=\{data\}/, 'generic cities must use the approved shared layout')
 assert.match(source, /CityGuideStart city=\{page.city\}/, 'curated cities must use the same shared layout')
 
-assert.match(
+assert.doesNotMatch(
   austinSeed,
-  /searchTitle: 'Austin FIRE Number: \$1\.36M Estimate \| UntilFire'/,
-  'Austin search metadata should lead with the estimated answer',
+  /searchTitle:/,
+  'Austin should use the shared city-first title, not a separate dollar-led title',
 )
 assert.match(
   curatedCitySource,
-  /title: seed\.searchTitle \?\? `\$\{shortName\(city\.name\)\} FIRE Number: \$\{usdCompact\(fireTarget\)\} \(USD\) Estimate \| UntilFire`/,
-  'curated city pages without their own title should lead with the FIRE number, marked as USD',
+  /title: `How Much to Retire in \$\{shortName\(city\.name\)\}\? FIRE Number Estimate \| UntilFire`/,
+  'curated city pages should put the city first in the title',
 )
 assert.match(
   austinSeed,
@@ -86,14 +86,13 @@ assert.match(
   'the spending table cells should follow the same column order as its headings',
 )
 
-// The wording changed on purpose in 9908ea5: the title now leads with the
-// city's number ("Retire in Seattle: You Need $2.1M"), because the old
-// category-shaped title matched every competing result. What must hold is
-// that both are specific to the city.
+// Titles put the city first ("How Much to Retire in Seattle, WA? FIRE Number
+// Estimate | UntilFire"), chosen 29 November 2026. What must hold is that
+// the title and description stay specific to the city.
 assert.match(
   source,
-  /title: `[^`]*\$\{data\.name\}[^`]*\| UntilFire`/,
-  'generic city pages should have city-specific title metadata',
+  /const title = `How Much to Retire in \$\{data\.name\}\? FIRE Number Estimate \| UntilFire`/,
+  'generic city pages should put the city first in the title',
 )
 
 assert.match(
@@ -168,7 +167,7 @@ if (existsSync(builtGenericCityPage)) {
 const builtAustinPage = '.next/server/app/fire-number/austin-tx.html'
 if (existsSync(builtAustinPage)) {
   const html = readFileSync(builtAustinPage, 'utf8')
-  assert.match(html, /<title>Austin FIRE Number: \$1\.36M Estimate \| UntilFire<\/title>/i)
+  assert.match(html, /<title>How Much to Retire in Austin\? FIRE Number Estimate \| UntilFire<\/title>/i)
   for (const expected of [
     'Spending sensitivity',
     'All amounts are in US dollars',

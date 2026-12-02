@@ -57,6 +57,12 @@ check('calculator leads with the Coast FIRE number', calc.indexOf('Your Coast FI
 check('drawdown subtracts benefits that have started', calc.includes('annualExpenses - incomeAt(a, incomes)'));
 const page = readFileSync(new URL('../app/calculators/coast-fire/page.tsx', import.meta.url), 'utf8');
 check('FAQ answers Social Security and couples', /Social Security/.test(page) && /couple/i.test(page));
+check('Social Security example uses the shared maths', page.includes("from '@/lib/coast-fire'") && page.includes('coastTarget(SS.spend, SS.wr, SS.r, retire, ssIncome(annual))'));
+{
+  const target = coastTarget(50000, 0.04, 0.07, 65, [{ annual: 24000, startAge: 67 }]);
+  check('Social Security example: $24,000 from 67 makes the target about $693,000', Math.round(target / 1000) === 693);
+  check('Social Security example: Coast number at 35 falls from about $164,000 to $91,000', Math.round(coastNumberAt(target, 0.07, 35, 65) / 1000) === 91);
+}
 
 const failed = checks.filter((c) => !c.ok);
 for (const c of checks) console.log(`${c.ok ? '✓' : '✗'} ${c.name}${c.ok || !c.detail ? '' : ` (${c.detail})`}`);

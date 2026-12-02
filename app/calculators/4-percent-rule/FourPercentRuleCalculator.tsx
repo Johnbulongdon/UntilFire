@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Badge, Card, Field, Input, Progress, SegmentedControl } from '@/components/ui'
 import {
@@ -29,7 +29,7 @@ const pctLabel = (n: number) => `${n}%`
  * rule and carries a recommendation the reader can take with one tap, so the
  * number is theirs and they can see what moved it. Maths: lib/fire-number.ts.
  */
-export default function FourPercentRuleCalculator() {
+export default function FourPercentRuleCalculator({ byline }: { byline?: ReactNode }) {
   const [mode, setMode] = useState<'total' | 'categories'>('total')
   const [spendingRaw, setSpendingRaw] = useState('60000')
   const [categories, setCategories] = useState<Record<string, string>>(
@@ -62,10 +62,11 @@ export default function FourPercentRuleCalculator() {
       <div style={{ maxWidth: 1040, margin: '0 auto', padding: 'var(--uf-s7) var(--uf-s6) var(--uf-s5)' }}>
         <header style={{ marginBottom: 'var(--uf-s6)', maxWidth: 680 }}>
           <Badge tone="muted" style={{ marginBottom: 'var(--uf-s3)' }}>FIRE · Retirement</Badge>
-          <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)', lineHeight: 1.1 }}>FIRE Number Calculator</h1>
+          <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)', lineHeight: 1.1 }}>4% Rule / FIRE Number Calculator</h1>
           <p className="uf-t-lead" style={{ color: 'var(--uf-ink-2)', margin: 0 }}>
-            How much you need invested to make work optional.
+            Your FIRE number is about 25 times your yearly spending: $60,000 a year needs about $1.5 million invested.
           </p>
+          {byline}
         </header>
 
         <div className="uf-calc ph-no-capture">

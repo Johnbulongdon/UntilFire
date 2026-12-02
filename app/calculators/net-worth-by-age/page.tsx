@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import NetWorthByAgeCalculator from './NetWorthByAgeCalculator'
+import Byline from '@/app/components/Byline'
 import { AGE_BANDS, AGE_BAND_SHORT, percentileToday, type AgeBand } from '@/lib/net-worth-compare'
 import { NET_WORTH_BENCHMARKS } from '@/lib/net-worth-benchmarks'
 import { NET_WORTH_INFLATION } from '@/lib/net-worth-inflation'
@@ -48,13 +49,16 @@ const faqs = [
   },
 ]
 
+// One title for search, social cards and X.
+const TITLE = 'Net Worth by Age Calculator (US): How Do You Compare? | UntilFire'
+
 export const metadata: Metadata = {
-  title: 'Net Worth by Age Calculator (US): How Do You Compare? | UntilFire',
+  title: TITLE,
   description: `Compare your net worth with US households your age. Medians and percentiles by age from the Federal Reserve, in ${THROUGH} dollars. Free, no sign-up.`,
   alternates: { canonical: PAGE_URL },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: 'Net Worth by Age: How Do You Compare? | UntilFire',
+    title: TITLE,
     description: 'See where your net worth stands among US households your age, from Federal Reserve data adjusted to today’s dollars.',
     url: PAGE_URL,
     siteName: 'UntilFire',
@@ -63,7 +67,7 @@ export const metadata: Metadata = {
   twitter: {
     images: [DEFAULT_OG_IMAGE.url],
     card: 'summary_large_image',
-    title: 'Net Worth by Age: How Do You Compare? | UntilFire',
+    title: TITLE,
     description: 'See where your net worth stands among US households your age, from Federal Reserve data adjusted to today’s dollars.',
   },
 }
@@ -75,7 +79,7 @@ const link: React.CSSProperties = { color: 'var(--uf-green)', textDecoration: 'u
 export default function NetWorthByAgePage() {
   return (
     <>
-      <NetWorthByAgeCalculator />
+      <NetWorthByAgeCalculator byline={<Byline />} />
       <section style={{ background: 'var(--uf-ground)', padding: '0 var(--uf-s6) var(--uf-s7)' }}>
         {/* minmax(0, 1fr), not the default auto column: a grid item won't shrink
             below its content, so the wide table would push the page sideways
