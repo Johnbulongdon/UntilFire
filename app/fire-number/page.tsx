@@ -91,9 +91,25 @@ export default function FireNumberHubPage() {
             <strong style={{ color: "var(--uf-green-900)" }}>{target(PRICIEST.col)} in {PRICIEST.name}</strong>. Pick your city to
             find your FIRE number with local cost-of-living data.
           </p>
-          <p style={{ fontSize: 12, color: "var(--uf-ink-3)", margin: "0 0 28px", lineHeight: 1.6 }}>
+          <p style={{ fontSize: 12, color: "var(--uf-ink-3)", margin: "0 0 8px", lineHeight: 1.6 }}>
             City cost baselines last reviewed {US_CITY_COST_DATA_UPDATED}.{" "}
             <Link href="/fire-number/fire-by-state" style={{ color: "var(--uf-green-900)", fontWeight: 600 }}>How they&apos;re built</Link>
+          </p>
+          <p style={{ margin: "0 0 24px" }}>
+            <Link
+              href="/calculators/4-percent-rule"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: 44,
+                color: "var(--uf-green-900)",
+                fontWeight: 800,
+                textDecoration: "underline",
+                textUnderlineOffset: 3,
+              }}
+            >
+              Calculate your own FIRE number
+            </Link>
           </p>
 
           {/* Quick stats */}

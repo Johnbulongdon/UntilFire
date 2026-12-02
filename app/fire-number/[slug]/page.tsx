@@ -153,7 +153,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${data.name} FIRE Number Calculator and Cost Guide`,
+      title,
       description: `${data.name} FIRE target: ${formatMoney(data.col * 25)} (based on ${formatMoney(data.col)}/year local cost of living).`,
       images: [`/api/og/city/${data.key}`],
     },

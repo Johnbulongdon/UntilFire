@@ -167,7 +167,7 @@ if (existsSync(builtGenericCityPage)) {
 const builtAustinPage = '.next/server/app/fire-number/austin-tx.html'
 if (existsSync(builtAustinPage)) {
   const html = readFileSync(builtAustinPage, 'utf8')
-  assert.match(html, /<title>Austin FIRE Number: \$1\.36M Estimate \| UntilFire<\/title>/i)
+  assert.match(html, /<title>How Much to Retire in Austin\? FIRE Number Estimate \| UntilFire<\/title>/i)
   for (const expected of [
     'Spending sensitivity',
     'All amounts are in US dollars',
