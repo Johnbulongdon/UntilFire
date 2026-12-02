@@ -59,7 +59,7 @@ check('nothing needed and nothing saved is 0, not NaN', fireProgress(0, 0) === 0
   check('never reached within the cap is null', yearsToTarget(0, 0, 1_000_000) === null);
   const own = [
     ['app/calculators/savings-rate/SavingsRateCalculator.tsx', 'yearsToTarget('],
-    ['app/components/landing/LandingPage.tsx', 'yearsToTarget('],
+    ['lib/quick-freedom.ts', 'yearsToTarget('],
     ['lib/purchase-impact.ts', 'yearsToTarget('],
   ];
   for (const [file, needle] of own) {
