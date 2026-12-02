@@ -34,9 +34,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.untilfire.com/fire-number" },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: "FIRE Number by City | UntilFire",
+    title: "FIRE Number by City — How Much Do You Need to Retire? | UntilFire",
     description: `Compare ${US_CITIES.length} US city FIRE baselines and see how local costs change your retirement target.`,
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "FIRE Number by City — How Much Do You Need to Retire? | UntilFire",
+    description: `Compare ${US_CITIES.length} US city FIRE baselines and see how local costs change your retirement target.`,
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 

@@ -86,14 +86,13 @@ assert.match(
   'the spending table cells should follow the same column order as its headings',
 )
 
-// The wording changed on purpose in 9908ea5: the title now leads with the
-// city's number ("Retire in Seattle: You Need $2.1M"), because the old
-// category-shaped title matched every competing result. What must hold is
-// that both are specific to the city.
+// Titles put the city first ("How Much to Retire in Seattle, WA? FIRE Number
+// Estimate | UntilFire"), chosen 29 November 2026. What must hold is that
+// the title and description stay specific to the city.
 assert.match(
   source,
-  /title: `[^`]*\$\{data\.name\}[^`]*\| UntilFire`/,
-  'generic city pages should have city-specific title metadata',
+  /const title = `How Much to Retire in \$\{data\.name\}\? FIRE Number Estimate \| UntilFire`/,
+  'generic city pages should put the city first in the title',
 )
 
 assert.match(

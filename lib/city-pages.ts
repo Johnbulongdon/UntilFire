@@ -30,7 +30,6 @@ const CITY_PAGE_SEEDS: CityLandingSeed[] = [
       'Housing and lifestyle inflation can quietly erase the Texas-tax advantage if your spending rises with income.',
     taxAngle:
       'Texas has no state income tax, which means take-home pay can convert into invested savings faster than in high-tax states.',
-    searchTitle: 'Austin FIRE Number: $1.36M Estimate | UntilFire',
     searchDescription:
       "$1.36M is UntilFire's Austin baseline, based on $54,300 annual spending and the 25x rule. Compare USD spending scenarios and calculate your timeline.",
     currencyCode: 'USD',

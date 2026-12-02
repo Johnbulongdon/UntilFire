@@ -145,7 +145,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     alternates: { canonical: `https://www.untilfire.com/fire-number/${data.key}` },
     openGraph: {
-      title: `${data.name} FIRE Number Calculator and Cost Guide`,
+      title,
       description: `${data.name} ranks ${ordinal(rank.rank)} out of ${rank.total} US city baselines in UntilFire. Use local cost and tax context to estimate your target and timeline.`,
       url: `https://www.untilfire.com/fire-number/${data.key}`,
       type: 'website',
