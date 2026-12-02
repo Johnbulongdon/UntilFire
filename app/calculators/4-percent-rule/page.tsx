@@ -81,7 +81,7 @@ const BENGEN_URL = 'https://www.financialplanningassociation.org/sites/default/f
 const TRINITY_URL = 'https://www.aaii.com/journal/article/retirement-savings-choosing-a-withdrawal-rate-that-is-sustainable'
 
 // One title for search, social cards and X, so the page reads the same everywhere.
-const TITLE = 'FIRE Number Calculator — How Much Do You Need to Retire? | UntilFire'
+const TITLE = '4% Rule Calculator — Find Your FIRE Number (25× Expenses) | UntilFire'
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -11,7 +11,6 @@ type CityLandingSeed = {
   audienceNote: string
   costAngle: string
   taxAngle: string
-  searchTitle?: string
   searchDescription?: string
   currencyCode?: 'USD'
 }

@@ -130,19 +130,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const rank = getNationalCostRank(data)
 
-  // Lead with the answer, not the category.
-  //
-  // These pages rank 3rd to 9th and take 2.4% of the clicks, against roughly
-  // 5% normal for those positions. The old title — "<City> FIRE Number
-  // Calculator" — is the same shape as every competing result, so nothing in
-  // the SERP distinguishes it. Someone searching "seattle fire number" wants
-  // the number; showing it is the strongest signal that this page has what
-  // they asked for, and the description carries the reason to click anyway:
-  // the generic figure is not theirs until they put their own savings rate in.
+  // City first, the same template as the curated guides. The description
+  // still carries the dollar estimate.
   const target = formatMoney(data.col * 25, { style: "compact" })
+  const title = `How Much to Retire in ${data.name}? FIRE Number Estimate | UntilFire`
 
   return {
-    title: `Retire in ${data.name}: You Need ${target} | UntilFire`,
+    title,
     description: `${target} is the FIRE number for ${data.name} — 25× a local cost of living of ${formatMoney(data.col)}/year. See how many years that is at your savings rate, and what a move would change.`,
     keywords: `${data.name} FIRE number, ${data.name} FIRE calculator, retire in ${data.name}, ${data.name} cost of living, financial independence ${data.name}`,
     robots: {

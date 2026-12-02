@@ -4,16 +4,16 @@ import SavingsRateCalculator from './SavingsRateCalculator'
 import Byline from '@/app/components/Byline'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 
-// Page one (7.6) with no clicks: say what the answer looks like. 50% is 15
-// years from zero at the recommended 6.9% (yearsToTarget), and
-// test:fire-number checks both figures against it. One title for search,
-// social cards and X.
-const TITLE = 'Savings Rate Calculator: Save 50%, Retire in 15 Years | UntilFire'
+// The description leads with the query and keeps the two timeline figures
+// (10% ≈ 42 years, 50% ≈ 15 years at the recommended 6.9%). test:fire-number
+// checks both figures against yearsToTarget. One title for search, social
+// cards and X.
+const TITLE = 'Savings Rate for FIRE Calculator — See Years to Financial Independence | UntilFire'
 
 export const metadata: Metadata = {
   title: TITLE,
   description:
-    'Save 10% and FIRE takes about 42 years; save 50% and it takes 15. Enter your take-home pay and spending to see your savings rate and years to FIRE. Free, no signup.',
+    'Savings rate for FIRE: save 10% and it takes about 42 years; save 50% and it takes about 15. Free, no signup.',
   keywords:
     'savings rate calculator, FIRE savings rate, how long to retire calculator, financial independence calculator, savings percentage calculator, how much to save to retire',
   alternates: { canonical: 'https://www.untilfire.com/calculators/savings-rate' },

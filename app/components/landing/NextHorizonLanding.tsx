@@ -491,9 +491,7 @@ export default function NextHorizonLanding({
       <main id="uf-landing-main" tabIndex={-1} className={s.main}>
         <section className={s.hero} aria-labelledby="landing-title">
           <h1 id="landing-title">
-            Your money,
-            <br />
-            with a way forward.
+            Free FIRE Calculator: Find When Work Becomes Optional
           </h1>
           <p className={s.tagline}>Open up your life.</p>
           <p className={s.intro}>

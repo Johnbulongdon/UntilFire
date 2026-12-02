@@ -158,10 +158,10 @@ export default function FireCalculatorLandingPage() {
                 FIRE calculator
               </p>
               <h1 style={{ margin: '0 0 18px', fontSize: 'clamp(36px, 5vw, 64px)', lineHeight: 0.98, letterSpacing: '-0.055em', color: 'var(--uf-green-900)' }}>
-                Find the date work becomes optional.
+                FIRE Calculator: Find When Work Becomes Optional
               </h1>
               <p style={{ margin: '0 0 24px', maxWidth: 720, color: 'var(--uf-ink-2)', fontSize: 18, lineHeight: 1.75 }}>
-                UntilFire is a free financial independence calculator for people who want more than a retirement number. Estimate your FIRE number, your retire early timeline, your Coast FIRE milestone, and the monthly moves that can pull freedom closer.
+                UntilFire is a free FIRE calculator for people who want more than a retirement number. Estimate your FIRE number, your retire early timeline, your Coast FIRE milestone, and the monthly moves that can pull freedom closer.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                 <Link href="/?source=fire-calculator" style={{ textDecoration: 'none', background: 'linear-gradient(135deg, var(--uf-green), var(--uf-green-900))', color: 'var(--uf-card)', padding: '14px 20px', borderRadius: 12, fontWeight: 800, fontSize: 15 }}>

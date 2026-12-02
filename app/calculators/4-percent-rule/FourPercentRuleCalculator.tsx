@@ -62,7 +62,7 @@ export default function FourPercentRuleCalculator({ byline }: { byline?: ReactNo
       <div style={{ maxWidth: 1040, margin: '0 auto', padding: 'var(--uf-s7) var(--uf-s6) var(--uf-s5)' }}>
         <header style={{ marginBottom: 'var(--uf-s6)', maxWidth: 680 }}>
           <Badge tone="muted" style={{ marginBottom: 'var(--uf-s3)' }}>FIRE · Retirement</Badge>
-          <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)', lineHeight: 1.1 }}>FIRE Number Calculator</h1>
+          <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)', lineHeight: 1.1 }}>4% Rule / FIRE Number Calculator</h1>
           <p className="uf-t-lead" style={{ color: 'var(--uf-ink-2)', margin: 0 }}>
             Your FIRE number is about 25 times your yearly spending: $60,000 a year needs about $1.5 million invested.
           </p>

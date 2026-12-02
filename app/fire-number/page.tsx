@@ -24,7 +24,7 @@ const COST_RATIO = (PRICIEST.col / CHEAPEST.col).toFixed(1);
 const VARY_ANSWER = `Cost of living is the main driver: housing, food, transport and healthcare all vary between US cities. A year of living costs about ${COST_RATIO}x more in ${PRICIEST.name} than in ${CHEAPEST.name}, so at 25x yearly spending the baseline FIRE number runs from about ${target(CHEAPEST.col)} to about ${target(PRICIEST.col)}.`;
 
 export const metadata: Metadata = {
-  title: "FIRE Number by City — How Much to Retire in US Cities | UntilFire",
+  title: "FIRE Number by City — How Much Do You Need to Retire? | UntilFire",
   description:
     `Compare ${US_CITIES.length} US city FIRE baselines with local cost-of-living data, state tax context, and retirement math. Find a realistic FIRE number for your city and model your next step.`,
   robots: {

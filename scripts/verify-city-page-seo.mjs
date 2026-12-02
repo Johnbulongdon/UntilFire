@@ -50,15 +50,15 @@ assert.match(sharedHero, /<h1>What would it take to retire in \{city.name\}\?<\/
 assert.match(source, /CityGuideStart city=\{data\}/, 'generic cities must use the approved shared layout')
 assert.match(source, /CityGuideStart city=\{page.city\}/, 'curated cities must use the same shared layout')
 
-assert.match(
+assert.doesNotMatch(
   austinSeed,
-  /searchTitle: 'Austin FIRE Number: \$1\.36M Estimate \| UntilFire'/,
-  'Austin search metadata should lead with the estimated answer',
+  /searchTitle:/,
+  'Austin should use the shared city-first title, not a separate dollar-led title',
 )
 assert.match(
   curatedCitySource,
-  /title: seed\.searchTitle \?\? `\$\{shortName\(city\.name\)\} FIRE Number: \$\{usdCompact\(fireTarget\)\} \(USD\) Estimate \| UntilFire`/,
-  'curated city pages without their own title should lead with the FIRE number, marked as USD',
+  /title: `How Much to Retire in \$\{shortName\(city\.name\)\}\? FIRE Number Estimate \| UntilFire`/,
+  'curated city pages should put the city first in the title',
 )
 assert.match(
   austinSeed,
