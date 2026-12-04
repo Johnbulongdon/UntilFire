@@ -6,16 +6,16 @@
 import { vars } from 'nativewind'
 
 const light = {
-  ground: '#F8F8FB',
+  ground: '#FBF8F1',
   card: '#FFFFFF',
-  surface: '#F1EFF6',
-  surface2: '#E9E6F0',
-  border: '#E7E5ED',
-  border2: '#A5A3B3',
+  surface: '#F5F1E7',
+  surface2: '#ECE7DA',
+  border: '#ECE8E2',
+  border2: '#A8A296',
   ink: '#151719',
-  ink2: '#5C6170',
+  ink2: '#4B4657',
   // The website's #9A8B76 is 3.1:1 on ground; darkened to pass WCAG AA (4.5:1) for small text.
-  ink3: '#686D7C',
+  ink3: '#6B6577',
   green: '#151719',
   green700: '#303238',
   green900: '#151719',
@@ -39,16 +39,16 @@ const light = {
 type Palette = typeof light
 
 const dark: Palette = {
-  ground: '#151719',
-  card: '#202226',
-  surface: '#282A30',
-  surface2: '#32353D',
-  border: '#3A3D46',
-  border2: '#747986',
-  ink: '#FAFAFD',
-  ink2: '#C3C6D0',
+  ground: '#0F1012',
+  card: '#1A1B1E',
+  surface: '#222327',
+  surface2: '#2B2C31',
+  border: '#2A2B30',
+  border2: '#757482',
+  ink: '#F4F1FA',
+  ink2: '#C9C3D6',
   // The website's #8A7C68 passes on the ground (4.6:1) but not on cards (4.2:1); lightened to pass AA on both.
-  ink3: '#A9ADBA',
+  ink3: '#A39DB1',
   green: '#FAFAFD',
   green700: '#E0E2EA',
   green900: '#FFFFFF',
