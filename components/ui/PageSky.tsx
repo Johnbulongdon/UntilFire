@@ -6,7 +6,7 @@
  * (HomeCards.tsx FreedomCard) for the greeting and Bean.
  * Mocks: docs/design/redesign-2026-12/yellow/.
  */
-export default function PageSky({ label, eyebrow, big, sub, center, gap = 0, overlap = true, children }: {
+export default function PageSky({ label, eyebrow, big, sub, center, gap = 0, overlap = true, small, children }: {
   label?: string;
   eyebrow?: string;
   big?: React.ReactNode;
@@ -14,6 +14,8 @@ export default function PageSky({ label, eyebrow, big, sub, center, gap = 0, ove
   center?: boolean;
   /** The parent's row gap in px, so the overlap stays 56px. */
   gap?: number;
+  /** A word or a name rather than a number: a smaller headline. */
+  small?: boolean;
   /** False when the next element is not a card: the sky then ends with ordinary spacing. */
   overlap?: boolean;
   children?: React.ReactNode;
@@ -25,7 +27,7 @@ export default function PageSky({ label, eyebrow, big, sub, center, gap = 0, ove
         {(eyebrow || big != null) && (
           <div className="uf-sky-hero" style={{ paddingRight: 0, textAlign: center ? "center" : undefined, marginTop: label ? 22 : 0 }}>
             {eyebrow && <div className="uf-sky-eb">{eyebrow}</div>}
-            {big != null && <div className="uf-sky-big" style={center ? { fontSize: "clamp(72px, 26vw, 120px)" } : undefined}>{big}</div>}
+            {big != null && <div className="uf-sky-big" style={small ? { fontSize: "clamp(40px, 11vw, 56px)", letterSpacing: "-.04em" } : center ? { fontSize: "clamp(72px, 26vw, 120px)" } : undefined}>{big}</div>}
             {sub && <div className="uf-sky-sub">{sub}</div>}
           </div>
         )}

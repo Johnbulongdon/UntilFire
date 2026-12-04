@@ -3428,16 +3428,14 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <MoneyHead
-        label="Net worth"
-        value={<span style={{ color: netWorth < 0 ? "var(--uf-neg-ink)" : undefined }}>{fmtMoney(netWorth)}</span>}
-        sub={<><Fig>{fmtMoney(assets)}</Fig> assets · <Fig>{fmtMoney(owed)}</Fig> debts</>}
-      >
+      <PageSky overlap={false} label="Net worth" eyebrow="Everything you own minus what you owe"
+        big={fmtMoney(netWorth)}
+        sub={<><Fig>{fmtMoney(assets)}</Fig> assets · <Fig>{fmtMoney(owed)}</Fig> debts</>}>
         <StackBar label={`Assets: ${types.map((t) => `${t.label} ${fmtMoney(t.value)}`).join(", ")}`} parts={types} />
         <MoneyKey items={types.filter((t) => t.value > 0).map((t) => (
           <span key={t.key}><i style={{ display: "inline-block", width: 8, height: 8, borderRadius: 999, background: t.color, marginRight: 6 }} />{t.label} <Fig>{fmtMoney(t.value)}</Fig></span>
         ))} />
-      </MoneyHead>
+      </PageSky>
       <NetWorthLine history={history} today={netWorth} fmtMoney={fmtMoney} />
       {onCryptoUsd && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoUsd} />}
     </div>
@@ -6591,9 +6589,9 @@ export default function Dashboard() {
             {tab === "cashflow" && !profileLoading && (
               <div>
                 {/* New look: the page's sky holds its one number and the sub-page pills (D-40). */}
-                <PageSky overlap={false} label={cashflowSubTab === "budgets" ? "Budget" : "Cashflow"}
-                  eyebrow={cashflowSubTab === "budgets" && homeLeft ? "Left to spend" : "Spent this month"}
-                  big={fmt(cashflowSubTab === "budgets" && homeLeft ? Math.max(0, homeLeft.amount) : actualExpenses, defaultCurrency, rates)}
+                <PageSky overlap={false} label={cashflowSubTab === "budgets" ? "Budget" : cashflowSubTab === "expected" ? "Calendar" : "Cashflow"}
+                  eyebrow={cashflowSubTab === "budgets" && homeLeft ? "Left to spend" : cashflowSubTab === "expected" && homeLeft ? "Left before payday" : "Spent this month"}
+                  big={fmt((cashflowSubTab === "budgets" || cashflowSubTab === "expected") && homeLeft ? Math.max(0, homeLeft.amount) : actualExpenses, defaultCurrency, rates)}
                   sub={actualIncome > 0 ? `${fmt(actualIncome, defaultCurrency, rates)} in so far this month` : undefined}>
                   <div className="uf-cashflow-subtab-switch">
                     <PillTabs label="Cashflow" options={CASHFLOW_SUB_TABS} value={cashflowSubTab} onChange={setCashflowSubTab} />
@@ -6832,6 +6830,7 @@ export default function Dashboard() {
             )}
             {tab === "contributions" && (
               <div style={{ display: "grid", gap: 24 }}>
+                <PageSky overlap={false} small eyebrow="Your steps to freedom, in order" big="Contributions" />
                 <MoneyDisplay currency={defaultCurrency} rates={rates}>
                 <ContributionsTab {...contributionFacts} onChooseAccounts={() => setTab("assets")}
                   onReviewCashflow={() => { setCashflowSubTab("expected"); setTab("cashflow"); }}
@@ -6842,6 +6841,7 @@ export default function Dashboard() {
               </div>
             )}
             {tab === "citizenship" && (TAX_ESTIMATES_AVAILABLE ? <CitizenshipTab onOpenExpat={() => openDashboardTab("expat-fire")} /> : <div className="uf-card" style={{ padding: 24 }}>Passport tax comparisons are unavailable while we test them.</div>)}
+            {tab === "reports" && <PageSky overlap={false} label="Insights" eyebrow="Spent this month" big={fmt(actualExpenses, defaultCurrency, rates)} sub="How your spending is changing" />}
             {tab === "reports" && <ReportsTab onOpenTransactions={openTransactions} displayCurrency={defaultCurrency} displayRates={rates} targetMultiple={planFacts.targetPerDollar}
               freedomShift={freedomShift} budgets={Object.fromEntries(Object.entries(expenses as Record<string, number>).map(([k, v]) => [k, defaultCurrency === "USD" ? v : v / (rates[defaultCurrency] || 1)]))} />}
             {tab === "offers" && <OffersTab check={moneyCheck} money={(n) => fmt(n, defaultCurrency, rates, true)} retirementWord={usTaxHome ? "Retirement accounts" : "Pension"} onLinkBank={() => openDashboardTab("assets")} />}
@@ -6853,6 +6853,8 @@ export default function Dashboard() {
                 onPlanFor={(key) => { const c = CITIES.find(x => x.key === key); if (c) { if (!cityName) setCityName(c.name); setRetirementCityName(c.name); setRetirementCityCol(c.col); } }} />
             )}
             {tab === "profile" && userId && (
+              <>
+              <PageSky overlap={false} small label="Profile" eyebrow="Account, billing and household" big={userName || "You"} sub={userEmail || undefined} />
               <ProfileTab
                 userId={userId}
                 userEmail={userEmail}
@@ -6867,6 +6869,7 @@ export default function Dashboard() {
                 freedomLabel={freedomDate ? freedomDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null}
                 trialLabel={referredTrial ? REFERRED_TRIAL_LABEL : TRIAL_LABEL}
               />
+              </>
             )}
           </MotionScene>
         </main>
