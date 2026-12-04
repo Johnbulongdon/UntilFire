@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet"><script src="bean.js"></script>
+<style>*{margin:0;box-sizing:border-box}body{font-family:Inter;background:#F4F1EA;padding:28px 16px;display:flex;justify-content:center;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum"}
+.c{width:100%;max-width:560px;border-radius:32px;overflow:hidden;position:relative;color:#fff;background:radial-gradient(140% 90% at 50% -10%,#15131C 0%,#0A0A0E 55%,#050507 100%);box-shadow:0 40px 80px -40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.06)}
+.c:before{content:"";position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1.2px);background-size:5px 5px;pointer-events:none}
+.hd{padding:26px 26px 0;position:relative;z-index:2}
+.eb{font-size:11px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:rgba(255,236,190,.6)}
+.n{display:flex;align-items:baseline;gap:10px;margin-top:10px}.n b{font-size:76px;font-weight:200;letter-spacing:-.04em;line-height:.9;color:#FFF3D6}
+.n span{font-size:15px;font-weight:300;color:rgba(255,255,255,.7);letter-spacing:.02em}
+.s{color:rgba(255,255,255,.55);font-size:13px;font-weight:300;margin-top:10px;letter-spacing:.01em}
+.ft{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 22px;font-size:12px;font-weight:300;letter-spacing:.06em;color:rgba(255,255,255,.5);border-top:1px solid rgba(255,255,255,.06);position:relative;z-index:2}
+.ft b{color:#FFE9B0;font-weight:500}
+</style></head><body><div class="c" id="c"></div><script>
+const N=74,Y=365,W=360,H=220;let seed=5;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const P=[];while(P.length<Y){let best,bd=-1;for(let k=0;k<24;k++){const x=4+R()*(W-8),y=4+R()*(H-8);let d=1e9;for(const p of P){const q=(p[0]-x)**2+(p[1]-y)**2;if(q<d)d=q}if(d>bd){bd=d;best=[x,y]}}P.push(best)}
+// free days = a soft constellation band sweeping from top-left like a galaxy arm
+P.forEach(p=>{const t=p[0]/W, band=Math.abs(p[1]-(40+t*150))/60;p[2]=t*1.2+band*0.55+R()*0.35});P.sort((a,b)=>a[2]-b[2]);
+let dim='',lit='',glint='';
+P.forEach((p,i)=>{const v=R();
+ if(i<N){const r=.5+v*.6;lit+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r*3.2).toFixed(2)}" fill="#FFE7A8" opacity="${(.06+v*.07).toFixed(2)}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(2)}" fill="${v>.7?'#FFFFFF':'#FFF1CC'}"/>`;
+   if(v>.94)glint+=`<path d="M${p[0]-5} ${p[1]}H${p[0]+5}M${p[0]} ${p[1]-5}V${p[1]+5}" stroke="#FFF6DD" stroke-width=".4" opacity=".7"/>`}
+ else dim+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(.35+v*.4).toFixed(2)}" fill="${v>.5?'#DCE2FF':'#FFFFFF'}" opacity="${(.10+v*.22).toFixed(2)}"/>`});
+c.innerHTML=`<div class="hd"><div class="eb">Free days</div><div class="n"><b>74</b><span>days of every year are already yours</span></div></div>
+<div style="position:relative"><svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%">
+<defs><linearGradient id="ss" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#FFF6DD" stop-opacity=".9"/></linearGradient></defs>
+<g>${dim}</g><g>${lit}</g><g>${glint}</g>
+<path d="M232 30 L292 12" stroke="url(#ss)" stroke-width="1" stroke-linecap="round"/><circle cx="292" cy="12" r="1.2" fill="#fff"/>
+</svg><div style="position:absolute;right:20px;bottom:10px;opacity:.95">${Bean('sleepy',36)}</div></div>
+<div class="ft"><span>Jan 1 — <b>Mar 15</b></span><span>+6 this month</span></div>`;
+</script></body></html>

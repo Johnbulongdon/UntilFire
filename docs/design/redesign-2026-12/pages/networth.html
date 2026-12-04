@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="app.css"><script src="bean.js"></script><script src="shell.js"></script></head><body><script>
+shell('nw',`<div class="ph"><div><h1>Net worth</h1><p>Everything you own minus what you owe</p></div><span class="seg"><span>6M</span><span class="on">1Y</span><span>All</span></span></div>
+<div class="grid"><div class="p s8"><div class="lab">Net worth</div><div class="num">$61,840<sup>.12</sup></div><div style="margin-top:8px"><span class="pill">${ic('up',13)}+$9,210 this year</span></div>
+<div class="chart">${area([170,165,160,150,152,140,130,126,112,100,88,70])}</div><div class="ax"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Dec</span></div></div>
+<div class="p s4"><div class="lab">What you have</div>${[['bank','Checking','$3,420'],['coin','Safety pot','$6,000'],['nw','Investments','$48,210'],['coin','Crypto','$4,880']].map(r=>`<div class="row"><div class="ic">${ic(r[0])}</div><div class="t"><b>${r[1]}</b></div><div class="a">${r[2]}</div></div>`).join('')}
+<div class="lab" style="margin-top:14px">What you owe</div><div class="row"><div class="ic">${ic('card')}</div><div class="t"><b>Credit card</b></div><div class="a neg">-$670</div></div></div></div>`);
+</script></body></html>

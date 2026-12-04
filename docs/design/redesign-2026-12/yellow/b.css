@@ -1,0 +1,26 @@
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum","ss01","cv11";background:var(--bg);color:var(--ink);font-size:15px;letter-spacing:-.005em;width:390px;min-height:844px;position:relative;overflow:hidden}
+:root{--bg:#FBF8F1;--ink:#17141F;--ink2:#4B4657;--mute:#8E8798;--line:rgba(23,20,31,.07);--card:#FFFFFF;--acc:#151719;--acc2:#E9B92E;--mint:#FFE58A;--mintd:#1C9A6A;--neg:#E2574C;--sky1:#FFE58A;--sky2:#FFF4CC;--sky3:#FFD65C;--skyink:#151719;--skyline:#151719;--skyglow:#FFFFFF;--sh:0 1px 0 rgba(255,255,255,.8) inset,0 1px 2px rgba(40,20,80,.04),0 18px 40px -24px rgba(40,20,80,.28)}
+.dark{--bg:#0F1012;--ink:#F4F1FA;--ink2:#C9C3D6;--mute:#8A8398;--line:rgba(255,255,255,.07);--card:#1A1B1E;--acc:#FFE58A;--acc2:#FFE58A;--mintd:#5FE3A5;--neg:#FF7F73;--sky1:#1A1B1E;--sky2:#5A4A12;--sky3:#2A2410;--skyink:#FFFFFF;--skyline:#FFE58A;--skyglow:#FFE58A;--sh:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -24px rgba(0,0,0,.6)}
+.sky{position:relative;padding:62px 22px 92px;color:var(--skyink);background:radial-gradient(120% 90% at 85% 0%,var(--sky2) 0%,transparent 55%),radial-gradient(90% 70% at 10% 100%,var(--sky3) 0%,transparent 60%),var(--sky1);overflow:hidden}
+.sky:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,color-mix(in srgb,var(--skyink) 40%,transparent) 1px,transparent 1.5px);background-size:46px 46px;background-position:12px 18px;opacity:.22;mask-image:linear-gradient(#000,transparent 80%)}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;font-size:14px;opacity:.9}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.hero{position:relative;z-index:1;margin-top:26px}
+.big{font-size:76px;font-weight:700;letter-spacing:-.055em;line-height:.9}.big small{font-size:28px;letter-spacing:-.02em;opacity:.7;margin-left:4px;font-weight:600}
+.sub{font-size:15px;opacity:.85;margin-top:10px;line-height:1.4}
+.chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--skyink) 8%,transparent);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--skyink) 16%,transparent);padding:6px 11px;border-radius:99px;font-size:13px;font-weight:600}
+.beanfloat{position:absolute;right:14px;top:96px;z-index:1;filter:drop-shadow(0 12px 18px rgba(20,10,60,.35))}
+.sheet{position:relative;margin-top:-56px;padding:0 16px 120px;z-index:2}
+.card{background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--sh);margin-bottom:12px}
+.lab{font-size:13px;color:var(--mute);font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.n2{font-size:34px;font-weight:700;letter-spacing:-.04em;margin-top:4px}.n2 sup{font-size:15px;color:var(--mute);vertical-align:14px;margin-left:1px;font-weight:600}
+.row{display:flex;align-items:center;gap:13px;padding:13px 0}.row+.row{border-top:1px solid var(--line)}
+.dot{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;flex:none}
+.t{flex:1;min-width:0}.t b{font-weight:600;display:block}.t small{color:var(--mute);font-size:13px}
+.amt{font-weight:600;white-space:nowrap}
+svg.i{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab{position:fixed;left:16px;right:16px;bottom:22px;height:64px;border-radius:24px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(20px);box-shadow:0 10px 30px -10px rgba(40,20,80,.3);display:flex;justify-content:space-around;align-items:center;z-index:5;border:1px solid var(--line)}
+.tab span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mute);font-weight:600}.tab .on{color:var(--ink)}.tab .on svg{stroke-width:2.3}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;padding:12px 16px;font-weight:600;font-size:14px;background:var(--ink);color:var(--bg)}
+.btn.soft{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}

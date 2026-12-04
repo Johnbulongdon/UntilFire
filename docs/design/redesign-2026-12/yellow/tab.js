@@ -1,0 +1,3 @@
+if(location.search.includes('dark'))document.documentElement.classList.add('dark'),document.addEventListener('DOMContentLoaded',()=>document.body.classList.add('dark'));
+function tab(on){return `<div class="tab">${[['home','Home'],['tx','Activity'],['bud','Budget'],['free','Freedom'],['prof','You']].map(n=>`<span class="${n[0]==on?'on':''}">${ic(n[0],21)}${n[1]}</span>`).join('')}</div>`}
+function curve(pts,w=358,h=150,future=0){const step=w/(pts.length-1);let d=`M0 ${pts[0]}`;for(let i=1;i<pts.length;i++){const x0=(i-1)*step,x1=i*step,cx=(x0+x1)/2;d+=` C${cx} ${pts[i-1]} ${cx} ${pts[i]} ${x1} ${pts[i]}`}return d}
