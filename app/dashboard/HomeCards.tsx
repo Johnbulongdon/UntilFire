@@ -13,7 +13,7 @@ import { Button, Card, Icon } from "@/components/ui";
 import type { IconName } from "@/components/ui";
 import type { NextMove } from "@/lib/next-move";
 import Flag, { flagUri } from "@/app/components/Flag";
-import FreeDaysDots from "./FreeDaysDots";
+import Bean from "@/components/ui/Bean";
 
 /** A drawn flag, or the emoji as-is when it is a pin or a house rather than a country. */
 function RouteFlag({ emoji }: { emoji?: string }) {
@@ -42,7 +42,14 @@ export function DoorChip({ to, onClick }: { to: "plan" | "money"; onClick: () =>
 /** A card's name, sentence case: one label style across Home (D-108). */
 const cardLabel: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: "var(--uf-ink-2)" };
 
-export function FreedomCard({ dateLabel, yearsAway, age, onOpen, route, free, note, children }: {
+/**
+ * Home's sky (new look, Dec 2026): the yellow hero at the top of Home. The
+ * greeting with Bean, the share of the freedom number already there as the big
+ * number, the freedom date under it, then the curve. The first card below
+ * overlaps it (`.uf-sky-overlap`). The Free days night sky is its own card,
+ * `FreeDaysStarlight`. Styles: `.uf-sky` in globals.css.
+ */
+export function FreedomCard({ dateLabel, yearsAway, age, onOpen, route, free, note, greeting, children }: {
   /** "March 2041"; null until the plan has enough to project. */
   dateLabel: string | null;
   yearsAway: number | null;
@@ -52,82 +59,75 @@ export function FreedomCard({ dateLabel, yearsAway, age, onOpen, route, free, no
   /** A planned move to the retirement city (D-82), shown under the date so the number says what it assumes. */
   route?: { from: string; fromFlag?: string; to: string; toFlag?: string; when: string; onOpen: () => void };
   /**
-   * Free days (D-149, lib/freedom-progress): "18 days", how many of the 365
-   * dots are filled, the next-day pill ("Next free day: about Jan 14"), the monthly
-   * pace ("You add 11 hours every month") and the share behind it ("5%") for the hint.
+   * Free days (D-149, lib/freedom-progress): the share ("5%") that is the big
+   * number, the next-day pill ("Next free day: about Jan 14") and the monthly
+   * pace ("You add 11 hours every month"). The day count is on the Free days card.
    */
   free?: { label: string; days: number; next: string; pace?: string | null; pct: string };
   /** One-time line after sign-up: why this date differs from the calculator's. */
   note?: { text: string; onDismiss: () => void };
+  /** The greeting line and today's date, with Bean beside the number. */
+  greeting?: { hello: string; date: string };
   /** The curve, drawn by the dashboard from the same projection as the date. */
   children: React.ReactNode;
 }) {
-  const big: React.CSSProperties = { fontFamily: "var(--uf-font-display)", fontSize: "clamp(32px, 6vw, 40px)", fontWeight: 700, color: "var(--uf-teal)", lineHeight: 1.1, fontVariantNumeric: "tabular-nums" };
   const away = yearsAway == null ? null
     : `${yearsAway === 0 ? "Target reached today" : yearsAway < 1 ? `In ${Math.max(1, Math.round(yearsAway * 12))} months` : `In ${Math.round(yearsAway * 10) / 10} ${Math.round(yearsAway * 10) / 10 === 1 ? "year" : "years"}`}${age ? `, at ${age}` : ""}`;
   const routeChip = route && (
     <button type="button" onClick={route.onOpen} aria-label={`Planned move to ${route.to} ${route.when}. Change it in Plan`}
-      style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid var(--uf-border)", background: "var(--uf-surface-2)", borderRadius: 999, padding: "5px 12px", font: "inherit", fontSize: 13, fontWeight: 700, color: "var(--uf-ink)", cursor: "pointer" }}>
-      {route.from && <><span><RouteFlag emoji={route.fromFlag} /> {route.from}</span><span aria-hidden style={{ color: "var(--uf-ink-3)" }}>→</span></>}
+      style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid color-mix(in srgb, var(--uf-sky-ink) 16%, transparent)", background: "color-mix(in srgb, var(--uf-sky-ink) 8%, transparent)", borderRadius: 999, padding: "5px 12px", font: "inherit", fontSize: 13, fontWeight: 700, color: "inherit", cursor: "pointer" }}>
+      {route.from && <><span><RouteFlag emoji={route.fromFlag} /> {route.from}</span><span aria-hidden style={{ opacity: 0.6 }}>→</span></>}
       <span><RouteFlag emoji={route.toFlag} /> {route.to}</span>
-      <span style={{ color: "var(--uf-ink-3)", fontWeight: 500 }}>· {route.when} ›</span>
+      <span style={{ opacity: 0.7, fontWeight: 500 }}>· {route.when} ›</span>
     </button>
   );
-  const pill: React.CSSProperties = { display: "inline-flex", alignItems: "center", borderRadius: 999, padding: "6px 12px", fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums" };
+  const pct = free ? free.pct.replace("%", "") : null;
   return (
-    <Card className="uf-freedom-panel" style={{ display: "grid", gap: 14, background: "var(--uf-yellow)", color: "var(--uf-on-accent)", overflow: "hidden" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-        <div style={{ flex: "1 1 0", minWidth: 0 }}>
-          {!dateLabel ? (
-            <>
-              <div className="uf-t-small" style={muted}>Work becomes optional</div>
-              <div className="uf-t-body" style={{ color: "var(--uf-ink-2)" }}>Finish your setup to see your freedom date.</div>
-            </>
-          ) : free ? (
-            // Free days lead (D-149): the share already there, as days of a year. The date follows under the dots.
-            <>
-              <div className="uf-t-small" style={muted}>Your money already pays for</div>
-              <div style={{ display: "flex", alignItems: "baseline", columnGap: 10, flexWrap: "wrap" }}>
-                <span style={big}>{free.label}</span>
-                <span style={{ fontSize: 16, fontWeight: 700, color: "var(--uf-ink)" }}>of every year</span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="uf-t-small" style={muted}>Work becomes optional</div>
-              <div style={big}>{dateLabel}</div>
-              {away && <div className="uf-t-small" style={{ color: "var(--uf-ink-2)", marginTop: 2 }}>{away}</div>}
-              {routeChip}
-            </>
-          )}
+    <section className="uf-sky" aria-label="Your way to freedom">
+      <div className="uf-sky-top">
+        <div>
+          {greeting && <><h2 className="uf-sky-hello">{greeting.hello}</h2><div className="uf-sky-date">{greeting.date}</div></>}
         </div>
-        <DoorChip to="plan" onClick={onOpen} />
+        <button type="button" onClick={onOpen} aria-label="Open your freedom date"
+          style={{ display: "inline-flex", alignItems: "center", gap: 4, minHeight: 44, padding: "0 4px", border: "none", background: "transparent", color: "inherit", font: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+          Plan<span aria-hidden style={{ fontSize: 16, lineHeight: 1 }}>›</span>
+        </button>
       </div>
-      {dateLabel && free && (
-        <>
-          <FreeDaysDots days={free.days} label={`${free.days} of 365 days filled. That is ${free.pct} of your freedom number.`} />
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <span title={`${free.pct} of your freedom number is ${free.pct} of a year`} style={{ ...pill, background: "var(--uf-ink)", color: "var(--uf-yellow)" }}>{free.next}</span>
-            {free.pace && <span style={{ ...pill, background: "var(--uf-card)", color: "var(--uf-ink)" }}>{free.pace}</span>}
-          </div>
-          <div>
-            <div style={{ display: "flex", alignItems: "baseline", columnGap: 8, flexWrap: "wrap" }}>
-              <span className="uf-t-small" style={muted}>Work becomes optional</span>
-              <span className="uf-t-h3" style={{ color: "var(--uf-ink)" }}>{dateLabel}</span>
-              {away && <span className="uf-t-small" style={{ color: "var(--uf-ink-2)" }}>{away}</span>}
+      <div className="uf-sky-bean"><Bean mood="cheer" size={96} /></div>
+      <div className="uf-sky-hero">
+        {!dateLabel ? (
+          <>
+            <div className="uf-sky-eb">Work becomes optional</div>
+            <div className="uf-sky-sub" style={{ marginTop: 8 }}>Finish your setup to see your freedom date.</div>
+          </>
+        ) : pct != null ? (
+          <>
+            <div className="uf-sky-eb">Way to freedom</div>
+            <div className="uf-sky-big" aria-label={`${free?.pct} of your freedom number`}>{pct}<small>%</small></div>
+            <div className="uf-sky-sub">Work becomes optional · {dateLabel}{away && <><br />{away}</>}</div>
+            <div className="uf-sky-chips">
+              <span className="uf-sky-chip">{free?.next}</span>
+              {free?.pace && <span className="uf-sky-chip">{free.pace}</span>}
             </div>
             {routeChip}
-          </div>
-        </>
-      )}
+          </>
+        ) : (
+          <>
+            <div className="uf-sky-eb">Work becomes optional</div>
+            <div className="uf-sky-big" style={{ fontSize: "clamp(40px, 11vw, 56px)" }}>{dateLabel}</div>
+            {away && <div className="uf-sky-sub">{away}</div>}
+            {routeChip}
+          </>
+        )}
+      </div>
       {note && (
-        <div role="note" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", background: "var(--uf-card)", borderRadius: 16, padding: "10px 14px" }}>
+        <div role="note" className="uf-sky-note" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", background: "var(--uf-card)", color: "var(--uf-ink)", borderRadius: 16, padding: "10px 14px" }}>
           <span className="uf-t-small" style={{ flex: "1 1 220px", color: "var(--uf-ink)" }}>{note.text}</span>
           <Button size="sm" variant="secondary" onClick={note.onDismiss}>Got it</Button>
         </div>
       )}
-      {children}
-    </Card>
+      <div className="uf-sky-curve">{children}</div>
+    </section>
   );
 }
 

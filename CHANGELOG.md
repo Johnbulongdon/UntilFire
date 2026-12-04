@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 — New look, step 1: Home sky, Bean, starlight Free days
+
+- Colour tokens now follow `docs/design/redesign-2026-12/yellow/b.css` (warm ground, charcoal dark mode, yellow sky). Semantic positive/negative text colours stay as they were so contrast holds.
+- Bean the mascot is one component on the web (`components/ui/Bean.tsx`) and the phone (`mobile/src/components/Bean.tsx`), moods happy, cheer, think, sleepy; float, blink and glow stop with reduced motion. Bean appears in Home's greeting and the Free days card only.
+- Home leads with a yellow sky (greeting, the share of your freedom number as the big number, the date, the curve) and the Today card overlaps it. Free days is now a night sky with one gold star per free day from a seeded layout (`lib/starfield.ts`), replacing the twelve-month dots on Home. No money maths changed.
+
 ## 2026-12-01 — Header says "Log in or sign up"
 
 - The logged-out site header link still goes to `/login`. Its label is now "Log in or sign up" on desktop and in the phone top bar. Below 1000px the header gaps and pill padding are a little tighter, and tighter again on a phone, so the longer label and the menu still fit. A click records `header_auth_cta_clicked`. Not merged.

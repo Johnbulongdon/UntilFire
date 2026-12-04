@@ -23,6 +23,8 @@ import ContributionsTab from "./ContributionsTab";
 import CompareCard from "./CompareCard";
 import NextContributionCard, { useContributionPlan } from "./NextContributionCard";
 import TodayStrip from "./TodayStrip";
+import FreeDaysStarlight from "./FreeDaysStarlight";
+import { monthGain } from "@/lib/starfield";
 import MonthStory from "./MonthStory";
 import { emergencyFundFromPlan, measuredEmergencyFund, type AccountFacts } from "@/lib/contribution-ladder";
 import { goalMonthly, goalRungs, type GoalLike } from "@/lib/goal-monthly";
@@ -1737,29 +1739,10 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
 
   return (
     <>
-    <div className="uf-dash-grid">
-
-      {/* ── Greeting header ─────────────────────────────────────────────── */}
-      <HomeSlot id="greeting">
-      {/* Same width as Home's column below (globals .uf-home), so the edges line up. */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, width: "100%", maxWidth: 760, margin: "0 auto" }}>
-        <div>
-          <div className="uf-t-h2" style={{ margin: 0 }}>
-            {timeOfDay ? `Good ${timeOfDay}` : "Hello"}{firstName ? `, ${firstName}` : ""}
-          </div>
-          <div className="uf-t-small" style={{ color: "var(--uf-ink-3)", marginTop: 2 }}>
-            {formattedDate ? `${formattedDate}${cityName ? ` · ${cityName}` : ""}` : "\u00A0"}
-          </div>
-        </div>
-      </div>
-
-      </HomeSlot>
-    </div>
-
     {/* ── Home (D-108): Today first, one centred column; `order` on each card sets the sequence. ── */}
     <div className="uf-home" style={{ marginTop: 20 }}>
       <div className="uf-home-col">
-      <div className="uf-home-in" style={{ order: 1 }}>
+      <div className="uf-home-in uf-sky-overlap" style={{ order: 1 }}>
       <HomeSlot id="today">
         <TodayStrip
           userId={userId}
@@ -1859,9 +1842,13 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
       </div>
       </div>
       <div className="uf-home-col">
-      <div className="uf-home-in" style={{ order: 2, animationDelay: "60ms" }}>
+      <div className="uf-home-in" style={{ order: 0 }}>
       <HomeSlot id="hero">
       <FreedomCard
+        greeting={{
+          hello: `${timeOfDay ? `Good ${timeOfDay}` : "Hello"}${firstName ? `, ${firstName}` : ""}`,
+          date: formattedDate ? `${formattedDate}${cityName ? ` · ${cityName}` : ""}` : "\u00A0",
+        }}
         dateLabel={exactFreedomDate ? exactFreedomDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : retireYear ? String(retireYear) : null}
         yearsAway={exactFreedomDate ? Math.max(0, (exactFreedomDate.getTime() - Date.now()) / (365.25 * 864e5)) : fireYear}
         age={fireAge > 0 && exactFreedomDate ? Math.round(fireAge + Math.max(0, (exactFreedomDate.getTime() - Date.now()) / (365.25 * 864e5))) : null}
@@ -1901,6 +1888,19 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
 
       </HomeSlot>
       </div>
+      {free && (
+      <div className="uf-home-in" style={{ order: 2, animationDelay: "60ms" }}>
+      <HomeSlot id="hero">
+      <FreeDaysStarlight
+        days={free.days >= 1 ? free.days : free.hours}
+        unit={free.days >= 1 ? (free.days === 1 ? "day" : "days") : (free.hours === 1 ? "hour" : "hours")}
+        label={`${freeDaysLabel(free)} of 365 days filled. That is ${progressPercent(free.share)} of your freedom number.`}
+        gain={monthGain(free.hoursPerMonth)}
+        onOpen={() => onTabChange?.("fire-calculator")}
+      />
+      </HomeSlot>
+      </div>
+      )}
       <div className="uf-home-in" style={{ order: 3, animationDelay: "100ms" }}>
       <HomeSlot id="contribution">
       {setupMove && !isSnoozed(setupMove.move.key) ? (
