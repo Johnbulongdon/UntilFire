@@ -78,6 +78,7 @@ import FeedbackWidget from "./FeedbackWidget";
 import { REAL_RETURN, moveBeforeFreedomChange, retirementLocationMonthlySpend } from "@/lib/fire";
 import { FALLBACK_RATES, convertUSDAmount, getCurrencySymbol } from "@/lib/currency";
 import { HOUSEHOLD_INVITE_KEY } from "@/lib/household-invite";
+import { BUDDY_INVITE_KEY } from "@/lib/buddy-shared";
 import FireAssumptionsCard from "./FireAssumptionsCard";
 import PlanGoalCard from "./PlanGoalCard";
 import IncomeTab from "./IncomeTab";
@@ -5137,7 +5138,11 @@ export default function Dashboard() {
     if (!userId) return;
     let pending: string | null = null;
     try { pending = localStorage.getItem(HOUSEHOLD_INVITE_KEY); } catch { return; }
-    if (pending) window.location.replace(`/household/join?token=${encodeURIComponent(pending)}`);
+    if (pending) { window.location.replace(`/household/join?token=${encodeURIComponent(pending)}`); return; }
+    // The same trip for a freedom buddy invite: sign-up first, then back to say yes.
+    let buddy: string | null = null;
+    try { buddy = localStorage.getItem(BUDDY_INVITE_KEY); } catch { return; }
+    if (buddy) window.location.replace(`/buddy/${encodeURIComponent(buddy)}`);
   }, [userId]);
 
   // Picking a tax home also moves the dashboard's city and suggests a
