@@ -12,6 +12,7 @@ import { PrimaryButton } from '@/components/PrimaryButton'
 import { Row, RowIcon } from '@/components/SettingsRow'
 import { Card, Label, Screen } from '@/components/Screen'
 import { Text } from '@/components/Text'
+import { Sky } from '@/components/Sky'
 import { CURRENCY_NAMES } from '@/engine'
 import { currencyFlag } from '@/lib/display-currency'
 import { money } from '@/lib/format'
@@ -76,6 +77,7 @@ export default function Profile() {
 
   return (
     <Screen tab="profile" flat hideTitle title="Profile">
+      <Sky overlap={false} eyebrow="Profile" big={data?.displayName || 'You'} />
       {/* The type comes only from the finished quiz; until then, ask for it (and name the free month when it's still on offer). */}
       <Pressable accessibilityRole="button" accessibilityLabel={quiz ? `Your FIRE type: ${quiz.name}. Retake the quiz` : `Find your FIRE type. Take the 8-question quiz${rewardOpen ? ' and get 1 month of Pro free' : ''}`}
         onPress={() => { haptic.tick(); router.push('/fire-quiz') }} className="flex-row items-center gap-4 active:opacity-70">

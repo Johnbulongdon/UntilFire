@@ -6,6 +6,7 @@ import { Alert, Pressable, View } from 'react-native'
 import { BankBridge } from '@/components/BankBridge'
 import { LoadingState } from '@/components/LoadingState'
 import { DetailScreen } from '@/components/DetailScreen'
+import { Sky } from '@/components/Sky'
 import { Card, Label } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { EmptyState } from '@/components/EmptyState'
@@ -33,11 +34,10 @@ export default function NetWorth() {
   const scale = Math.max(nw.assetTotal, nw.owedTotal, 1)
 
   return (
-    <DetailScreen back="Money" title="Net worth" refreshing={loading} onRefresh={refresh}>
+    <DetailScreen back="Money" title="Net worth" refreshing={loading} onRefresh={refresh}
+      sky={<Sky eyebrow="What you own minus what you owe" big={money(nw.netWorth)} />}>
       <Card>
-        <Label>What you own minus what you owe</Label>
-        <Text className={`mt-1 font-mono text-[34px] ${nw.netWorth < 0 ? 'text-neg-ink' : 'text-ink'}`}>{money(nw.netWorth)}</Text>
-        <View className="mt-4 gap-2">
+        <View className="gap-2">
           <Bar label="Own" value={nw.assetTotal} share={nw.assetTotal / scale} color="bg-green" />
           <Bar label="Owe" value={nw.owedTotal} share={nw.owedTotal / scale} color="bg-neg" />
         </View>

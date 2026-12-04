@@ -5,6 +5,7 @@ import { LoadingState } from '@/components/LoadingState'
 import { RecurringCard } from '@/components/RecurringCard'
 import { useFreedom } from '@/state/freedom'
 import { DetailScreen } from '@/components/DetailScreen'
+import { Sky } from '@/components/Sky'
 import { Card, Label } from '@/components/Screen'
 import { CategoryGlyph } from '@/components/Icon'
 import { Text } from '@/components/Text'
@@ -53,7 +54,8 @@ export default function Insights() {
   const monthName = new Date(`${month}-01T00:00:00`).toLocaleDateString('en-US', { month: 'long' })
 
   return (
-    <DetailScreen back="Money" title="Insights" refreshing={loading} onRefresh={refresh}>
+    <DetailScreen back="Money" title="Insights" refreshing={loading} onRefresh={refresh}
+      sky={<Sky eyebrow={`${monthName} so far`} big={money(explained.out)} sub="How your spending is changing" />}>
       <Card>
         <Label>{monthName} so far</Label>
         <Text className="mt-1 text-[16px] leading-6 text-ink">

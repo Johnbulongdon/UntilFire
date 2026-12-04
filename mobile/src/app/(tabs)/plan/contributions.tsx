@@ -5,6 +5,7 @@ import { View } from 'react-native'
 
 import { LoadingState } from '@/components/LoadingState'
 import { DetailScreen } from '@/components/DetailScreen'
+import { Sky } from '@/components/Sky'
 import { PrimaryButton } from '@/components/PrimaryButton'
 import { Card, Label, ProgressTrack } from '@/components/Screen'
 import { Text } from '@/components/Text'
@@ -53,7 +54,8 @@ export default function Contributions() {
   const primaryWarning = warnings[0]
 
   return (
-    <DetailScreen back="Plan" title="Contributions" refreshing={loading} onRefresh={refresh}>
+    <DetailScreen back="Plan" title="Contributions" refreshing={loading} onRefresh={refresh}
+      sky={<Sky overlap={false} eyebrow="Your steps to freedom, in order" big="Contributions" />}>
       {primaryWarning && <Card>
         <Text className="text-[16px] font-bold text-ink">{primaryWarning.action === 'accounts' ? 'Update your balances first' : 'Review your cash flow first'}</Text>
         <Text className="mt-2 text-[14px] leading-5 text-ink-2">{warnings.map(w => w.text).join(' ')}</Text>
