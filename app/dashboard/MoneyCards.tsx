@@ -76,7 +76,7 @@ export function MoneyTrack({ share, color = "var(--uf-teal)", due = 0, label }: 
 export function StackBar({ parts, total, label }: { parts: { key: string; color: string; value: number }[]; total?: number; label: string }) {
   const scale = Math.max(total ?? 0, parts.reduce((s, p) => s + Math.max(0, p.value), 0), 1);
   return (
-    <div role="img" aria-label={label} style={{ display: "flex", height: 10, borderRadius: 5, overflow: "hidden", gap: 2, background: "var(--uf-surface-2)" }}>
+    <div role="img" aria-label={label} className="uf-stackbar" style={{ display: "flex", height: 10, borderRadius: 5, overflow: "hidden", gap: 2, background: "var(--uf-surface-2)" }}>
       {parts.filter((p) => p.value > 0).map((p) => <i key={p.key} style={{ width: `${(p.value / scale) * 100}%`, background: p.color }} />)}
     </div>
   );

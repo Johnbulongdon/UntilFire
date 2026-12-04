@@ -36,6 +36,7 @@ import DirectoryBadges from "./DirectoryBadges";
 import LandingStories from "./LandingStories";
 import LandingWorld from "./LandingWorld";
 import LandingBackdrop from "./LandingBackdrop";
+import Bean from "@/components/ui/Bean";
 import type { HeroAmounts } from "./HeroEstimate";
 import { quickFreedom, freedomPath } from "@/lib/quick-freedom";
 import {
@@ -490,6 +491,8 @@ export default function NextHorizonLanding({
       />
       <main id="uf-landing-main" tabIndex={-1} className={s.main}>
         <section className={s.hero} aria-labelledby="landing-title">
+          {/* New look: Bean waves hello, once, on the page. */}
+          <div className="uf-bean-wave"><Bean mood="cheer" size={92} /></div>
           <h1 id="landing-title">
             Free FIRE Calculator: Find When Work Becomes Optional
           </h1>
