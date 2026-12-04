@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Alert, View } from 'react-native'
 
 import { DetailScreen } from '@/components/DetailScreen'
+import { Sky } from '@/components/Sky'
 import { Card, Label, ProgressTrack } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { compactMoney, money } from '@/lib/format'
@@ -32,15 +33,11 @@ export default function Freedom() {
   const peak = Math.max(...pts.map(s => Math.max(s.invested, s.target)), 1)
 
   return (
-    <DetailScreen back="Plan" title="Freedom date" subtitle={full ? 'The full projection, from your account' : 'A quick estimate from your onboarding answers'}>
+    <DetailScreen back="Plan" title="Freedom date" subtitle={full ? 'The full projection, from your account' : 'A quick estimate from your onboarding answers'}
+      sky={<Sky center eyebrow={f.ageAtFreedom != null ? 'You could stop working at' : 'Work becomes optional'} big={f.ageAtFreedom != null ? String(f.ageAtFreedom) : (f.date ? f.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : String(f.year ?? '65+ yrs'))}
+        sub={[f.date ? f.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : f.year != null ? String(f.year) : '65+ yrs', f.years != null ? (f.years === 0 ? 'Target reached today' : f.years < 1 ? 'In under a year' : `In ${f.years.toFixed(1)} years`) : null].filter(Boolean).join(' · ')} />}>
       <Card>
-        <Label>Work becomes optional</Label>
-        <Text className="font-display text-[44px] font-bold leading-[50px] text-teal">
-          {f.date ? f.date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : f.year ?? '65+ yrs'}
-        </Text>
-        {f.years != null && (
-          <Text className="text-[15px] text-ink-2">{f.years === 0 ? 'Target reached today' : f.years < 1 ? 'In under a year' : `In ${f.years.toFixed(1)} years`}{f.ageAtFreedom != null ? `, at ${f.ageAtFreedom}` : ''}</Text>
-        )}
+        <Label>{full ? 'The full projection, from your account' : 'A quick estimate from your onboarding answers'}</Label>
         <View className="mt-4"><ProgressTrack share={share} height={10} /></View>
         <Text className="mt-1.5 text-[13px] text-ink-2">
           <Text className="font-mono text-[13px] text-ink">{compactMoney(f.invested)}</Text> of <Text className="font-mono text-[13px]">{compactMoney(f.target)}</Text> FIRE number

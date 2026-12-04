@@ -18,6 +18,7 @@ import { SetupCard, useSetupOpen } from '@/components/SetupCard'
 import { Icon } from '@/components/Icon'
 import { ProgressTrack, Screen } from '@/components/Screen'
 import { Sunny } from '@/components/Sunny'
+import { SKY } from '@/components/Sky'
 import { Text } from '@/components/Text'
 import { isBrokerageAccount, isRetirementAccount } from '@/lib/balances'
 import { money } from '@/lib/format'
@@ -85,10 +86,6 @@ export default function Home() {
  * card, `FreeDaysStarlight`. Without a target it falls back to the date as the
  * headline. Mock: docs/design/redesign-2026-12/yellow/home.html.
  */
-const SKY = {
-  light: { c1: '#FFE58A', c2: '#FFF4CC', c3: '#FFD65C', ink: '#151719', ink2: 'rgba(21,23,25,0.8)', chip: 'rgba(21,23,25,0.08)', chipLine: 'rgba(21,23,25,0.16)' },
-  dark: { c1: '#1A1B1E', c2: '#5A4A12', c3: '#2A2410', ink: '#FFFFFF', ink2: 'rgba(255,255,255,0.82)', chip: 'rgba(255,255,255,0.08)', chipLine: 'rgba(255,255,255,0.16)' },
-}
 function greetingWord(d = new Date()) { const h = d.getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
 
 function Hero({ result, name, free }: { result: Freedom; name?: string | null; free: FreeDays | null }) {

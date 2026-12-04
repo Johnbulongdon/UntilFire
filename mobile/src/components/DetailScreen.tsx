@@ -11,11 +11,13 @@ import { TODAY_BAR_SPACE } from './TabChrome'
 import { Text } from './Text'
 
 /** A page one tap below a hub: a back link to the hub, a Fraunces title, scrolling content. */
-export function DetailScreen({ back, title, subtitle, children, refreshing, onRefresh, onBack }: {
+export function DetailScreen({ back, title, subtitle, sky, children, refreshing, onRefresh, onBack }: {
   onBack?: () => void
   back: string
   title: string
   subtitle?: string
+  /** New look: the page's sky (components/Sky) in place of the plain title; the title stays for screen readers. */
+  sky?: ReactNode
   children: ReactNode
   refreshing?: boolean
   onRefresh?: () => void
@@ -33,10 +35,14 @@ export function DetailScreen({ back, title, subtitle, children, refreshing, onRe
         contentContainerStyle={{ paddingBottom: TODAY_BAR_SPACE + 96 }}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined}
       >
-        <View className="pb-4 pt-2">
-          <Text className="font-display text-[30px] font-bold tracking-tight text-ink">{title}</Text>
-          {subtitle ? <Text className="mt-1 text-[15px] text-ink-2">{subtitle}</Text> : null}
-        </View>
+        {sky ? (
+          <View accessibilityRole="header" accessibilityLabel={title} className="pb-4 pt-1">{sky}</View>
+        ) : (
+          <View className="pb-4 pt-2">
+            <Text className="font-display text-[30px] font-bold tracking-tight text-ink">{title}</Text>
+            {subtitle ? <Text className="mt-1 text-[15px] text-ink-2">{subtitle}</Text> : null}
+          </View>
+        )}
         {onRefresh ? <AccountNotice /> : null}
         <View className="gap-4">{children}</View>
       </ScrollView>

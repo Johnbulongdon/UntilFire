@@ -7,6 +7,7 @@ import { AddButton } from '@/components/AddButton'
 import { Button } from '@/components/Button'
 import { CategoryGlyph } from '@/components/Icon'
 import { Text } from '@/components/Text'
+import { Sky } from '@/components/Sky'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadingState } from '@/components/LoadingState'
 import { TransactionRow } from '@/components/TransactionRow'
@@ -92,6 +93,7 @@ function Activity({ owner, context, initialCategory, initialMonth }: {
 
   const header = (
     <View>
+      <View className="mb-3"><Sky overlap={false} eyebrow={`Spent · ${rangeName(range.months)}`} big={money(card.out)} /></View>
       <ReviewBar rows={summary.inRange} months={range.months} />
       <View className="mt-3"><WorthALook rows={summary.inRange} /></View>
       <View className="mt-3 flex-row items-center justify-between rounded-control bg-surface px-2 py-2">
