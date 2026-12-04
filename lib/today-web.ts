@@ -16,6 +16,7 @@ import { occurrences, type Bill } from "./spend-forecast.ts";
 import { leaseAsk, noticeDeadline, type LeaseDecision } from "./lease.ts";
 import { asksShop } from "./needs.ts";
 import type { PaydayPlan } from "./payday-plan.ts";
+import { buddyTodayItems, type BuddyStatus, type BuddyTodayItem } from "./buddy-shared.ts";
 
 export interface TodayProgress { done: string[]; acks: string[] }
 
@@ -32,7 +33,8 @@ export type WebTodayItem =
   | { key: string; kind: "sorted"; count: number }
   | { key: string; kind: "need"; row: TodayRow }
   | { key: string; kind: "bill"; label: string; usd: number; iso: string }
-  | { key: string; kind: "paid"; billId: string; label: string; usd: number; due: string };
+  | { key: string; kind: "paid"; billId: string; label: string; usd: number; due: string }
+  | BuddyTodayItem;
 
 /** "Not yet" on "Did you pay X?" waits this many days before asking again (D-152). */
 export const PAID_ASK_WAIT = 3;
@@ -66,7 +68,7 @@ export function listDay(done: string[], now = new Date()): string {
   return now.getHours() < 12 && !done.includes(yesterday) && !done.includes(today) ? yesterday : today;
 }
 
-export function webTodayItems({ rows, bills, progress, leases = [], oldRentTag = false, shopRules = {}, sorted = 0, pay = null, story = null, now = new Date() }: {
+export function webTodayItems({ rows, bills, progress, leases = [], oldRentTag = false, shopRules = {}, sorted = 0, pay = null, story = null, buddy = null, now = new Date() }: {
   /** Recent expense rows, newest first. */
   rows: TodayRow[];
   bills: Bill[];
@@ -83,6 +85,8 @@ export function webTodayItems({ rows, bills, progress, leases = [], oldRentTag =
   pay?: { iso: string; plan: PaydayPlan } | null;
   /** Last month's story, when there is one (lib/month-story): its month "2026-10" and name. */
   story?: { month: string; monthName: string } | null;
+  /** Your freedom buddy (lib/buddy): a step they finished to cheer, and cheers they sent you. */
+  buddy?: BuddyStatus | null;
   now?: Date;
 }): { day: string; items: WebTodayItem[] } {
   const day = listDay(progress.done, now);
@@ -94,6 +98,7 @@ export function webTodayItems({ rows, bills, progress, leases = [], oldRentTag =
   // phone's keys (mobile/src/lib/today.ts), so an answer on either counts once.
   if (pay && !acked.has(`pay:${pay.iso}`)) out.push({ key: `pay:${pay.iso}`, kind: "payday", plan: pay.plan });
   if (story && !acked.has(`story:${story.month}`)) out.push({ key: `story:${story.month}`, kind: "story", monthName: story.monthName });
+  out.push(...buddyTodayItems(buddy, acked, now.getTime()));
   for (const l of leases) {
     const ask = leaseAsk(l, day);
     const key = `lease:${l.id}:${l.ends_on}:${ask}`;

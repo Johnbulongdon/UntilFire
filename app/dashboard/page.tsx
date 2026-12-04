@@ -67,6 +67,9 @@ import ReportsTab from "./ReportsTab";
 import OffersTab from "./OffersTab";
 import AccountSetupTab, { PendingAccountSetup } from "./AccountSetupTab";
 import ProfileTab from "./ProfileTab";
+import { BuddyHomeCard } from "./BuddyCards";
+import { reportBuddyStep, syncBuddySnapshot, useBuddy } from "./useBuddy";
+import { freedomPct, monthsUntil } from "@/lib/buddy-shared";
 import type { ProBilling } from "./CancelProSheet";
 import ExploreClient from "../explore/ExploreClient";
 import PurchaseImpactPanel from "./PurchaseImpactPanel";
@@ -1157,6 +1160,19 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
   // the next day's date comes off the same yearly projection as the freedom date.
   const free = useMemo(() => (todayPoint ? freeDays(todayPoint.value, fireTarget, rawChartData.map((d) => d["Investable"])) : null), [todayPoint, fireTarget, rawChartData]);
 
+  // Freedom buddy: with a buddy and sharing on, send the same whole percent Home shows and how far the freedom
+  // date is (kept private on the server; only the weeks it moved this month is shared). No buddy: nothing is sent.
+  const buddyState = useBuddy(userId);
+  const buddyOn = !!buddyState.status?.buddy && !buddyState.status.paused;
+  const buddyPct = free ? freedomPct(free.share) : null;
+  const buddyMonths = monthsUntil(exactFreedomDate);
+  const buddyMonthsKey = buddyMonths == null ? null : Math.round(buddyMonths);
+  useEffect(() => {
+    if (buddyOn && buddyPct != null) void syncBuddySnapshot(buddyPct, buddyMonths);
+    // Months only matter to the nearest month; a new percent or month is a new sync.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buddyOn, buddyPct, buddyMonthsKey]);
+
   // Milestones drawn on the curve, so a far-off date still shows the steps
   // between here and there: the first year past a quarter and a half of the
   // FIRE number, and Coast FIRE, the first year the pot would reach the number
@@ -1784,6 +1800,11 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
         )}
       </HomeSlot>
       </div>
+      {userId && (
+        <div className="uf-home-in" style={{ order: 2, animationDelay: "80ms" }}>
+          <BuddyHomeCard userId={userId} />
+        </div>
+      )}
       <div className="uf-home-in" style={{ order: 5, animationDelay: "160ms" }}>
       <HomeSlot id="month">
         {paydayView && paydayLineView ? (
@@ -6603,7 +6624,12 @@ export default function Dashboard() {
                 {cashflowSubTab === "expected" && <ExpectedPaymentsTab key={paydaySetupOpen ? "payday-setup" : "expected-payments"} paydaySetup={paydaySetupOpen ? {
                   onSaved: (row) => setCommittedRows((prev) => [...prev.filter((item) => item.id !== row.id), row]),
                   onReturnHome: () => openDashboardTab("overview"),
-                } : undefined} userId={userId} defaultCurrency={defaultCurrency} displayCurrency={defaultCurrency} displayRates={rates} preferredCurrencies={preferredCurrencies} budgetMonthlySpending={contributionFacts.budgetMonthlySpending ?? 0} lastMonthSpending={lastMonthSpending} targetMultiple={planFacts.targetPerDollar} plan={sharedPlan} facts={contributionFacts} billDue={billDue} onMarkDone={setContributionDone} onOpenTransactions={() => setCashflowSubTab("cashflow")} />}
+                } : undefined} userId={userId} defaultCurrency={defaultCurrency} displayCurrency={defaultCurrency} displayRates={rates} preferredCurrencies={preferredCurrencies} budgetMonthlySpending={contributionFacts.budgetMonthlySpending ?? 0} lastMonthSpending={lastMonthSpending} targetMultiple={planFacts.targetPerDollar} plan={sharedPlan} facts={contributionFacts} billDue={billDue} onMarkDone={(d) => {
+                  setContributionDone(d);
+                  // A finished step: the buddy sees its name only (never the amount).
+                  const kind = d ? ladderViewFromPlan(sharedPlan, contributionFacts)?.next?.kind : null;
+                  if (kind) void reportBuddyStep(kind);
+                }}onOpenTransactions={() => setCashflowSubTab("cashflow")} />}
                 {cashflowSubTab === "budgets" && (
                   <BudgetTab transactionHistory={transactionHistory} onOpenTransactions={openTransactions} income={income} setIncome={setIncome} expenses={expenses} setExpenses={setExpenses} actuals={actuals} committedRemaining={committedRemainingUSD} committedByCat={committedByCat} displayCurrency={defaultCurrency} freeResult={freeResult} spendAccounts={spendAccounts} spendToggles={spendToggles} onSpendToggle={setSpendToggle} displayRates={rates} recentTransactions={recentTransactions} bills={homeBills} onOpenUpcoming={() => setCashflowSubTab("expected")} spreadCategories={spreadCategories} categoryNeeds={categoryNeeds}
                     key={budgetKey} onCategoryNeeds={setCategoryNeeds} manageStart={categoriesStart}

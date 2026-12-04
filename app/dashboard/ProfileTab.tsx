@@ -9,6 +9,7 @@ import { MoneyHead, MoneyList, MoneyRow } from "./MoneyCards";
 import GiveAMonthCard from "./GiveAMonthCard";
 import CreatorCard from "./CreatorCard";
 import HouseholdSection from "./HouseholdSection";
+import { BuddyProfile } from "./BuddyCards";
 import CancelProSheet, { changePro, fmtEnds, type ProBilling } from "./CancelProSheet";
 import { trackCancelFlow } from "@/lib/analytics";
 import { download, exportEverything, exportFileName, loadTransactions, transactionsCsv } from "@/lib/data-export";
@@ -376,6 +377,9 @@ export default function ProfileTab({
           value={fireTypeResult ? `${fireTypeResult.name} ›` : "Find yours ›"} onClick={() => { window.location.href = fireTypeHref; }} />
         <MoneyRow well dot="#EEE9FA" icon="📅" name="Planning assumptions" meta="Age, city, lifestyle and tax live in Plan, next to your freedom date" value="Open ›" onClick={() => onTabChange("fire-calculator")} />
       </MoneyList>
+
+      <Section t="Freedom buddy" />
+      <BuddyProfile userId={userId} />
 
       <Section t="Share UntilFire" />
       <MoneyList>

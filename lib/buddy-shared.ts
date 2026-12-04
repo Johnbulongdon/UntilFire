@@ -81,3 +81,27 @@ export interface BuddyStatus {
 
 export const cheerKey = (id: string) => `buddy-cheer:${id}`;
 export const stepKey = (id: string) => `buddy-step:${id}`;
+
+/** The two things your buddy adds to Today. Names only; no amounts anywhere. */
+export type BuddyTodayItem =
+  | { key: string; kind: "buddy-step"; name: string; label: string; eventId: string }
+  | { key: string; kind: "buddy-cheer"; name: string; label: string };
+
+/** Only lately-finished steps and fresh cheers ask for a moment of Today. */
+const TODAY_WINDOW_DAYS = 3;
+
+/**
+ * Today items from your buddy: a step they finished that you have not cheered
+ * (lilac, with "Send a cheer"), and cheers they sent you. Answered items are
+ * acked by key like every other Today item, so they leave and stay gone.
+ * Nothing while sharing is paused or there is no buddy.
+ */
+export function buddyTodayItems(status: BuddyStatus | null | undefined, acked: ReadonlySet<string>, now = Date.now()): BuddyTodayItem[] {
+  if (!status?.buddy || status.paused) return [];
+  const { name, steps, cheers } = status.buddy;
+  const fresh = (e: BuddyEventView) => now - new Date(e.at).getTime() < TODAY_WINDOW_DAYS * 86_400_000;
+  const out: BuddyTodayItem[] = [];
+  for (const e of steps) if (!e.cheered && fresh(e) && !acked.has(stepKey(e.id))) out.push({ key: stepKey(e.id), kind: "buddy-step", name, label: e.label, eventId: e.id });
+  for (const e of cheers) if (fresh(e) && !acked.has(cheerKey(e.id))) out.push({ key: cheerKey(e.id), kind: "buddy-cheer", name, label: e.label });
+  return out;
+}
