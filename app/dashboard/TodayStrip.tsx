@@ -310,7 +310,7 @@ export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer,
                 </>
               )}
               {item.kind === "buddy-step" && (
-                <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 20, background: "var(--uf-lilac)", color: "var(--uf-on-accent)" }}>
+                <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 20, background: "var(--uf-lilac)", color: "var(--uf-ink)" }}>
                   <span style={{ display: "grid", gap: 2 }}>
                     <span style={{ fontWeight: 700 }}>{item.name} finished a step</span>
                     <span className="uf-t-small" style={{ opacity: 0.8 }}>&ldquo;{item.label}&rdquo;</span>
@@ -322,7 +322,7 @@ export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer,
                 </div>
               )}
               {item.kind === "buddy-cheer" && (
-                <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 20, background: "var(--uf-lilac)", color: "var(--uf-on-accent)" }}>
+                <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 20, background: "var(--uf-lilac)", color: "var(--uf-ink)" }}>
                   <span style={{ display: "grid", gap: 2 }}>
                     <span style={{ fontWeight: 700 }}>{item.name} cheered you on 👏</span>
                     <span className="uf-t-small" style={{ opacity: 0.8 }}>For &ldquo;{item.label}&rdquo;</span>

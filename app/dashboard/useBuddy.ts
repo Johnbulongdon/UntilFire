@@ -34,7 +34,7 @@ const snapshot = () => state;
 export function refreshBuddy(): Promise<void> {
   inflight ??= call<BuddyStatus>("status")
     .then((status) => { state = { status, loaded: true }; })
-    .catch(() => { state = { status: state.status, loaded: true }; })
+    .catch(() => { state = { status: state.status, loaded: false }; })
     .finally(() => { inflight = null; emit(); });
   return inflight;
 }

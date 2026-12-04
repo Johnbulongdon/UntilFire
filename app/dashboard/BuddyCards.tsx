@@ -7,6 +7,11 @@ import { useBuddy } from "./useBuddy";
 
 const DISMISS_KEY = "uf_buddy_home_dismissed";
 
+/** Home's soft mint panel (charcoal with a border in dark): the shared class, on a plain div so Card's own background does not cover it. */
+function MintPanel({ gap, children }: { gap: number; children: React.ReactNode }) {
+  return <div className="uf-home-panel" style={{ borderRadius: "var(--uf-r-card)", padding: "var(--uf-s5)", display: "grid", gap }}>{children}</div>;
+}
+
 /** What a buddy sees, and never sees, as two short rows of chips. Words and a mark, never colour alone. */
 function SeesNever() {
   const chip: React.CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontWeight: 600, background: "var(--uf-card)", border: "1px solid var(--uf-border)" };
@@ -44,7 +49,7 @@ export function BuddyInviteCard({ userId, onDismiss }: { userId: string; onDismi
   }
 
   return (
-    <Card className="uf-home-panel" style={{ display: "grid", gap: 14 }}>
+    <MintPanel gap={14}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "start" }}>
         <div style={{ display: "grid", gap: 4 }}>
           <h2 className="uf-t-h3" style={{ margin: 0 }}>Get a freedom buddy</h2>
@@ -59,7 +64,7 @@ export function BuddyInviteCard({ userId, onDismiss }: { userId: string; onDismi
       </div>
       {link && !copied && <input readOnly aria-label="Your invite link" value={link} onFocus={(e) => e.currentTarget.select()} style={{ minHeight: 44, borderRadius: 14, border: "1px solid var(--uf-border-2)", padding: "0 14px", background: "var(--uf-card)", color: "var(--uf-ink)", fontFamily: "inherit", fontSize: 13 }} />}
       {error && <span className="uf-t-small" role="alert" style={{ color: "var(--uf-neg-ink)" }}>{error}</span>}
-    </Card>
+    </MintPanel>
   );
 }
 
@@ -75,7 +80,7 @@ export function BuddyHomeCard({ userId }: { userId: string }) {
   }
   const { name, pct, weeksCloser } = status.buddy;
   return (
-    <Card className="uf-home-panel" style={{ display: "grid", gap: 12 }}>
+    <MintPanel gap={12}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
         <h2 className="uf-t-h3" style={{ margin: 0, display: "flex", alignItems: "center", gap: 10 }}><span className="uf-title-chip" aria-hidden="true" />Your buddy</h2>
       </div>
@@ -97,7 +102,7 @@ export function BuddyHomeCard({ userId }: { userId: string }) {
           )}
         </>
       )}
-    </Card>
+    </MintPanel>
   );
 }
 

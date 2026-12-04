@@ -26,7 +26,7 @@ export function useBuddy() {
   const refresh = useCallback((): Promise<void> => {
     inflight ??= (api as Api)<BuddyStatus>('/api/buddy/status')
       .then(status => { state = { status, loaded: true } })
-      .catch(() => { state = { status: state.status, loaded: true } })
+      .catch(() => { state = { status: state.status, loaded: false } })
       .finally(() => { inflight = null; emit() })
     return inflight
   }, [api])
