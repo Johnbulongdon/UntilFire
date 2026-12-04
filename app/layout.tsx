@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './onboarding-motion.css'
 import Script from 'next/script'
+import { Inter } from 'next/font/google'
 import { AuthProvider } from '../lib/auth-context'
 import { Toaster } from 'react-hot-toast'
 import { Analytics } from '@vercel/analytics/react'
@@ -18,6 +19,9 @@ export const viewport: Viewport = {
   initialScale: 1,
   themeColor: '#FFFFFF',
 }
+
+// Inter ExtraLight (200) only, for the thin Free days number; every other weight is the local files in globals.css.
+const interThin = Inter({ subsets: ['latin'], weight: '200', variable: '--font-inter-thin', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   title: 'UntilFire | Your next move toward freedom.',
@@ -50,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={interThin.variable} suppressHydrationWarning>
       <head>
         {/* Theme, decided before first paint so there is no flash.
 

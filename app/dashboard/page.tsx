@@ -24,6 +24,7 @@ import CompareCard from "./CompareCard";
 import NextContributionCard, { useContributionPlan } from "./NextContributionCard";
 import TodayStrip from "./TodayStrip";
 import FreeDaysStarlight from "./FreeDaysStarlight";
+import PageSky from "@/components/ui/PageSky";
 import { monthGain } from "@/lib/starfield";
 import MonthStory from "./MonthStory";
 import { emergencyFundFromPlan, measuredEmergencyFund, type AccountFacts } from "@/lib/contribution-ladder";
@@ -4739,36 +4740,30 @@ function PlanFreedomDate({ date, fireAge, years, growthPct, deltaYears, invested
   const compact = fmtCompact ?? ((n: number) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1000)}k`);
   // The calm headline (D-42): self-contained, because a test renders it alone.
   return (
-    <section aria-live="polite" style={{ background: "var(--uf-card)", borderRadius: 20, padding: 22, boxShadow: "var(--uf-e1)", display: "grid", gap: 12 }}>
-      <div>
-        <div className="uf-t-small" style={{ color: "var(--uf-ink-3)" }}>Your freedom date</div>
-        {label ? (
-          <>
-            <div style={{ fontFamily: "var(--uf-font-display)", fontSize: "clamp(34px, 6vw, 44px)", fontWeight: 700, color: "var(--uf-teal)", lineHeight: 1.1 }}>{label}</div>
-            <div className="uf-t-small" style={{ color: "var(--uf-ink-2)", marginTop: 4 }}>
-              {age !== null ? <>At {age}, </> : null}at {growthPct.toFixed(1)}% growth a year after inflation.
-              {deltaYears !== null && Math.abs(deltaYears) >= 0.05 && (
-                <> That&apos;s <b style={{ color: "var(--uf-ink)" }}>{Math.abs(deltaYears).toFixed(1)} years {deltaYears > 0 ? "later" : "earlier"}</b> than at the {(REAL_RETURN * 100).toFixed(1)}% default.</>
-              )}
-            </div>
-          </>
-        ) : (
-          <div className="uf-t-body" style={{ color: "var(--uf-ink-2)" }}>Not reached yet. Save more or spend less to bring it in.</div>
-        )}
-      </div>
+    <PageSky overlap={false} label="Freedom date" center={age !== null}
+      eyebrow={label ? (age !== null ? "You could stop working at" : "Your freedom date") : "Your freedom date"}
+      big={label ? (age !== null ? age : label) : "Not yet"}
+      sub={label ? (
+        <span aria-live="polite">
+          {age !== null ? <>{label} · </> : null}at {growthPct.toFixed(1)}% growth a year after inflation.
+          {deltaYears !== null && Math.abs(deltaYears) >= 0.05 && (
+            <> That&apos;s <b>{Math.abs(deltaYears).toFixed(1)} years {deltaYears > 0 ? "later" : "earlier"}</b> than at the {(REAL_RETURN * 100).toFixed(1)}% default.</>
+          )}
+        </span>
+      ) : "Not reached yet. Save more or spend less to bring it in."}>
       {share !== null && (
-        <div style={{ display: "grid", gap: 6 }}>
+        <div style={{ display: "grid", gap: 8, maxWidth: 520, margin: "0 auto" }}>
           <div role="progressbar" aria-label="Progress to your FIRE number" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}
-            style={{ position: "relative", height: 10, borderRadius: 5, background: "var(--uf-surface-2)", overflow: "hidden" }}>
-            <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${share * 100}%`, background: "var(--uf-teal)", borderRadius: 5 }} />
+            style={{ position: "relative", height: 10, borderRadius: 5, background: "color-mix(in srgb, var(--uf-sky-ink) 14%, transparent)", overflow: "hidden" }}>
+            <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${share * 100}%`, background: "linear-gradient(90deg, color-mix(in srgb, var(--uf-sky-line) 35%, transparent), var(--uf-sky-line))", borderRadius: 5 }} />
           </div>
-          <div className="uf-t-small" style={{ display: "flex", justifyContent: "space-between", gap: 8, color: "var(--uf-ink-2)" }}>
-            <span><b style={{ ...mono, color: "var(--uf-ink)" }}>{compact(invested)}</b> of <span style={mono}>{compact(target)}</span> FIRE number</span>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, opacity: 0.85 }}>
+            <span><b style={mono}>{compact(invested)}</b> of <span style={mono}>{compact(target)}</span> FIRE number</span>
             <b style={mono}>{Math.round(share * 100)}%</b>
           </div>
         </div>
       )}
-    </section>
+    </PageSky>
   );
 }
 
@@ -6595,10 +6590,15 @@ export default function Dashboard() {
             )}
             {tab === "cashflow" && !profileLoading && (
               <div>
-                {/* Cashflow sub-pages as pills, as on Home (D-40). */}
-                <div className="uf-cashflow-subtab-switch" style={{ marginBottom: 24 }}>
-                  <PillTabs label="Cashflow" options={CASHFLOW_SUB_TABS} value={cashflowSubTab} onChange={setCashflowSubTab} />
-                </div>
+                {/* New look: the page's sky holds its one number and the sub-page pills (D-40). */}
+                <PageSky overlap={false} label={cashflowSubTab === "budgets" ? "Budget" : "Cashflow"}
+                  eyebrow={cashflowSubTab === "budgets" && homeLeft ? "Left to spend" : "Spent this month"}
+                  big={fmt(cashflowSubTab === "budgets" && homeLeft ? Math.max(0, homeLeft.amount) : actualExpenses, defaultCurrency, rates)}
+                  sub={actualIncome > 0 ? `${fmt(actualIncome, defaultCurrency, rates)} in so far this month` : undefined}>
+                  <div className="uf-cashflow-subtab-switch">
+                    <PillTabs label="Cashflow" options={CASHFLOW_SUB_TABS} value={cashflowSubTab} onChange={setCashflowSubTab} />
+                  </div>
+                </PageSky>
                 {cashflowSubTab === "cashflow" && <TransactionsTab usualSaving={planFacts.monthlySavings} categoryNeeds={categoryNeeds} budgets={expenses as Record<string, number>} expectedIncome={income} freeToSpend={freeResult} homeLeft={homeLeft} defaultCurrency={defaultCurrency} displayCurrency={defaultCurrency} displayRates={rates} preferredCurrencies={preferredCurrencies} isPro={subscription?.plan === "pro"} onUpgradeClick={() => { setUpgradeSource("cashflow_plaid_limit"); setUpgradeOpen(true); }} />}
                 {cashflowSubTab === "expected" && <ExpectedPaymentsTab key={paydaySetupOpen ? "payday-setup" : "expected-payments"} paydaySetup={paydaySetupOpen ? {
                   onSaved: (row) => setCommittedRows((prev) => [...prev.filter((item) => item.id !== row.id), row]),
