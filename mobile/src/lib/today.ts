@@ -1,3 +1,4 @@
+import { buddyTodayItems, type BuddyStatus } from '@engine/buddy-shared.ts'
 import { safeToSpendToday as sharedSafeToSpend } from '@engine/payday-spending.ts'
 import { addMonths, asksShop, buildMerchantMemory, findFlags, isoDay, isRent, isRentOrMortgage, ladderViewFromPlan, leaseAsk, noticeDeadline, monthOf, netAmount, payLanded, paydayPlan, suggestFromHistory, type FlagKind, type MonthStory, type PaydayPlan } from '@/engine'
 import { freeUntilPayday, unpaid, upcoming } from '@/lib/bills'
@@ -16,7 +17,7 @@ import { billCategories, budgetFor, splitBudget } from '@/lib/budget-split'
  * is answered (filed, or a flag resolved); the rest are answered with an ack
  * saved in the FIRE profile beside the finished days.
  */
-export type TodayKind = 'big' | 'flag' | 'category' | 'need' | 'sorted' | 'backlog' | 'bill' | 'paid' | 'billcheck' | 'payday' | 'story' | 'goal' | 'manual' | 'setup' | 'lease' | 'renttag'
+export type TodayKind = 'big' | 'flag' | 'category' | 'need' | 'sorted' | 'backlog' | 'bill' | 'paid' | 'billcheck' | 'payday' | 'story' | 'goal' | 'manual' | 'setup' | 'lease' | 'renttag' | 'buddy-step' | 'buddy-cheer'
 
 export interface Filing { category: string; sub_category: string | null; need: 'need' | 'want' }
 
@@ -45,6 +46,8 @@ export interface TodayItem {
   check?: { bill: Bill; change: 'price' | 'stale'; amount?: number }
   /** Setup: the one first-week step this item asks for. */
   setup?: 'bank' | 'goal'
+  /** Freedom buddy: their name, the step name (never an amount) and, for a step, the event a cheer answers. */
+  buddy?: { name: string; label: string; eventId?: string }
   /** Lease: the Rent bill whose notice deadline is coming, and that deadline. */
   lease?: { bill: Bill; deadline: string }
 }
@@ -105,7 +108,7 @@ export function safeToSpendToday(data: AccountData, now = new Date()): number | 
  * `forDay` holds the list on a day just finished, so its celebration shows before the next list.
  * `target` is the freedom number, for the payday plan's hours line; the counts on Home and the widget leave it out.
  */
-export function todayItems(data: AccountData, progress: TodayProgress, now = new Date(), forDay?: string, target = 0): { day: string; items: TodayItem[] } {
+export function todayItems(data: AccountData, progress: TodayProgress, now = new Date(), forDay?: string, target = 0, buddy: BuddyStatus | null = null): { day: string; items: TodayItem[] } {
   const day = forDay ?? listDay(progress.done, now)
   const today = isoDay(now)
   const acked = new Set(progress.acks)
@@ -222,6 +225,13 @@ export function todayItems(data: AccountData, progress: TodayProgress, now = new
   // Opened or skipped, it is answered once; next month brings the next one.
   const story = phoneMonthStory(data, target, now)
   if (story && !acked.has(`story:${story.month}`)) out.push({ key: `story:${story.month}`, kind: 'story', story })
+
+  // Your freedom buddy: a step they finished to cheer, and cheers they sent you. Names only, never money.
+  for (const b of buddyTodayItems(buddy, acked, now.getTime())) {
+    out.push(b.kind === 'buddy-step'
+      ? { key: b.key, kind: 'buddy-step', buddy: { name: b.name, label: b.label, eventId: b.eventId } }
+      : { key: b.key, kind: 'buddy-cheer', buddy: { name: b.name, label: b.label } })
+  }
 
   /* Bills that no longer match the bank (Rocket Money's checks): a monthly
      bill paid at a new price, or one paid before that hasn't been for two

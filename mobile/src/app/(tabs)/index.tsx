@@ -12,6 +12,9 @@ import { FreedomLineChart } from '@/components/FreedomLineChart'
 import { GuidedTour } from '@/components/GuidedTour'
 import { useTourAnchor } from '@/components/tour-anchors'
 import { HouseholdCard } from '@/components/HouseholdCard'
+import { BuddyHomeCard } from '@/components/BuddyCards'
+import { useBuddy } from '@/lib/buddy'
+import { freedomPct, monthsUntil } from '@engine/buddy-shared.ts'
 import { RecurringTeaser } from '@/components/RecurringCard'
 import { SetupCard, useSetupOpen } from '@/components/SetupCard'
 import { Icon } from '@/components/Icon'
@@ -58,6 +61,7 @@ export default function Home() {
     <Screen tab="home" flat hideTitle title="Home" refreshing={loading && !!data} onRefresh={data ? refresh : undefined}>
       {data && session && <TodayCard data={data} userId={session.user.id} />}
       <Hero result={result} />
+      {session && <BuddyCard result={result} />}
       <DateMoved result={result} />
       {data && <SavingsGap data={data} />}
       {data && setupOpen === false && <NextMoveCard data={data} />}
@@ -123,6 +127,25 @@ function Hero({ result }: { result: Freedom }) {
       </View>
     </View>
   )
+}
+
+/**
+ * Your freedom buddy on Home (mint). With a buddy and sharing on, it also sends the same whole percent the
+ * website sends and how far the freedom date is, so both screens and both people read one number. Money never leaves.
+ */
+function BuddyCard({ result }: { result: Freedom }) {
+  const { status, sync } = useBuddy()
+  const on = !!status?.buddy && !status.paused
+  const share = useMemo(() => freeDays(result.invested, result.target, result.series.map(s => s.invested))?.share ?? null, [result])
+  const pct = share == null ? null : freedomPct(share)
+  const months = monthsUntil(result.date)
+  const monthsKey = months == null ? null : Math.round(months)
+  useEffect(() => {
+    if (on && pct != null) void sync(pct, months)
+  // A new percent or month is a new sync.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, pct, monthsKey])
+  return <BuddyHomeCard />
 }
 
 /**
@@ -195,9 +218,10 @@ const panel = () => (colors.ground === '#151719'
  */
 function TodayCard({ data, userId }: { data: AccountData; userId: string }) {
   const { refresh } = useAccount()
+  const { status: buddy } = useBuddy()
   const anchor = useTourAnchor('today')
   const progress = data.profile.today
-  const { day, items } = todayItems(data, progress)
+  const { day, items } = todayItems(data, progress, new Date(), undefined, 0, buddy)
   const count = monthCount(progress.done)
   // The website's rule (D-137, D-146): budget per day, capped by cash after bills; the cash figure small when higher.
   const { today: safe, stretch } = safeToSpend(data)
