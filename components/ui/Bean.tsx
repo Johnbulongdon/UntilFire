@@ -10,6 +10,8 @@ import { useId } from "react";
  * (`.uf-bean` in globals.css) and switch off with reduced motion.
  */
 export type BeanMood = "happy" | "cheer" | "think" | "sleepy";
+/** One small extra for a buddy's Bean (see lib/buddy-look.ts). */
+export type BeanAccessory = "cap" | "glasses" | "scarf";
 
 export interface BeanProps {
   mood?: BeanMood;
@@ -18,6 +20,7 @@ export interface BeanProps {
   body?: string;
   glow?: string;
   wing?: string;
+  accessory?: BeanAccessory;
   /** Gentle float, blink and glow. On by default; off when the system asks for reduced motion either way. */
   animate?: boolean;
   /** Decorative by default. Pass a label where Bean carries meaning. */
@@ -26,7 +29,7 @@ export interface BeanProps {
   style?: React.CSSProperties;
 }
 
-export default function Bean({ mood = "happy", size = 100, body = "#5B4BC4", glow = "#7FF0C4", wing = "#C9C0FF", animate = true, label, className, style }: BeanProps) {
+export default function Bean({ mood = "happy", size = 100, body = "#5B4BC4", glow = "#7FF0C4", wing = "#C9C0FF", accessory, animate = true, label, className, style }: BeanProps) {
   const id = `bean-${useId().replace(/:/g, "")}`;
   const eyes = {
     happy: <path d="M34 54q6-8 12 0M54 54q6-8 12 0" stroke="#fff" strokeWidth={5} fill="none" strokeLinecap="round" />,
@@ -73,6 +76,9 @@ export default function Bean({ mood = "happy", size = 100, body = "#5B4BC4", glo
         <path d="M62 26q14-16 22-6q-4 12-22 10z" fill={wing} />
         <path d="M18 54a32 32 0 0 1 64 0v12a32 20 0 0 1-64 0z" fill={`url(#${id})`} />
         <g className="uf-bean-eyes">{eyes}</g>
+        {accessory === "cap" && <g fill="#FFD65C"><path d="M32 30a18 13 0 0 1 36 0z" /><rect x={30} y={29} width={40} height={3.5} rx={1.7} /></g>}
+        {accessory === "glasses" && <g fill="none" stroke="#151719" strokeWidth={2}><circle cx={40} cy={53} r={9} /><circle cx={60} cy={53} r={9} /><path d="M49 53h2" /></g>}
+        {accessory === "scarf" && <path d="M20 64q30 14 60 0v6q-30 14-60 0z" fill="#FFD65C" />}
       </g>
     </svg>
   );

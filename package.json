@@ -31,6 +31,7 @@
     "test:dashboard-layout": "node --experimental-strip-types --no-warnings scripts/verify-dashboard-layout.ts",
     "test:next-move": "node --experimental-strip-types --no-warnings scripts/verify-next-move.ts",
     "test:setup-steps": "node --experimental-strip-types --no-warnings scripts/verify-setup-steps.ts",
+    "test:buddy": "node --experimental-strip-types --no-warnings scripts/verify-buddy.ts",
     "test:freedom-progress": "node --experimental-strip-types --no-warnings scripts/verify-freedom-progress.ts",
     "test:payday-plan": "node --experimental-strip-types --no-warnings scripts/verify-payday-plan.ts",
     "test:month-story": "node --experimental-strip-types --no-warnings scripts/verify-month-story.ts",

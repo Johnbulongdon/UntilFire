@@ -7,6 +7,7 @@ import { haptic } from '@/lib/haptics'
 import { compactMoney } from '@/lib/format'
 import { safetyMonths } from '@/lib/money-data'
 import { splitBudget } from '@/lib/budget-split'
+import { useBuddy } from '@/lib/buddy'
 import { monthCount, todayItems } from '@/lib/today'
 import { useAccount } from '@/state/account'
 import { useFreedom } from '@/state/freedom'
@@ -62,11 +63,12 @@ export const TODAY_BAR_SPACE = 84
  */
 export function TodayBar() {
   const { data } = useAccount()
+  const { status: buddy } = useBuddy()
   const insets = useSafeAreaInsets()
   const anchor = useTourAnchor('today')
   const touring = useTourShowing()
   if (!data) return null
-  const { day, items } = todayItems(data, data.profile.today)
+  const { day, items } = todayItems(data, data.profile.today, new Date(), undefined, 0, buddy)
   // All caught up: the bar steps aside until something new arrives (founder's call),
   // except during the Home tour, so its Today stop has something to point at.
   if (items.length === 0 && !touring) return null

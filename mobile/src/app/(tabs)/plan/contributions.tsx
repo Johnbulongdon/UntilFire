@@ -15,6 +15,7 @@ import { contributionFacts, EMPTY_PLAN } from '@/lib/contribution-facts'
 import { money } from '@/lib/format'
 import { contributionDestinations, contributionWarnings } from '@engine/contribution-presentation.ts'
 import { haptic } from '@/lib/haptics'
+import { useBuddy } from '@/lib/buddy'
 import { saveFireProfile } from '@/lib/mutations'
 import { useAccount } from '@/state/account'
 import { useAuth } from '@/state/auth'
@@ -28,6 +29,7 @@ import { useAuth } from '@/state/auth'
 export default function Contributions() {
   const { session } = useAuth()
   const { data, loading, refresh } = useAccount()
+  const { reportStep } = useBuddy()
   const [marking, setMarking] = useState(false)
   const [showHow, setShowHow] = useState(false)
   const [showMix, setShowMix] = useState(false)
@@ -74,6 +76,8 @@ export default function Contributions() {
               const problem = await saveFireProfile(session.user.id, { contributionDone: a.done ? null : { iso: a.forecast.contributionIso, amount: Math.round(view.budget) } })
               setMarking(false)
               if (problem) { haptic.warn(); return }
+              // A finished step: the buddy sees its name only (never the amount).
+              if (!a.done && view.next) void reportStep(view.next.kind)
               haptic.success(); refresh()
             }} />
         )}

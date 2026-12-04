@@ -1,9 +1,11 @@
 import { useEffect, useId } from 'react'
 import { View, type ViewStyle } from 'react-native'
 import Animated, { cancelAnimation, Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
-import Svg, { Defs, Ellipse, G, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg'
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg'
 
 export type BeanMood = 'happy' | 'cheer' | 'think' | 'sleepy'
+/** One small extra for a buddy's Bean (see ../lib/buddy-look.ts). */
+export type BeanAccessory = 'cap' | 'glasses' | 'scarf'
 
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse)
 
@@ -15,12 +17,13 @@ const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse)
  * days, celebrations), never on every card. Float, blink and glow run with
  * Reanimated and stop when the phone's reduce-motion setting is on.
  */
-export function Bean({ mood = 'happy', size = 100, body = '#5B4BC4', glow = '#7FF0C4', wing = '#C9C0FF', animate = true, style, label }: {
+export function Bean({ mood = 'happy', size = 100, body = '#5B4BC4', glow = '#7FF0C4', wing = '#C9C0FF', accessory, animate = true, style, label }: {
   mood?: BeanMood
   size?: number
   body?: string
   glow?: string
   wing?: string
+  accessory?: BeanAccessory
   animate?: boolean
   style?: ViewStyle
   /** Read aloud; Bean is decorative (hidden from screen readers) without one. */
@@ -90,6 +93,9 @@ export function Bean({ mood = 'happy', size = 100, body = '#5B4BC4', glow = '#7F
             <Path d="M62 26q14-16 22-6q-4 12-22 10z" fill={wing} />
             <Path d="M18 54a32 32 0 0 1 64 0v12a32 20 0 0 1-64 0z" fill={`url(#${id})`} />
             {eyes}
+            {accessory === 'cap' && <G fill="#FFD65C"><Path d="M32 30a18 13 0 0 1 36 0z" /><Rect x={30} y={29} width={40} height={3.5} rx={1.7} /></G>}
+            {accessory === 'glasses' && <G fill="none" stroke="#151719" strokeWidth={2}><Circle cx={40} cy={53} r={9} /><Circle cx={60} cy={53} r={9} /><Path d="M49 53h2" /></G>}
+            {accessory === 'scarf' && <Path d="M20 64q30 14 60 0v6q-30 14-60 0z" fill="#FFD65C" />}
           </G>
         </Svg>
       </Animated.View>

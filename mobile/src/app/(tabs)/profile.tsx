@@ -6,6 +6,7 @@ import * as WebBrowser from 'expo-web-browser'
 import { useCallback, useState } from 'react'
 import { Alert, Linking, Pressable, Switch, View } from 'react-native'
 
+import { BuddyProfile } from '@/components/BuddyCards'
 import { Button } from '@/components/Button'
 import { replayTour } from '@/components/GuidedTour'
 import { PrimaryButton } from '@/components/PrimaryButton'
@@ -118,6 +119,8 @@ export default function Profile() {
           <View className="mt-4"><PrimaryButton label="Sign in" onPress={() => router.push('/sign-in')} /></View>
         </Card>
       )}
+
+      {session && <BuddyProfile />}
 
       {!session && (
         <Card>

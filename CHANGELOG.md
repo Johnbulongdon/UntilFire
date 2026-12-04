@@ -5,6 +5,11 @@
 - Colour tokens now follow `docs/design/redesign-2026-12/yellow/b.css` (warm ground, charcoal dark mode, yellow sky). Semantic positive/negative text colours stay as they were so contrast holds.
 - Bean the mascot is one component on the web (`components/ui/Bean.tsx`) and the phone (`mobile/src/components/Bean.tsx`), moods happy, cheer, think, sleepy; float, blink and glow stop with reduced motion. Bean appears in Home's greeting and the Free days card only.
 - Home leads with a yellow sky (greeting, the share of your freedom number as the big number, the date, the curve) and the Today card overlaps it. Free days is now a night sky with one gold star per free day from a seeded layout (`lib/starfield.ts`), replacing the twelve-month dots on Home. No money maths changed.
+## 2026-12-04 — Freedom buddy (website and phone)
+
+- Profile and Home offer "Get a freedom buddy": one friend, a single-use link that expires in 14 days (copy on the website, share sheet on the phone). `/buddy/<token>` accepts it, after sign-up if needed. A buddy sees the percent of the way to freedom, weeks closer this month and steps finished; never dollar amounts, accounts or spending.
+- Home shows the buddy in a mint card with one bar. Today shows "Sam finished a step" with "Send a cheer" (once per step) and "Sam cheered you on". Profile has Pause sharing and Remove buddy.
+- New tables `buddy_invites`, `buddies`, `buddy_snapshots`, `buddy_events` (and a private `buddy_baselines`), RLS read-only for a buddy, in `supabase/migrations/20261204170000_freedom_buddy.sql`. Not applied: John runs it. Routes at `/api/buddy/*`; `npm run test:buddy` checks the shared rules and the privacy contract in the SQL.
 
 ## 2026-12-01 — Header says "Log in or sign up"
 
