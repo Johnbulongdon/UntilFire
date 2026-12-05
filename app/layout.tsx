@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 }
 
 // Inter ExtraLight (200) only, for the thin Free days number; every other weight is the local files in globals.css.
-const interThin = Inter({ subsets: ['latin'], weight: '200', variable: '--font-inter-thin', display: 'swap', preload: false })
+const interThin = Inter({ subsets: ['latin'], weight: ['200', '300'], variable: '--font-inter-thin', display: 'swap', preload: false })
 
 export const metadata: Metadata = {
   title: 'UntilFire | Your next move toward freedom.',
