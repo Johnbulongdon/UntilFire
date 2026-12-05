@@ -23,6 +23,9 @@ import ContributionsTab from "./ContributionsTab";
 import CompareCard from "./CompareCard";
 import NextContributionCard, { useContributionPlan } from "./NextContributionCard";
 import TodayStrip from "./TodayStrip";
+import FreeDaysStarlight from "./FreeDaysStarlight";
+import PageSky from "@/components/ui/PageSky";
+import { monthGain } from "@/lib/starfield";
 import MonthStory from "./MonthStory";
 import { emergencyFundFromPlan, measuredEmergencyFund, type AccountFacts } from "@/lib/contribution-ladder";
 import { goalMonthly, goalRungs, type GoalLike } from "@/lib/goal-monthly";
@@ -67,6 +70,9 @@ import ReportsTab from "./ReportsTab";
 import OffersTab from "./OffersTab";
 import AccountSetupTab, { PendingAccountSetup } from "./AccountSetupTab";
 import ProfileTab from "./ProfileTab";
+import { BuddyHomeCard } from "./BuddyCards";
+import { reportBuddyStep, syncBuddySnapshot, useBuddy } from "./useBuddy";
+import { freedomPct, monthsUntil } from "@/lib/buddy-shared";
 import type { ProBilling } from "./CancelProSheet";
 import ExploreClient from "../explore/ExploreClient";
 import PurchaseImpactPanel from "./PurchaseImpactPanel";
@@ -75,6 +81,7 @@ import FeedbackWidget from "./FeedbackWidget";
 import { REAL_RETURN, moveBeforeFreedomChange, retirementLocationMonthlySpend } from "@/lib/fire";
 import { FALLBACK_RATES, convertUSDAmount, getCurrencySymbol } from "@/lib/currency";
 import { HOUSEHOLD_INVITE_KEY } from "@/lib/household-invite";
+import { BUDDY_INVITE_KEY } from "@/lib/buddy-shared";
 import FireAssumptionsCard from "./FireAssumptionsCard";
 import PlanGoalCard from "./PlanGoalCard";
 import IncomeTab from "./IncomeTab";
@@ -1157,6 +1164,19 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
   // the next day's date comes off the same yearly projection as the freedom date.
   const free = useMemo(() => (todayPoint ? freeDays(todayPoint.value, fireTarget, rawChartData.map((d) => d["Investable"])) : null), [todayPoint, fireTarget, rawChartData]);
 
+  // Freedom buddy: with a buddy and sharing on, send the same whole percent Home shows and how far the freedom
+  // date is (kept private on the server; only the weeks it moved this month is shared). No buddy: nothing is sent.
+  const buddyState = useBuddy(userId);
+  const buddyOn = !!buddyState.status?.buddy && !buddyState.status.paused;
+  const buddyPct = free ? freedomPct(free.share) : null;
+  const buddyMonths = monthsUntil(exactFreedomDate);
+  const buddyMonthsKey = buddyMonths == null ? null : Math.round(buddyMonths);
+  useEffect(() => {
+    if (buddyOn && buddyPct != null) void syncBuddySnapshot(buddyPct, buddyMonths);
+    // Months only matter to the nearest month; a new percent or month is a new sync.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buddyOn, buddyPct, buddyMonthsKey]);
+
   // Milestones drawn on the curve, so a far-off date still shows the steps
   // between here and there: the first year past a quarter and a half of the
   // FIRE number, and Coast FIRE, the first year the pot would reach the number
@@ -1737,29 +1757,10 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
 
   return (
     <>
-    <div className="uf-dash-grid">
-
-      {/* ── Greeting header ─────────────────────────────────────────────── */}
-      <HomeSlot id="greeting">
-      {/* Same width as Home's column below (globals .uf-home), so the edges line up. */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, width: "100%", maxWidth: 760, margin: "0 auto" }}>
-        <div>
-          <div className="uf-t-h2" style={{ margin: 0 }}>
-            {timeOfDay ? `Good ${timeOfDay}` : "Hello"}{firstName ? `, ${firstName}` : ""}
-          </div>
-          <div className="uf-t-small" style={{ color: "var(--uf-ink-3)", marginTop: 2 }}>
-            {formattedDate ? `${formattedDate}${cityName ? ` · ${cityName}` : ""}` : "\u00A0"}
-          </div>
-        </div>
-      </div>
-
-      </HomeSlot>
-    </div>
-
     {/* ── Home (D-108): Today first, one centred column; `order` on each card sets the sequence. ── */}
     <div className="uf-home" style={{ marginTop: 20 }}>
       <div className="uf-home-col">
-      <div className="uf-home-in" style={{ order: 1 }}>
+      <div className="uf-home-in uf-sky-overlap" style={{ order: 1 }}>
       <HomeSlot id="today">
         <TodayStrip
           userId={userId}
@@ -1784,6 +1785,11 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
         )}
       </HomeSlot>
       </div>
+      {userId && (
+        <div className="uf-home-in" style={{ order: 2, animationDelay: "80ms" }}>
+          <BuddyHomeCard userId={userId} />
+        </div>
+      )}
       <div className="uf-home-in" style={{ order: 5, animationDelay: "160ms" }}>
       <HomeSlot id="month">
         {paydayView && paydayLineView ? (
@@ -1859,9 +1865,13 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
       </div>
       </div>
       <div className="uf-home-col">
-      <div className="uf-home-in" style={{ order: 2, animationDelay: "60ms" }}>
+      <div className="uf-home-in" style={{ order: 0 }}>
       <HomeSlot id="hero">
       <FreedomCard
+        greeting={{
+          hello: `${timeOfDay ? `Good ${timeOfDay}` : "Hello"}${firstName ? `, ${firstName}` : ""}`,
+          date: formattedDate ? `${formattedDate}${cityName ? ` · ${cityName}` : ""}` : "\u00A0",
+        }}
         dateLabel={exactFreedomDate ? exactFreedomDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : retireYear ? String(retireYear) : null}
         yearsAway={exactFreedomDate ? Math.max(0, (exactFreedomDate.getTime() - Date.now()) / (365.25 * 864e5)) : fireYear}
         age={fireAge > 0 && exactFreedomDate ? Math.round(fireAge + Math.max(0, (exactFreedomDate.getTime() - Date.now()) / (365.25 * 864e5))) : null}
@@ -1901,6 +1911,19 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
 
       </HomeSlot>
       </div>
+      {free && (
+      <div className="uf-home-in" style={{ order: 2, animationDelay: "60ms" }}>
+      <HomeSlot id="hero">
+      <FreeDaysStarlight
+        days={free.days >= 1 ? free.days : free.hours}
+        unit={free.days >= 1 ? (free.days === 1 ? "day" : "days") : (free.hours === 1 ? "hour" : "hours")}
+        label={`${freeDaysLabel(free)} of 365 days filled. That is ${progressPercent(free.share)} of your freedom number.`}
+        gain={monthGain(free.hoursPerMonth)}
+        onOpen={() => onTabChange?.("fire-calculator")}
+      />
+      </HomeSlot>
+      </div>
+      )}
       <div className="uf-home-in" style={{ order: 3, animationDelay: "100ms" }}>
       <HomeSlot id="contribution">
       {setupMove && !isSnoozed(setupMove.move.key) ? (
@@ -3427,16 +3450,14 @@ function PortfolioOverviewTab({ k401, rothIRA, taxable, cashSavings = 0, totalDe
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <MoneyHead
-        label="Net worth"
-        value={<span style={{ color: netWorth < 0 ? "var(--uf-neg-ink)" : undefined }}>{fmtMoney(netWorth)}</span>}
-        sub={<><Fig>{fmtMoney(assets)}</Fig> assets · <Fig>{fmtMoney(owed)}</Fig> debts</>}
-      >
+      <PageSky overlap={false} label="Net worth" eyebrow="Everything you own minus what you owe"
+        big={fmtMoney(netWorth)}
+        sub={<><Fig>{fmtMoney(assets)}</Fig> assets · <Fig>{fmtMoney(owed)}</Fig> debts</>}>
         <StackBar label={`Assets: ${types.map((t) => `${t.label} ${fmtMoney(t.value)}`).join(", ")}`} parts={types} />
         <MoneyKey items={types.filter((t) => t.value > 0).map((t) => (
           <span key={t.key}><i style={{ display: "inline-block", width: 8, height: 8, borderRadius: 999, background: t.color, marginRight: 6 }} />{t.label} <Fig>{fmtMoney(t.value)}</Fig></span>
         ))} />
-      </MoneyHead>
+      </PageSky>
       <NetWorthLine history={history} today={netWorth} fmtMoney={fmtMoney} />
       {onCryptoUsd && <CoinbaseCard fmtMoney={fmtMoney} onBalance={onCryptoUsd} />}
     </div>
@@ -4739,36 +4760,30 @@ function PlanFreedomDate({ date, fireAge, years, growthPct, deltaYears, invested
   const compact = fmtCompact ?? ((n: number) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1000)}k`);
   // The calm headline (D-42): self-contained, because a test renders it alone.
   return (
-    <section aria-live="polite" style={{ background: "var(--uf-card)", borderRadius: 20, padding: 22, boxShadow: "var(--uf-e1)", display: "grid", gap: 12 }}>
-      <div>
-        <div className="uf-t-small" style={{ color: "var(--uf-ink-3)" }}>Your freedom date</div>
-        {label ? (
-          <>
-            <div style={{ fontFamily: "var(--uf-font-display)", fontSize: "clamp(34px, 6vw, 44px)", fontWeight: 700, color: "var(--uf-teal)", lineHeight: 1.1 }}>{label}</div>
-            <div className="uf-t-small" style={{ color: "var(--uf-ink-2)", marginTop: 4 }}>
-              {age !== null ? <>At {age}, </> : null}at {growthPct.toFixed(1)}% growth a year after inflation.
-              {deltaYears !== null && Math.abs(deltaYears) >= 0.05 && (
-                <> That&apos;s <b style={{ color: "var(--uf-ink)" }}>{Math.abs(deltaYears).toFixed(1)} years {deltaYears > 0 ? "later" : "earlier"}</b> than at the {(REAL_RETURN * 100).toFixed(1)}% default.</>
-              )}
-            </div>
-          </>
-        ) : (
-          <div className="uf-t-body" style={{ color: "var(--uf-ink-2)" }}>Not reached yet. Save more or spend less to bring it in.</div>
-        )}
-      </div>
+    <PageSky overlap={false} label="Your freedom date" center={age !== null}
+      eyebrow={label ? (age !== null ? "You could stop working at" : "Your freedom date") : "Your freedom date"}
+      big={label ? (age !== null ? age : label) : "Not yet"}
+      sub={label ? (
+        <span aria-live="polite">
+          {age !== null ? <>{label} · </> : null}at {growthPct.toFixed(1)}% growth a year after inflation.
+          {deltaYears !== null && Math.abs(deltaYears) >= 0.05 && (
+            <> That&apos;s <b>{Math.abs(deltaYears).toFixed(1)} years {deltaYears > 0 ? "later" : "earlier"}</b> than at the {(REAL_RETURN * 100).toFixed(1)}% default.</>
+          )}
+        </span>
+      ) : "Not reached yet. Save more or spend less to bring it in."}>
       {share !== null && (
-        <div style={{ display: "grid", gap: 6 }}>
+        <div style={{ display: "grid", gap: 8, maxWidth: 520, margin: "0 auto" }}>
           <div role="progressbar" aria-label="Progress to your FIRE number" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}
-            style={{ position: "relative", height: 10, borderRadius: 5, background: "var(--uf-surface-2)", overflow: "hidden" }}>
-            <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${share * 100}%`, background: "var(--uf-teal)", borderRadius: 5 }} />
+            style={{ position: "relative", height: 10, borderRadius: 5, background: "color-mix(in srgb, var(--uf-sky-ink) 14%, transparent)", overflow: "hidden" }}>
+            <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${share * 100}%`, background: "linear-gradient(90deg, color-mix(in srgb, var(--uf-sky-line) 35%, transparent), var(--uf-sky-line))", borderRadius: 5 }} />
           </div>
-          <div className="uf-t-small" style={{ display: "flex", justifyContent: "space-between", gap: 8, color: "var(--uf-ink-2)" }}>
-            <span><b style={{ ...mono, color: "var(--uf-ink)" }}>{compact(invested)}</b> of <span style={mono}>{compact(target)}</span> FIRE number</span>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, opacity: 0.85 }}>
+            <span><b style={mono}>{compact(invested)}</b> of <span style={mono}>{compact(target)}</span> FIRE number</span>
             <b style={mono}>{Math.round(share * 100)}%</b>
           </div>
         </div>
       )}
-    </section>
+    </PageSky>
   );
 }
 
@@ -5116,7 +5131,11 @@ export default function Dashboard() {
     if (!userId) return;
     let pending: string | null = null;
     try { pending = localStorage.getItem(HOUSEHOLD_INVITE_KEY); } catch { return; }
-    if (pending) window.location.replace(`/household/join?token=${encodeURIComponent(pending)}`);
+    if (pending) { window.location.replace(`/household/join?token=${encodeURIComponent(pending)}`); return; }
+    // The same trip for a freedom buddy invite: sign-up first, then back to say yes.
+    let buddy: string | null = null;
+    try { buddy = localStorage.getItem(BUDDY_INVITE_KEY); } catch { return; }
+    if (buddy) window.location.replace(`/buddy/${encodeURIComponent(buddy)}`);
   }, [userId]);
 
   // Picking a tax home also moves the dashboard's city and suggests a
@@ -6595,15 +6614,25 @@ export default function Dashboard() {
             )}
             {tab === "cashflow" && !profileLoading && (
               <div>
-                {/* Cashflow sub-pages as pills, as on Home (D-40). */}
-                <div className="uf-cashflow-subtab-switch" style={{ marginBottom: 24 }}>
-                  <PillTabs label="Cashflow" options={CASHFLOW_SUB_TABS} value={cashflowSubTab} onChange={setCashflowSubTab} />
-                </div>
+                {/* New look: the page's sky holds its one number and the sub-page pills (D-40). */}
+                <PageSky overlap={false} label={cashflowSubTab === "budgets" ? "Budget" : cashflowSubTab === "expected" ? "Calendar" : "Cashflow"}
+                  eyebrow={cashflowSubTab === "budgets" && homeLeft ? "Left to spend" : cashflowSubTab === "expected" && homeLeft ? "Left before payday" : "Spent this month"}
+                  big={fmt((cashflowSubTab === "budgets" || cashflowSubTab === "expected") && homeLeft ? Math.max(0, homeLeft.amount) : actualExpenses, defaultCurrency, rates)}
+                  sub={actualIncome > 0 ? `${fmt(actualIncome, defaultCurrency, rates)} in so far this month` : undefined}>
+                  <div className="uf-cashflow-subtab-switch">
+                    <PillTabs label="Cashflow" options={CASHFLOW_SUB_TABS} value={cashflowSubTab} onChange={setCashflowSubTab} />
+                  </div>
+                </PageSky>
                 {cashflowSubTab === "cashflow" && <TransactionsTab usualSaving={planFacts.monthlySavings} categoryNeeds={categoryNeeds} budgets={expenses as Record<string, number>} expectedIncome={income} freeToSpend={freeResult} homeLeft={homeLeft} defaultCurrency={defaultCurrency} displayCurrency={defaultCurrency} displayRates={rates} preferredCurrencies={preferredCurrencies} isPro={subscription?.plan === "pro"} onUpgradeClick={() => { setUpgradeSource("cashflow_plaid_limit"); setUpgradeOpen(true); }} />}
                 {cashflowSubTab === "expected" && <ExpectedPaymentsTab key={paydaySetupOpen ? "payday-setup" : "expected-payments"} paydaySetup={paydaySetupOpen ? {
                   onSaved: (row) => setCommittedRows((prev) => [...prev.filter((item) => item.id !== row.id), row]),
                   onReturnHome: () => openDashboardTab("overview"),
-                } : undefined} userId={userId} defaultCurrency={defaultCurrency} displayCurrency={defaultCurrency} displayRates={rates} preferredCurrencies={preferredCurrencies} budgetMonthlySpending={contributionFacts.budgetMonthlySpending ?? 0} lastMonthSpending={lastMonthSpending} targetMultiple={planFacts.targetPerDollar} plan={sharedPlan} facts={contributionFacts} billDue={billDue} onMarkDone={setContributionDone} onOpenTransactions={() => setCashflowSubTab("cashflow")} />}
+                } : undefined} userId={userId} defaultCurrency={defaultCurrency} displayCurrency={defaultCurrency} displayRates={rates} preferredCurrencies={preferredCurrencies} budgetMonthlySpending={contributionFacts.budgetMonthlySpending ?? 0} lastMonthSpending={lastMonthSpending} targetMultiple={planFacts.targetPerDollar} plan={sharedPlan} facts={contributionFacts} billDue={billDue} onMarkDone={(d) => {
+                  setContributionDone(d);
+                  // A finished step: the buddy sees its name only (never the amount).
+                  const kind = d ? ladderViewFromPlan(sharedPlan, contributionFacts)?.next?.kind : null;
+                  if (kind) void reportBuddyStep(kind);
+                }}onOpenTransactions={() => setCashflowSubTab("cashflow")} />}
                 {cashflowSubTab === "budgets" && (
                   <BudgetTab transactionHistory={transactionHistory} onOpenTransactions={openTransactions} income={income} setIncome={setIncome} expenses={expenses} setExpenses={setExpenses} actuals={actuals} committedRemaining={committedRemainingUSD} committedByCat={committedByCat} displayCurrency={defaultCurrency} freeResult={freeResult} spendAccounts={spendAccounts} spendToggles={spendToggles} onSpendToggle={setSpendToggle} displayRates={rates} recentTransactions={recentTransactions} bills={homeBills} onOpenUpcoming={() => setCashflowSubTab("expected")} spreadCategories={spreadCategories} categoryNeeds={categoryNeeds}
                     key={budgetKey} onCategoryNeeds={setCategoryNeeds} manageStart={categoriesStart}
@@ -6832,6 +6861,7 @@ export default function Dashboard() {
             )}
             {tab === "contributions" && (
               <div style={{ display: "grid", gap: 24 }}>
+                <PageSky overlap={false} small eyebrow="Your steps to freedom, in order" big="Contributions" />
                 <MoneyDisplay currency={defaultCurrency} rates={rates}>
                 <ContributionsTab {...contributionFacts} onChooseAccounts={() => setTab("assets")}
                   onReviewCashflow={() => { setCashflowSubTab("expected"); setTab("cashflow"); }}
@@ -6842,6 +6872,7 @@ export default function Dashboard() {
               </div>
             )}
             {tab === "citizenship" && (TAX_ESTIMATES_AVAILABLE ? <CitizenshipTab onOpenExpat={() => openDashboardTab("expat-fire")} /> : <div className="uf-card" style={{ padding: 24 }}>Passport tax comparisons are unavailable while we test them.</div>)}
+            {tab === "reports" && <PageSky overlap={false} label="Insights" eyebrow="Spent this month" big={fmt(actualExpenses, defaultCurrency, rates)} sub="How your spending is changing" />}
             {tab === "reports" && <ReportsTab onOpenTransactions={openTransactions} displayCurrency={defaultCurrency} displayRates={rates} targetMultiple={planFacts.targetPerDollar}
               freedomShift={freedomShift} budgets={Object.fromEntries(Object.entries(expenses as Record<string, number>).map(([k, v]) => [k, defaultCurrency === "USD" ? v : v / (rates[defaultCurrency] || 1)]))} />}
             {tab === "offers" && <OffersTab check={moneyCheck} money={(n) => fmt(n, defaultCurrency, rates, true)} retirementWord={usTaxHome ? "Retirement accounts" : "Pension"} onLinkBank={() => openDashboardTab("assets")} />}
@@ -6853,6 +6884,8 @@ export default function Dashboard() {
                 onPlanFor={(key) => { const c = CITIES.find(x => x.key === key); if (c) { if (!cityName) setCityName(c.name); setRetirementCityName(c.name); setRetirementCityCol(c.col); } }} />
             )}
             {tab === "profile" && userId && (
+              <>
+              <PageSky overlap={false} small label="Profile" eyebrow="Account, billing and household" big={userName || "You"} sub={userEmail || undefined} />
               <ProfileTab
                 userId={userId}
                 userEmail={userEmail}
@@ -6867,6 +6900,7 @@ export default function Dashboard() {
                 freedomLabel={freedomDate ? freedomDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : null}
                 trialLabel={referredTrial ? REFERRED_TRIAL_LABEL : TRIAL_LABEL}
               />
+              </>
             )}
           </MotionScene>
         </main>

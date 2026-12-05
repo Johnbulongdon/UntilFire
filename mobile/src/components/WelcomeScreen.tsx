@@ -1,9 +1,12 @@
-import { Image, ScrollView, StyleSheet, useWindowDimensions } from 'react-native'
+import { useState } from 'react'
+import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeIn, FadeInDown, ReduceMotion } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { colors } from '@/theme/colors'
+import { Bean } from './Bean'
 import { Button } from './Button'
+import { SKY, SkyBackdrop } from './Sky'
 import { Text } from './Text'
 
 /** Public welcome artwork. These figures are examples, never account data. */
@@ -15,6 +18,8 @@ export function WelcomeScreen({ onGetStarted, onSignIn }: {
   const artworkHeight = (Math.min(width, 480) - 48) * 1330 / 1182
   const compact = height < 760
   const light = colors.ink === '#151719'
+  const sky = SKY[light ? 'light' : 'dark']
+  const [box, setBox] = useState({ w: 0, h: 0 })
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.ground }]}>
       <ScrollView
@@ -22,7 +27,11 @@ export function WelcomeScreen({ onGetStarted, onSignIn }: {
         showsVerticalScrollIndicator={false}
         bounces={false}
       >
-        <Animated.View entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)}>
+        {/* New look: the yellow sky with Bean waving hello, once. */}
+        <Animated.View entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)}
+          onLayout={ev => setBox({ w: ev.nativeEvent.layout.width, h: ev.nativeEvent.layout.height })}
+          style={{ borderRadius: 28, overflow: 'hidden', backgroundColor: sky.c1, padding: 22, gap: 22 }}>
+          <SkyBackdrop w={box.w} h={box.h} sky={sky} />
           <Image
             source={light ? require('../../assets/brand-logo.png') : require('../../assets/brand-logo-white.png')}
             style={styles.logo}
@@ -30,15 +39,15 @@ export function WelcomeScreen({ onGetStarted, onSignIn }: {
             alt="UntilFire"
             accessibilityLabel="UntilFire"
           />
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.delay(60).duration(280).reduceMotion(ReduceMotion.System)} style={styles.copy}>
-          <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle, { color: colors.ink }]}>
-            {'Make room\nfor more life.'}
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.ink2 }]}>
-            Your next move toward freedom.
-          </Text>
+          <View style={styles.copy}>
+            <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle, { color: sky.ink, paddingRight: 80 }]}>
+              {'Make room\nfor more life.'}
+            </Text>
+            <Text style={[styles.subtitle, { color: sky.ink2 }]}>
+              Your next move toward freedom.
+            </Text>
+          </View>
+          <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: 18 }}><Bean mood="cheer" size={84} /></View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(120).duration(320).reduceMotion(ReduceMotion.System)} style={styles.preview}>

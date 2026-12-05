@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="b.css"><script src="bean.js"></script><script src="shell.js"></script><script src="tab.js"></script></head><body><div id="r"></div><script>
+const p=[140,138,135,130,124,116,106,94,80,64,46,26,10];const d=curve(p,358,150);
+r.innerHTML=`<div class="sky" style="padding-bottom:28px"><div class="top"><span style="font-weight:600">Freedom age</span>${ic('ins',20)}</div>
+<div class="hero" style="text-align:center;margin-top:30px"><div class="eyebrow">You could stop working at</div><div class="big" style="font-size:120px;margin-top:6px">52</div><div class="sub">September 2041 · in 14 years, 9 months</div></div>
+<svg viewBox="0 0 358 170" preserveAspectRatio="none" style="position:relative;z-index:1;width:100%;height:150px;margin-top:20px;overflow:visible"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="var(--skyline)" stop-opacity=".3"/><stop offset="1" stop-color="var(--skyline)"/></linearGradient></defs>
+<path d="${d}" fill="none" stroke="url(#st)" stroke-width="3" stroke-linecap="round"/>
+${[[0,'Now'],[120,'Safety pot ✓'],[240,'Debt free'],[358,'Free']].map((m,i)=>{const y=p[Math.round(m[0]/358*12)];return `<circle cx="${m[0]}" cy="${y}" r="${i==3?7:4.5}" fill="var(--skyline)" ${i>1?'fill-opacity=".9"':''}/><text x="${Math.min(Math.max(m[0],20),330)}" y="${y+(i==3?-16:22)}" text-anchor="middle" font-family="Inter" font-size="11" font-weight="600" fill="var(--skyink)" opacity=".75">${m[1]}</text>`}).join('')}</svg>
+</div>
+<div class="sheet" style="margin-top:16px">
+<div class="card" style="display:flex;gap:14px;align-items:center">${Bean('cheer',62)}<div class="t"><b style="font-size:17px">3 weeks sooner</b><small>You saved $180 more than usual in November.</small></div></div>
+<div class="card"><div class="lab">What would move it</div>
+${[['Save $100 more a month','2 yrs','coin'],['Spend $200 less a month','3 yrs','cart'],['Earn 1% more on investments','1.5 yrs','nw']].map(r=>`<div class="row"><div class="dot" style="background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)">${ic(r[2])}</div><div class="t"><b>${r[0]}</b></div><span style="font-weight:700;color:var(--mintd)">−${r[1]}</span></div>`).join('')}</div>
+</div>${tab('free')}`;
+</script></body></html>

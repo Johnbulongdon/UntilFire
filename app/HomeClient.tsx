@@ -41,7 +41,7 @@ import {
 } from "@/lib/acquisition";
 import Nav from "@/app/components/landing/Nav";
 import BrandedIntake from "@/app/components/landing/BrandedIntake";
-import LandingPage from "@/app/components/landing/NextHorizonLanding";
+import LandingPage from "@/app/components/landing/NightSkyLanding";
 import type { HeroAmounts } from "@/app/components/landing/HeroEstimate";
 import CityScreen, { type CityState } from "@/app/components/landing/CityScreen";
 import OnboardingShell, { ONBOARDING_CSS } from "@/app/components/landing/OnboardingShell";

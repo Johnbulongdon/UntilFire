@@ -2,31 +2,37 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Redirect, router } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { Pressable, View } from 'react-native'
-import Svg, { Circle, Line, Path } from 'react-native-svg'
+import Svg, { Circle, Defs, Line, Path, RadialGradient, Rect, Stop } from 'react-native-svg'
 
 import { AccountSetupCard } from '@/components/AccountSetupCard'
 import { UntilPaydayCard } from '@/components/UntilPaydayCard'
 import { Button } from '@/components/Button'
-import { FreeDaysDots } from '@/components/FreeDaysDots'
+import { Bean } from '@/components/Bean'
+import { FreeDaysStarlight } from '@/components/FreeDaysStarlight'
 import { FreedomLineChart } from '@/components/FreedomLineChart'
 import { GuidedTour } from '@/components/GuidedTour'
 import { useTourAnchor } from '@/components/tour-anchors'
 import { HouseholdCard } from '@/components/HouseholdCard'
+import { BuddyHomeCard } from '@/components/BuddyCards'
+import { useBuddy } from '@/lib/buddy'
+import { freedomPct, monthsUntil } from '@engine/buddy-shared.ts'
 import { RecurringTeaser } from '@/components/RecurringCard'
 import { SetupCard, useSetupOpen } from '@/components/SetupCard'
 import { Icon } from '@/components/Icon'
 import { ProgressTrack, Screen } from '@/components/Screen'
 import { Sunny } from '@/components/Sunny'
+import { SKY } from '@/components/Sky'
 import { Text } from '@/components/Text'
 import { isBrokerageAccount, isRetirementAccount } from '@/lib/balances'
 import { money } from '@/lib/format'
 import { haptic } from '@/lib/haptics'
 import { useAccount, type AccountData } from '@/state/account'
+import { useAppearance } from '@/state/appearance'
 import { useAuth } from '@/state/auth'
 import { saveFireProfile } from '@/lib/mutations'
 import { useFreedom, type Freedom } from '@/state/freedom'
 import { useLivePlan } from '@/state/live-plan'
-import { everydayByDay, freeDays, freeDaysLabel, freeNextLabel, freePaceLabel, guessBillCategory, isCounted, isoDay, paydayLine, quickFreedom, type NextMove } from '@/engine'
+import { everydayByDay, freeDays, freeDaysLabel, freeNextLabel, freePaceLabel, guessBillCategory, isCounted, isoDay, monthGain, paydayLine, progressPercent, quickFreedom, type FreeDays, type NextMove } from '@/engine'
 import { usePlan } from '@/state/plan'
 import { brand, colors } from '@/theme/colors'
 import { splitBudget } from '@/lib/budget-split'
@@ -52,12 +58,17 @@ export default function Home() {
   const payday = data ? freeUntilPayday(data) : null
   const paydayWindow = session?.user.id+':'+payday?.payday.iso+':'+isoDay(new Date())
   const setupOpen = useSetupOpen(data)
+  // series[0] is today and series[k] the pot k years on: the same projection the date is read from.
+  const free = useMemo(() => (result ? freeDays(result.invested, result.target, result.series.map(s => s.invested)) : null), [result])
   if (!plan || !result) return <Redirect href="/onboarding" />
 
   return (
     <Screen tab="home" flat hideTitle title="Home" refreshing={loading && !!data} onRefresh={data ? refresh : undefined}>
-      {data && session && <TodayCard data={data} userId={session.user.id} />}
-      <Hero result={result} />
+      <Hero result={result} name={data?.displayName} free={free} />
+      {data && session && <View style={{ marginTop: -68 }}><TodayCard data={data} userId={session.user.id} /></View>}
+      {free && result.year != null && <FreeDaysStarlight days={free.days >= 1 ? free.days : free.hours} unit={free.days >= 1 ? (free.days === 1 ? 'day' : 'days') : (free.hours === 1 ? 'hour' : 'hours')}
+        label={`${freeDaysLabel(free)} of 365 days filled. That is ${progressPercent(free.share)} of your freedom number.`} gain={monthGain(free.hoursPerMonth)} onPress={() => { haptic.tick(); router.push('/plan/freedom') }} />}
+      {session && <BuddyCard result={result} />}
       <DateMoved result={result} />
       {data && <SavingsGap data={data} />}
       {data && setupOpen === false && <NextMoveCard data={data} />}
@@ -73,56 +84,84 @@ export default function Home() {
 }
 
 /**
- * The hero: free days lead (D-149), the share of the freedom number already
- * there said as days of a year, one dot per day. The freedom date and its
- * path follow in the same yellow card. Without a target it falls back to the
- * date as the headline.
+ * The sky (new look, Dec 2026): Home's yellow hero. The greeting with Bean, the
+ * share of the freedom number already there as the big number (D-149), the
+ * freedom date under it, then the curve. The Free days night sky is its own
+ * card, `FreeDaysStarlight`. Without a target it falls back to the date as the
+ * headline. Mock: docs/design/redesign-2026-12/yellow/home.html.
  */
-function Hero({ result }: { result: Freedom }) {
+function greetingWord(d = new Date()) { const h = d.getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
+
+function Hero({ result, name, free }: { result: Freedom; name?: string | null; free: FreeDays | null }) {
+  const { scheme } = useAppearance()
+  const sky = SKY[scheme]
+  const [box, setBox] = useState({ w: 0, h: 0 })
   const yearsAway = result.years != null ? Math.round(result.years * 10) / 10 : null
   const date = result.year == null ? '65+ years' : result.date ? result.date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : String(result.year)
   const sub = [yearsAway != null ? (yearsAway <= 0 ? 'Now' : yearsAway < 1 ? 'Under a year away' : `${yearsAway.toFixed(1)} years away`) : null, result.ageAtFreedom != null ? `age ${result.ageAtFreedom}` : null].filter(Boolean).join(' · ')
-  // series[0] is today and series[k] the pot k years on: the same projection the date is read from.
-  const free = useMemo(() => freeDays(result.invested, result.target, result.series.map(s => s.invested)), [result])
   const open = () => { haptic.tick(); router.push('/plan/freedom') }
+  const pct = free ? progressPercent(free.share).replace('%', '') : null
+  const first = name?.trim().split(' ')[0]
+  const chip = { backgroundColor: sky.chip, borderWidth: 1, borderColor: sky.chipLine }
   return (
-    <View {...useTourAnchor('hero')} style={{ borderRadius: 28, overflow: 'hidden', backgroundColor: brand.yellow }}>
-      <View style={{ padding: 18, paddingBottom: 14 }}>
-        {free ? (
-          <>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Your money already pays for ${freeDaysLabel(free)} of every year. Free in ${date}. Open your freedom date`} onPress={open}>
-              <Text style={{ color: '#5C5130' }} className="text-[15px]">Your money already pays for</Text>
-              <Text style={{ color: '#151719' }} className="font-display text-[50px] font-bold leading-[56px] tracking-tight">{freeDaysLabel(free)}</Text>
-              <Text style={{ color: '#151719' }} className="text-[15px] font-bold">of every year</Text>
-            </Pressable>
-            <FreeDaysDots days={free.days} />
-            <View className="mt-3 flex-row flex-wrap" style={{ gap: 8 }}>
-              <View className="rounded-full px-3 py-1.5" style={{ backgroundColor: '#151719' }}>
-                <Text style={{ color: brand.yellow }} className="font-mono text-[13px] font-bold">{freeNextLabel(free, money, result.year == null ? null : date)}</Text>
-              </View>
-              {!!freePaceLabel(free.hoursPerMonth) && (
-                <View className="rounded-full px-3 py-1.5" style={{ backgroundColor: '#FFFFFF' }}>
-                  <Text style={{ color: '#151719' }} className="font-mono text-[13px] font-bold">{freePaceLabel(free.hoursPerMonth)}</Text>
-                </View>
-              )}
-            </View>
-            <Pressable className="mt-4 flex-row flex-wrap items-baseline" style={{ columnGap: 8 }} accessibilityRole="button" accessibilityLabel={`Free in ${date}. Open your freedom date`} onPress={open}>
-              <Text style={{ color: '#5C5130' }} className="text-[13px]">Free in</Text>
-              <Text style={{ color: '#151719' }} className="text-[18px] font-bold">{date}</Text>
-              {!!sub && <Text style={{ color: '#5C5130' }} className="text-[13px]">{sub}</Text>}
-            </Pressable>
-          </>
-        ) : (
-          <Pressable accessibilityRole="button" accessibilityLabel={`Free in ${date}. Open your freedom date`} onPress={open}>
-            <Text style={{ color: '#5C5130' }} className="text-[12px] font-bold uppercase tracking-[2px]">Free in</Text>
-            <Text style={{ color: '#151719' }} className="font-display text-[50px] font-bold leading-[56px] tracking-tight">{date}</Text>
-            {!!sub && <Text style={{ color: '#5C5130' }} className="text-[15px]">{sub}</Text>}
-          </Pressable>
+    <View {...useTourAnchor('hero')} onLayout={e => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })} style={{ borderRadius: 28, overflow: 'hidden', backgroundColor: sky.c1 }}>
+      {box.w > 0 && (
+        <Svg width={box.w} height={box.h} style={{ position: 'absolute', top: 0, left: 0 }} pointerEvents="none">
+          <Defs>
+            <RadialGradient id="sky-a" cx="85%" cy="0%" rx="120%" ry="90%"><Stop offset="0" stopColor={sky.c2} stopOpacity="1" /><Stop offset="0.55" stopColor={sky.c2} stopOpacity="0" /></RadialGradient>
+            <RadialGradient id="sky-b" cx="10%" cy="100%" rx="90%" ry="70%"><Stop offset="0" stopColor={sky.c3} stopOpacity="1" /><Stop offset="0.6" stopColor={sky.c3} stopOpacity="0" /></RadialGradient>
+          </Defs>
+          <Rect x={0} y={0} width={box.w} height={box.h} fill="url(#sky-a)" />
+          <Rect x={0} y={0} width={box.w} height={box.h} fill="url(#sky-b)" />
+        </Svg>
+      )}
+      <View style={{ padding: 20, paddingBottom: 76 }}>
+        <Text style={{ color: sky.ink }} className="text-[15px] font-semibold">{greetingWord()}{first ? `, ${first}` : ''}</Text>
+        <View pointerEvents="none" style={{ position: 'absolute', right: 14, top: 60 }}><Bean mood="cheer" size={96} /></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={pct != null ? `${pct}% of your freedom number. Free in ${date}. Open your freedom date` : `Free in ${date}. Open your freedom date`} onPress={open} style={{ marginTop: 22, paddingRight: 96 }}>
+          {pct != null && free ? (
+            <>
+              <Text style={{ color: sky.ink, opacity: 0.75, letterSpacing: 1.2 }} className="text-[12px] font-semibold uppercase">Way to freedom</Text>
+              <Text style={{ color: sky.ink, lineHeight: 70, letterSpacing: -4 }} className="font-display text-[72px] font-bold">{pct}<Text style={{ color: sky.ink, opacity: 0.7, letterSpacing: -0.5 }} className="text-[28px] font-semibold">%</Text></Text>
+              <Text style={{ color: sky.ink2 }} className="mt-2 text-[15px] leading-[21px]">{`Free in ${date}`}{sub ? `\n${sub}` : ''}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={{ color: sky.ink, opacity: 0.75, letterSpacing: 1.2 }} className="text-[12px] font-semibold uppercase">Free in</Text>
+              <Text style={{ color: sky.ink, letterSpacing: -2 }} className="font-display text-[44px] font-bold leading-[50px]">{date}</Text>
+              {!!sub && <Text style={{ color: sky.ink2 }} className="text-[15px]">{sub}</Text>}
+            </>
+          )}
+        </Pressable>
+        {free && (
+          <View className="mt-4 flex-row flex-wrap" style={{ gap: 8 }}>
+            <View className="rounded-full px-3 py-1.5" style={chip}><Text style={{ color: sky.ink }} className="text-[13px] font-semibold">{freeNextLabel(free, money, result.year == null ? null : date)}</Text></View>
+            {!!freePaceLabel(free.hoursPerMonth) && <View className="rounded-full px-3 py-1.5" style={chip}><Text style={{ color: sky.ink }} className="text-[13px] font-semibold">{freePaceLabel(free.hoursPerMonth)}</Text></View>}
+          </View>
         )}
-        <View className="mt-4"><FreedomLineChart f={result} /></View>
+        <View className="mt-4"><FreedomLineChart f={result} dark={scheme === 'dark'} /></View>
       </View>
     </View>
   )
+}
+
+/**
+ * Your freedom buddy on Home (mint). With a buddy and sharing on, it also sends the same whole percent the
+ * website sends and how far the freedom date is, so both screens and both people read one number. Money never leaves.
+ */
+function BuddyCard({ result }: { result: Freedom }) {
+  const { status, sync } = useBuddy()
+  const on = !!status?.buddy && !status.paused
+  const share = useMemo(() => freeDays(result.invested, result.target, result.series.map(s => s.invested))?.share ?? null, [result])
+  const pct = share == null ? null : freedomPct(share)
+  const months = monthsUntil(result.date)
+  const monthsKey = months == null ? null : Math.round(months)
+  useEffect(() => {
+    if (on && pct != null) void sync(pct, months)
+  // A new percent or month is a new sync.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, pct, monthsKey])
+  return <BuddyHomeCard />
 }
 
 /**
@@ -184,7 +223,7 @@ function SavingsGap({ data }: { data: AccountData }) {
 }
 
 /** A soft panel: mint in light; charcoal card with a border in dark, so yellow stays the one big colour (D-141). */
-const panel = () => (colors.ground === '#151719'
+const panel = () => (colors.ground === '#0F1012'
   ? { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }
   : { backgroundColor: '#E3F7EF' })
 
@@ -195,9 +234,10 @@ const panel = () => (colors.ground === '#151719'
  */
 function TodayCard({ data, userId }: { data: AccountData; userId: string }) {
   const { refresh } = useAccount()
+  const { status: buddy } = useBuddy()
   const anchor = useTourAnchor('today')
   const progress = data.profile.today
-  const { day, items } = todayItems(data, progress)
+  const { day, items } = todayItems(data, progress, new Date(), undefined, 0, buddy)
   const count = monthCount(progress.done)
   // The website's rule (D-137, D-146): budget per day, capped by cash after bills; the cash figure small when higher.
   const { today: safe, stretch } = safeToSpend(data)

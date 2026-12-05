@@ -5,6 +5,7 @@ import { Alert, Pressable, View } from 'react-native'
 import { BudgetPace } from '@/components/BudgetPace'
 import { Button } from '@/components/Button'
 import { DetailScreen } from '@/components/DetailScreen'
+import { Sky } from '@/components/Sky'
 import { CategoryGlyph } from '@/components/Icon'
 import { LoadingState } from '@/components/LoadingState'
 import { Card, Label } from '@/components/Screen'
@@ -100,7 +101,10 @@ export default function Budget() {
   }
 
   return (
-    <DetailScreen back="Money" title="Budget" refreshing={loading} onRefresh={refresh}>
+    <DetailScreen back="Money" title="Budget" refreshing={loading} onRefresh={refresh}
+      sky={split.everydayBudget > 0
+        ? <Sky eyebrow="Left to spend" big={money(Math.max(0, split.everydayBudget - split.everydaySpent))} sub={`${money(split.everydaySpent)} spent of ${money(split.everydayBudget)} day-to-day · ${monthName(month)}`} />
+        : <Sky eyebrow="Spent day-to-day" big={money(split.everydaySpent)} sub={monthName(month)} />}>
       <View className="flex-row items-center justify-between rounded-control border border-border bg-card px-2 py-2">
         <Pressable accessibilityRole="button" accessibilityLabel="Previous month" hitSlop={8} disabled={month <= oldest} onPress={() => step(-1)} className="px-3">
           <Text className={`text-[20px] ${month > oldest ? 'text-ink' : 'text-border-2'}`}>‹</Text>

@@ -10,6 +10,7 @@ import { merchantKey } from "@/lib/merchant-memory";
 import { readMerchantRules, type MerchantRule } from "@/lib/merchant-rules";
 import { markPaid, occurrences, type Bill } from "@/lib/spend-forecast";
 import DoneCheck from "./DoneCheck";
+import { useBuddy } from "./useBuddy";
 
 const mono: React.CSSProperties = { fontFamily: "var(--uf-font-mono)", fontVariantNumeric: "tabular-nums" };
 const muted: React.CSSProperties = { color: "var(--uf-ink-3)" };
@@ -79,7 +80,8 @@ export type TodayWrite =
   | { id: string; need: "need" | "want" }
   | { lease: string; decision: LeaseDecision }
   | { renttag: "Rent" | "Mortgage" }
-  | { paid: string };
+  | { paid: string }
+  | { cheer: string };
 
 /** What the payday plan needs from Home (D-150): the repeating paychecks, and the plan for a pay that landed. */
 export interface PaydayFacts {
@@ -115,6 +117,7 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
   onOpenStory?: () => void;
 }) {
   const { progress, setProgress, rows, setRows, leases, setLeases, oldRentTag, setOldRentTag, shopRules, setShopRules, sorted } = useTodayData(userId, toUsd);
+  const { status: buddy, cheer: sendCheer } = useBuddy(userId);
 
   // Pay that landed in the last three days, and the plan for it (lib/payday-plan), the phone's rule.
   const pay = useMemo(() => {
@@ -129,7 +132,7 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
     return landed && plan ? { iso: landed.iso, plan } : null;
   }, [payday, progress, rows]);
 
-  const list = progress ? webTodayItems({ rows, bills, progress, leases, oldRentTag, shopRules, sorted, pay, story }) : null;
+  const list = progress ? webTodayItems({ rows, bills, progress, leases, oldRentTag, shopRules, sorted, pay, story, buddy }) : null;
 
   /* Each answer is saved straight away; the answer that empties the list also
      marks the day finished. Need or want is written onto the spend itself, a
@@ -170,6 +173,9 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
       if (tx.error || eb.error) { console.error("[today] retag", tx.error ?? eb.error); return; }
       nextOld = false;
       setOldRentTag(false);
+    } else if (write && "cheer" in write) {
+      // The buddy is told; if it fails the item stays so the cheer can be sent again.
+      try { await sendCheer(write.cheer); } catch (e) { console.error("[today] cheer", e); return; }
     } else if (write && "paid" in write) {
       // Marked paid with no transaction (D-152), the same update as Calendar's Mark paid.
       const bill = bills.find((b) => b.id === write.paid);
@@ -181,11 +187,11 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
     }
     // A sorted spend leaves by its tag; everything else is acked, which also stops a second ask the same stage.
     const acks = write && "need" in write ? progress.acks : [...progress.acks, key];
-    const left = webTodayItems({ rows: nextRows, bills, progress: { ...progress, acks }, leases: nextLeases, oldRentTag: nextOld, sorted, pay, story }).items;
+    const left = webTodayItems({ rows: nextRows, bills, progress: { ...progress, acks }, leases: nextLeases, oldRentTag: nextOld, sorted, pay, story, buddy }).items;
     const next = { acks, done: left.length === 0 ? [...progress.done, list.day] : progress.done };
     setProgress(next);
     await saveProgress(userId, next);
-  }, [userId, progress, list, rows, leases, oldRentTag, bills, shopRules, sorted, pay, story, onBillPaid, setProgress, setRows, setLeases, setOldRentTag, setShopRules]);
+  }, [userId, progress, list, rows, leases, oldRentTag, bills, shopRules, sorted, pay, story, buddy, sendCheer, onBillPaid, setProgress, setRows, setLeases, setOldRentTag, setShopRules]);
 
   // Nothing to answer: opening the day counts it (D-108).
   const quiet = progress && list ? quietDayToMark(progress.done, list.items.length) : null;
@@ -302,6 +308,27 @@ export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer,
                     <Button size="sm" variant="ghost" onClick={() => onAnswer(item.key)}>Skip it</Button>
                   </span>
                 </>
+              )}
+              {item.kind === "buddy-step" && (
+                <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 20, background: "var(--uf-lilac)", color: "var(--uf-ink)" }}>
+                  <span style={{ display: "grid", gap: 2 }}>
+                    <span style={{ fontWeight: 700 }}>{item.name} finished a step</span>
+                    <span className="uf-t-small" style={{ opacity: 0.8 }}>&ldquo;{item.label}&rdquo;</span>
+                  </span>
+                  <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <Button size="sm" onClick={() => onAnswer(item.key, { cheer: item.eventId })}>Send a cheer 👏</Button>
+                    <Button size="sm" variant="ghost" onClick={() => onAnswer(item.key)}>Not now</Button>
+                  </span>
+                </div>
+              )}
+              {item.kind === "buddy-cheer" && (
+                <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 20, background: "var(--uf-lilac)", color: "var(--uf-ink)" }}>
+                  <span style={{ display: "grid", gap: 2 }}>
+                    <span style={{ fontWeight: 700 }}>{item.name} cheered you on 👏</span>
+                    <span className="uf-t-small" style={{ opacity: 0.8 }}>For &ldquo;{item.label}&rdquo;</span>
+                  </span>
+                  <span><Button size="sm" onClick={() => onAnswer(item.key)}>Thanks</Button></span>
+                </div>
               )}
               {item.kind === "lease" && (
                 <>

@@ -6,7 +6,7 @@ import type { WidgetRow, WidgetSnapshot } from './snapshot'
 
 type Hex = `#${string}`
 const LIGHT = { card: '#FFFFFF', ink: '#151719', ink2: '#5C6170', ink3: '#686D7C', soft: '#EFEDF4', pos: '#17684B', pill: '#151719', pillInk: '#FFFFFF' } as const
-const DARK = { card: '#202226', ink: '#FAFAFD', ink2: '#C3C6D0', ink3: '#A9ADBA', soft: '#32353D', pos: '#8FD8B9', pill: '#FAFAFD', pillInk: '#151719' } as const
+const DARK = { card: '#1A1B1E', ink: '#F4F1FA', ink2: '#C9C3D6', ink3: '#A39DB1', soft: '#2B2C31', pos: '#8FD8B9', pill: '#FAFAFD', pillInk: '#151719' } as const
 type Palette = { [K in keyof typeof LIGHT]: Hex }
 // The UntilFire mark (public/brand), black on light and white on dark (John, 9 Nov 2026: "like the logo, not a cube").
 const MARK = require('../../assets/brand-mark.png')

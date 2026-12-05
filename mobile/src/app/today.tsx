@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Icon } from '@/components/Icon'
 import { LoadingState } from '@/components/LoadingState'
 import { PaydaySplit } from '@/components/PaydaySplit'
+import { useBuddy } from '@/lib/buddy'
 import { Sunny } from '@/components/Sunny'
 import { Text } from '@/components/Text'
 import { FLAG_COPY } from '@/components/WorthALook'
@@ -26,7 +27,7 @@ import { setTodayReminder } from '@/lib/today-reminder'
 import { useAccount, type TodayProgress, type Transaction } from '@/state/account'
 import { useAuth } from '@/state/auth'
 import { useFreedom } from '@/state/freedom'
-import { colors, TAB_COLOR } from '@/theme/colors'
+import { brand, colors, TAB_COLOR } from '@/theme/colors'
 import { maybeAskForRating } from '@/lib/rating'
 
 const ASKED = 'today-reminder-asked'
@@ -53,6 +54,7 @@ export default function Today() {
   const { data, refresh } = useAccount()
   // The freedom number, for the payday plan's hours line.
   const target = useFreedom()?.target ?? 0
+  const { status: buddy, cheer } = useBuddy()
   const player = useAudioPlayer(require('../../assets/sounds/day-complete.wav'))
   // Answers given here, on top of what the account has saved, so the list never counts from an empty start.
   const [local, setLocal] = useState<TodayProgress>({ done: [], acks: [] })
@@ -76,7 +78,7 @@ export default function Today() {
     return () => clearTimeout(t)
   }, [undo])
 
-  const { day, items } = useMemo(() => (data ? todayItems(data, progress, new Date(), finished ?? undefined, target) : { day: '', items: [] as TodayItem[] }), [data, progress, finished, target])
+  const { day, items } = useMemo(() => (data ? todayItems(data, progress, new Date(), finished ?? undefined, target, buddy) : { day: '', items: [] as TodayItem[] }), [data, progress, finished, target, buddy])
   const open = items.filter(i => !cleared.has(i.key))
   total.current = Math.max(total.current, cleared.size + open.length)
 
@@ -228,7 +230,7 @@ export default function Today() {
   }
 
   const item = open[0]
-  const card = item ? cardFor(item, { ack, run, file, shop, budget: data.budget, userId: session.user.id, day }) : null
+  const card = item ? cardFor(item, { ack, run, file, shop, cheer, budget: data.budget, userId: session.user.id, day }) : null
   const doneCount = total.current - open.length
   return (
     <Frame
@@ -286,6 +288,7 @@ function cardFor(item: TodayItem, h: {
   run: (i: TodayItem, work: () => Promise<string | null>) => void
   file: (i: TodayItem, t: Transaction, category: string, need?: 'need' | 'want') => void
   shop: (i: TodayItem, t: Transaction, need: 'need' | 'want') => void
+  cheer: (eventId: string) => Promise<void>
   budget: Record<string, number>
   userId: string
   day: string
@@ -383,6 +386,23 @@ function cardFor(item: TodayItem, h: {
       // The month story (D-151): opening it or skipping it answers the item; the story itself is its own screen.
       return { eyebrow: 'Your month', title: `Your ${item.story!.monthName} story is ready`, sub: 'A few short pages about your month. It takes under a minute.',
         choices: [{ label: 'See my story', onPress: () => { h.ack(item); router.push('/month-story') } }, { label: 'Skip it', kind: 'quiet', onPress: () => h.ack(item) }] }
+    case 'buddy-step': {
+      // Your freedom buddy finished a step: the step's name only, never an amount. One cheer per step, enforced on the server.
+      const { name, label, eventId } = item.buddy!
+      return { eyebrow: 'Freedom buddy', title: `${name} finished a step`,
+        body: <View className="self-start rounded-3xl px-4 py-3" style={{ backgroundColor: brand.lilac }}><Text style={{ color: '#151719' }} className="text-[17px] font-semibold">{`“${label}”`}</Text></View>,
+        choices: [{ label: 'Send a cheer 👏', onPress: () => h.run(item, async () => {
+          try { await h.cheer(eventId!) } catch (e) { return e instanceof Error ? e.message : 'Could not send the cheer. Try again.' }
+          h.ack(item)
+          return null
+        }) }, { label: 'Not now', kind: 'quiet', onPress: () => h.ack(item) }] }
+    }
+    case 'buddy-cheer': {
+      const { name, label } = item.buddy!
+      return { eyebrow: 'Freedom buddy', title: `${name} cheered you on 👏`,
+        body: <View className="self-start rounded-3xl px-4 py-3" style={{ backgroundColor: brand.lilac }}><Text style={{ color: '#151719' }} className="text-[17px] font-semibold">{`For “${label}”`}</Text></View>,
+        choices: [{ label: 'Thanks', onPress: () => h.ack(item) }] }
+    }
     case 'goal':
       return { eyebrow: 'Goal reached', title: `${item.goal!.name}!`, amount: money(item.goal!.target_amount), sub: 'saved. Nicely done.',
         choices: [{ label: 'Nice!', onPress: () => h.ack(item) }] }

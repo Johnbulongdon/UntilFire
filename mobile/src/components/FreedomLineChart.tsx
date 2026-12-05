@@ -23,8 +23,10 @@ const PAD_TOP = 26
  * and a dashed line on its year, so the move reads without relying on colour.
  */
 /** Home has a fixed yellow surface: isolate chart ink from the global dark theme. */
-export function FreedomLineChart({ f }: { f: Freedom }) {
-  const c = {line:'#151719',target:'#655A3999',ring:'#FFE58A',scrub:'#151719',label:'#5C5130'}
+export function FreedomLineChart({ f, dark = false }: { f: Freedom; dark?: boolean }) {
+  const c = dark
+    ? { line: '#FFE58A', target: '#FFFFFF77', ring: '#1A1B1E', scrub: '#FFE58A', label: 'rgba(255,255,255,0.75)' }
+    : { line: '#151719', target: '#655A3999', ring: '#FFE58A', scrub: '#151719', label: '#5C5130' }
   const [range, setRange] = useState<number>(0)
   const [width, setWidth] = useState(0)
   const [scrub, setScrub] = useState<number | null>(null)

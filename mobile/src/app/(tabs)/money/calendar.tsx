@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Bouncy } from '@/components/Bouncy'
 import { DetailScreen } from '@/components/DetailScreen'
+import { Sky } from '@/components/Sky'
 import { Card, Label } from '@/components/Screen'
 import { Text } from '@/components/Text'
 import { EmptyState } from '@/components/EmptyState'
@@ -98,7 +99,8 @@ export default function Bills() {
 
   return (
     <View className="flex-1">
-      <DetailScreen back="Money" title="Calendar" subtitle="Bills and paydays" refreshing={loading} onRefresh={refresh}>
+      <DetailScreen back="Money" title="Calendar" subtitle="Bills and paydays" refreshing={loading} onRefresh={refresh}
+        sky={<Sky overlap={false} eyebrow="Bills coming up" big={money(out)} sub={`${money(inn)} coming in · Bills and paydays`} />}>
         <Card>
           <View className="flex-row">
             <View className="flex-1"><Label>Expenses, next 30 days</Label><Text className="mt-1 font-mono text-[22px] text-ink">{money(out)}</Text></View>

@@ -5,6 +5,7 @@ import { View } from 'react-native'
 
 import { LoadingState } from '@/components/LoadingState'
 import { DetailScreen } from '@/components/DetailScreen'
+import { Sky } from '@/components/Sky'
 import { PrimaryButton } from '@/components/PrimaryButton'
 import { Card, Label, ProgressTrack } from '@/components/Screen'
 import { Text } from '@/components/Text'
@@ -14,6 +15,7 @@ import { contributionFacts, EMPTY_PLAN } from '@/lib/contribution-facts'
 import { money } from '@/lib/format'
 import { contributionDestinations, contributionWarnings } from '@engine/contribution-presentation.ts'
 import { haptic } from '@/lib/haptics'
+import { useBuddy } from '@/lib/buddy'
 import { saveFireProfile } from '@/lib/mutations'
 import { useAccount } from '@/state/account'
 import { useAuth } from '@/state/auth'
@@ -27,6 +29,7 @@ import { useAuth } from '@/state/auth'
 export default function Contributions() {
   const { session } = useAuth()
   const { data, loading, refresh } = useAccount()
+  const { reportStep } = useBuddy()
   const [marking, setMarking] = useState(false)
   const [showHow, setShowHow] = useState(false)
   const [showMix, setShowMix] = useState(false)
@@ -53,7 +56,8 @@ export default function Contributions() {
   const primaryWarning = warnings[0]
 
   return (
-    <DetailScreen back="Plan" title="Contributions" refreshing={loading} onRefresh={refresh}>
+    <DetailScreen back="Plan" title="Contributions" refreshing={loading} onRefresh={refresh}
+      sky={<Sky overlap={false} eyebrow="Your steps to freedom, in order" big="Contributions" />}>
       {primaryWarning && <Card>
         <Text className="text-[16px] font-bold text-ink">{primaryWarning.action === 'accounts' ? 'Update your balances first' : 'Review your cash flow first'}</Text>
         <Text className="mt-2 text-[14px] leading-5 text-ink-2">{warnings.map(w => w.text).join(' ')}</Text>
@@ -72,6 +76,8 @@ export default function Contributions() {
               const problem = await saveFireProfile(session.user.id, { contributionDone: a.done ? null : { iso: a.forecast.contributionIso, amount: Math.round(view.budget) } })
               setMarking(false)
               if (problem) { haptic.warn(); return }
+              // A finished step: the buddy sees its name only (never the amount).
+              if (!a.done && view.next) void reportStep(view.next.kind)
               haptic.success(); refresh()
             }} />
         )}
