@@ -4760,7 +4760,7 @@ function PlanFreedomDate({ date, fireAge, years, growthPct, deltaYears, invested
   const compact = fmtCompact ?? ((n: number) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1000)}k`);
   // The calm headline (D-42): self-contained, because a test renders it alone.
   return (
-    <PageSky overlap={false} label="Freedom date" center={age !== null}
+    <PageSky overlap={false} label="Your freedom date" center={age !== null}
       eyebrow={label ? (age !== null ? "You could stop working at" : "Your freedom date") : "Your freedom date"}
       big={label ? (age !== null ? age : label) : "Not yet"}
       sub={label ? (

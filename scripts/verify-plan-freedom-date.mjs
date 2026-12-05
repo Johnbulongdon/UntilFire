@@ -34,8 +34,12 @@ const locationSource = readFileSync('lib/fire/retirement-location.ts', 'utf8').r
 const code = locationSource + '\n' + ['calcProjection', 'freedomProjection', 'projectionInputs', 'effectiveBalances', 'effectiveDebts', 'isRetirementInvestmentAccount', 'isBrokerageInvestmentAccount', 'normalizePlaidSubtype', 'exactFreedomDateFrom', 'PlanFreedomDate'].map(pick).join('\n')
   + '\nexports.freedomProjection = freedomProjection; exports.calcProjection = calcProjection; exports.PlanFreedomDate = PlanFreedomDate; exports.effectiveBalances = effectiveBalances; exports.effectiveDebts = effectiveDebts;';
 const exports = {};
+// PageSky is the real component (components/ui/PageSky.tsx), run in the same sandbox, so its eyebrow, big number and sub line render as on the page.
+const pageSkyExports = {};
+vm.runInNewContext(ts.transpileModule(readFileSync('components/ui/PageSky.tsx', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2020 } }).outputText, { exports: pageSkyExports, React });
+const PageSky = pageSkyExports.default;
 vm.runInNewContext(ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2020 } }).outputText,
-  { exports, connectedDebt, connectedBalance, TAX_ESTIMATES_AVAILABLE, Math, Date, Object, React, retirementCash, DEFAULT_CASH_GROWTH, bridgeRequired, freedomDebt, REAL_RETURN: 0.069, freedomAgeAt: (age, years) => Math.round(age + years) });
+  { exports, PageSky, connectedDebt, connectedBalance, TAX_ESTIMATES_AVAILABLE, Math, Date, Object, React, retirementCash, DEFAULT_CASH_GROWTH, bridgeRequired, freedomDebt, REAL_RETURN: 0.069, freedomAgeAt: (age, years) => Math.round(age + years) });
 const { freedomProjection, calcProjection, PlanFreedomDate, effectiveBalances, effectiveDebts } = exports;
 
 // A person: $8k/month take-home, $5k spending, $60k invested, $10k in a linked savings account (no needs set, so all of it counts).
