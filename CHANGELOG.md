@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Peek at your Home before signing up; the first question on the landing hero (website)
+
+- Your sky now ends on **See my Home** instead of "Light up more stars". It opens `/preview`: a read-only Home from the answers kept in this browser (freedom date and age, share of the way there, free days sky, first next move), drawn with the real Home cards. A bar at the bottom, "Save your plan", opens the same Google or email sign-up as the save step, with the answers carried as before. "Save my plan" stays on Your sky, and the save page has "See my Home first". Nothing is shown that the calculator did not compute; with no kept answers `/preview` returns to the calculator; signed-in people go to the dashboard. `/preview` is not indexed and hides the site header.
+- The landing hero (night sky, Bean, same headline) now asks the calculator's first question, "What does freedom mean to you?", with its three answers. Tapping one opens the calculator on the city question with that answer kept, and sends `funnel_calculator_step_viewed` (`step_id=goal`). The sky's mouse/tap hint moved below the question. The hero button "Light up my real sky" is replaced by the question.
+- New events `funnel_guest_home_viewed` and `funnel_guest_save_clicked`; `funnel_reveal_cta_clicked` gains `placement=guest_home` (see `docs/analytics/EVENTS.md`). `CalculatorPrefill` gains optional `freedomAge`. `NextMoveCard`'s "Not now" is optional. Journeys map lists the new Guest Home step. Decision D-156.
+- Checked: types, lint (no new warnings), build, money-rules, reveal save-plan CTA (updated), reveal step tracking, journeys, backdrop sample. Browser check at 390 and 1280, light and dark, with sample numbers (not a signed-in account, not measured on live traffic). Phone app unchanged (it has no peek yet).
+
 ## 2026-12-05 — New look, step 1: Home sky, Bean, starlight Free days
 
 - Colour tokens now follow `docs/design/redesign-2026-12/yellow/b.css` (warm ground, charcoal dark mode, yellow sky). Semantic positive/negative text colours stay as they were so contrast holds.

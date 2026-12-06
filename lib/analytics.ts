@@ -17,6 +17,9 @@ import {
   type CalculatorStepProperties,
   type CalculatorRevealedProperties,
   type RevealCtaClickedProperties,
+  type GuestHomeViewedProperties,
+  type GuestSaveClickedProperties,
+  type GuestSavePlacement,
   type RevealCtaPlacement,
   type RevealStepId,
   type RevealStepViewedProperties,
@@ -361,6 +364,24 @@ export function trackRevealCtaClicked(input: {
   // sendInstantly: sign-in or /login follows immediately, and a
   // queued event can lose the race with the unload.
   capture(FunnelEvents.REVEAL_CTA_CLICKED, props, { sendInstantly: true });
+}
+
+/** Once per visit to the guest Home preview (/preview). */
+export function trackGuestHomeViewed(input: { hasAge: boolean; landingSource?: string }) {
+  const props: GuestHomeViewedProperties = withVersion({
+    has_age: input.hasAge,
+    ...(input.landingSource ? { landing_source: input.landingSource } : {}),
+  });
+  capture(FunnelEvents.GUEST_HOME_VIEWED, props);
+}
+
+/** A tap on "Save your plan" (or a card button) inside the guest Home; the sign-up sheet opens. */
+export function trackGuestSaveClicked(input: { placement: GuestSavePlacement; landingSource?: string }) {
+  const props: GuestSaveClickedProperties = withVersion({
+    placement: input.placement,
+    ...(input.landingSource ? { landing_source: input.landingSource } : {}),
+  });
+  capture(FunnelEvents.GUEST_SAVE_CLICKED, props);
 }
 
 export function trackNextMoveViewed(input: { moveCount: number; topPriority: number }) {

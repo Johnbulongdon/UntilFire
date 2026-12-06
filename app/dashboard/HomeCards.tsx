@@ -142,7 +142,8 @@ export function NextMoveCard({ move, fmt, onOpen, onSnooze, icon, because }: {
   because?: string;
   fmt: (n: number) => string;
   onOpen: () => void;
-  onSnooze: () => void;
+  /** Leave out where "Not now" has no meaning (the guest preview before sign-up). */
+  onSnooze?: () => void;
   /** Defaults to one per destination tab. */
   icon?: IconName;
 }) {
@@ -181,7 +182,7 @@ export function NextMoveCard({ move, fmt, onOpen, onSnooze, icon, because }: {
       )}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
         <Button variant="primary" onClick={onOpen} style={{ flex: 1 }}>{move.button}</Button>
-        <Button variant="ghost" size="sm" onClick={onSnooze}>Not now</Button>
+        {onSnooze && <Button variant="ghost" size="sm" onClick={onSnooze}>Not now</Button>}
       </div>
     </Card>
   );

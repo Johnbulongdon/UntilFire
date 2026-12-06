@@ -39,6 +39,16 @@ export function backdropMove(answers: { monthlySpend?: number; monthlySavings?: 
   return { kind: 'pot', amount: toPot, split, potMonths: step.monthsCovered }
 }
 
+/** The card's title and one line on what it is worth, in the visitor's own money format. */
+export function backdropMoveWords(move: BackdropMove, fmt: (n: number) => string): { title: string; payoff: string } {
+  const title = move.kind === 'free' ? `Keep spending near ${fmt(move.amount)} a month`
+    : move.kind === 'invest' ? `Invest ${fmt(move.amount)} a month`
+    : move.kind === 'pot' ? `Put ${fmt(move.amount)} into your safety pot`
+    : `Close your ${fmt(move.amount)} monthly gap`
+  const payoff = move.kind === 'free' ? 'Your savings cover your number' : move.kind === 'invest' ? 'Your safety pot is full' : move.kind === 'pot' ? 'A buffer before anything else' : 'Spend less than you earn first'
+  return { title, payoff }
+}
+
 /** `YYYY-MM-DD` for `days` from `from`, in local time. */
 export function isoFrom(from: Date, days: number): string {
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days)

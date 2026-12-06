@@ -14,7 +14,7 @@ import styles from "./SiteHeader.module.css";
  * renders its own fixed copy over the hero. The app itself (dashboard,
  * admin), sign-in, and the creator embed keep their own chrome.
  */
-const HIDDEN_ON = ["/dashboard", "/admin", "/embed", "/login", "/auth", "/styleguide", "/transactions", "/r/"];
+const HIDDEN_ON = ["/preview", "/dashboard", "/admin", "/embed", "/login", "/auth", "/styleguide", "/transactions", "/r/"];
 
 export function showsSiteHeader(pathname: string): boolean {
   if (pathname === "/") return false; // LandingPage renders <SiteHeader fixed />.

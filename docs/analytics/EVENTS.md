@@ -22,6 +22,8 @@ funnel_landing_viewed
            → funnel_calculator_revealed
            → funnel_reveal_step_viewed (step_id=freedom_age … stars, save, or unreachable)
            → funnel_reveal_cta_clicked
+           → [peek branch, 2026-12-06] funnel_guest_home_viewed → funnel_guest_save_clicked
+                                       → funnel_reveal_cta_clicked (placement=guest_home)
            → funnel_signup_started
            → funnel_signup_completed   (every sign-in; kept for existing insights)
            → funnel_signup_new_user    (website, first sign-in only, once per account)
@@ -151,6 +153,11 @@ querying history.
     own value (`0`) so historical data for `city`/`income`/`savings`/`portfolio`
     stays comparable across the change.
   - `landing_source` - optional route/source label.
+  - Since 6 December 2026 the landing hero asks the first question itself
+    ("What does freedom mean to you?"). Answering it sends `goal` (index `0`)
+    and the calculator opens on `city`, which sends its own event. `goal` is
+    sent only from that hero answer; the intake screen's own first question
+    (reached by the "Find my freedom age" buttons) still sends no `goal` event.
 
 ### `funnel_calculator_revealed`
 
@@ -166,7 +173,7 @@ querying history.
 
 ### `funnel_reveal_step_viewed`
 
-`savings_pace` (index 8) was retired on 8 November 2026 (D-144); the id stays for older data. `first_step` (Your first step, index 9) is the last results page. `stars` (Your sky, index 10, added 6 December 2026) comes after it and right before save (7): the free days as gold stars, then "Light up more stars" to the save page. Order: `freedom_age`, `life_years`, `freedom_number`, then `first_step`; `stack_up` (5) shows before `first_step` only when the safety pot is already full, and is the last page when the answers give no monthly spending.
+`savings_pace` (index 8) was retired on 8 November 2026 (D-144); the id stays for older data. `first_step` (Your first step, index 9) is the last results page. `stars` (Your sky, index 10, added 6 December 2026) comes after it and right before save (7): the free days as gold stars, then "See my Home" (the read-only Home preview, see `funnel_guest_home_viewed`) or, quieter, "Save my plan" to the save page. Order: `freedom_age`, `life_years`, `freedom_number`, then `first_step`; `stack_up` (5) shows before `first_step` only when the safety pot is already full, and is the last page when the answers give no monthly spending.
 
 - **Where**: `app/components/RevealFlow.tsx` reports each step through its
   `onStepViewed` prop (an effect on the current step), and `app/HomeClient.tsx`
@@ -200,12 +207,36 @@ querying history.
   fixes: never reaching the save step of the reveal sequence, reaching it and
   not clicking, or clicking and then balking at Google sign-in.
 - **Properties**:
-  - `placement` — `reveal_save_step` (step 7 of the reveal sequence) or
-    `unreachable` (the variant shown when the inputs never reach the freedom
+  - `placement` — `reveal_save_step` (step 7 of the reveal sequence),
+    `guest_home` (sign-up started from the save sheet in the guest Home, see
+    below) or `unreachable` (the variant shown when the inputs never reach the freedom
     number within the 65-year projection). Worth separating: whether someone
     just told their plan does not get there still saves it is a different
     question from ordinary conversion.
   - `landing_source` — optional.
+
+### `funnel_guest_home_viewed`
+
+- **Where**: `app/preview/GuestHome.tsx`, once per mount of `/preview`, the
+  read-only Home built from the calculator answers kept in this browser
+  (peek before sign-up, 6 December 2026). Reached from "See my Home" on
+  Your sky or the save page. Nothing is sent when there are no kept answers
+  (the page sends the visitor back to the calculator).
+- **Why it exists**: the save step lost every real visitor. This says how many
+  take the peek, and with `funnel_guest_save_clicked` and
+  `funnel_signup_started` whether seeing Home first moves anyone to sign up.
+- **Properties**: `has_age` (boolean, the freedom age was shown, not only the
+  year); `landing_source` (optional).
+
+### `funnel_guest_save_clicked`
+
+- **Where**: `app/preview/GuestHome.tsx`, a tap on "Save your plan" in the
+  sticky bar, or on a button of the freedom card or next move card. It opens
+  the sign-up sheet (Google or email, `SignInCard`); starting either one then
+  sends `funnel_reveal_cta_clicked` with `placement=guest_home` and
+  `funnel_signup_started` as on the save step.
+- **Properties**: `placement` (`sticky_bar` | `freedom_card` | `next_move`);
+  `landing_source` (optional).
 
 ### `funnel_signup_started`
 
