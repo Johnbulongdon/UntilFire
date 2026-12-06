@@ -973,11 +973,16 @@ function RevealScreen({ city, income, savings, stateKey, currency = "USD", curre
     return `${symbol}${Math.round(v)}`;
   };
 
-  const prefill: CalculatorPrefill = { monthlyIncome: Math.round(takeHome / 12), monthlySavings: savings, monthlySpendEstimate: Math.max(0, Math.round(takeHome / 12 - savings)), cityName: city.name, stateKey, fireTarget: result.fireTarget, annualCost: city.col, retireYear: result.retireYear ?? undefined, currentAge, portfolioBalance, landingSource, defaultCurrency: currency, realReturn: marketReturn };
+  const prefill: CalculatorPrefill = { monthlyIncome: Math.round(takeHome / 12), monthlySavings: savings, monthlySpendEstimate: Math.max(0, Math.round(takeHome / 12 - savings)), cityName: city.name, stateKey, fireTarget: result.fireTarget, annualCost: city.col, retireYear: result.retireYear ?? undefined, currentAge, portfolioBalance, landingSource, defaultCurrency: currency, realReturn: marketReturn, ...(freedomAge !== null && !ageWasAssumed ? { freedomAge } : {}) };
   /** Keeps the result in this browser so the dashboard picks it up after sign-in. */
   const keepResult = (placement: RevealCtaPlacement) => {
     trackRevealCtaClicked({ placement, landingSource });
     saveCalculatorPrefill({ ...prefill, generatedAt: new Date().toISOString() });
+  };
+  /** "See my Home": keeps the answers in this browser and opens the read-only preview. */
+  const onPeek = () => {
+    saveCalculatorPrefill({ ...prefill, generatedAt: new Date().toISOString() });
+    router.push("/preview");
   };
   const onSave = (placement: RevealCtaPlacement) => {
     keepResult(placement);
@@ -1027,6 +1032,7 @@ function RevealScreen({ city, income, savings, stateKey, currency = "USD", curre
         onSave={onSave}
         prefill={prefill}
         onKeepResult={() => keepResult("reveal_save_step")}
+        onPeek={onPeek}
         onStepViewed={(step, unreachable) => trackRevealStepViewed({
           stepId: unreachable ? "unreachable" : REVEAL_STEP_IDS[step],
           stepIndex: step,
@@ -1198,6 +1204,8 @@ export default function HomeClient() {
   const [answers, setAnswers] = useState<Partial<Record<Screen, string>>>({});
   // Amounts typed into the homepage estimate, so the questions open filled in.
   const [heroAmounts, setHeroAmounts] = useState<HeroAmounts | null>(null);
+  // The hero asks the calculator's first question; the answer opens question 2.
+  const [heroGoal, setHeroGoal] = useState<string | null>(null);
   const reportAnswer = useMemo(() => Object.fromEntries(WIZARD.map(({ screen: key }) =>
     [key, (text: string) => setAnswers(previous => previous[key] === text ? previous : { ...previous, [key]: text })])) as Record<string, (text: string) => void>, []);
   const wizardIndex = WIZARD.findIndex(w => w.screen === screen);
@@ -1522,11 +1530,12 @@ export default function HomeClient() {
       `}</style>
 
       {screen === "hero" ? (
-        <LandingPage onStart={() => { setHeroAmounts(null); setScreen("city"); }} onEstimate={amounts => { setHeroAmounts(amounts); setScreen("city"); }} signedIn={signedIn} referred={!!landingSource?.startsWith("ref-")} />
+        <LandingPage onStart={() => { setHeroAmounts(null); setHeroGoal(null); setScreen("city"); }}
+          onGoal={goal => { setHeroAmounts(null); setHeroGoal(goal); trackCalculatorStepViewed("goal", landingSource); setScreen("city"); }} onEstimate={amounts => { setHeroAmounts(amounts); setScreen("city"); }} signedIn={signedIn} referred={!!landingSource?.startsWith("ref-")} />
       ) : (
       <>
       <div hidden={screen === "reveal"}>
-        <BrandedIntake initialCity={cityState} initialCurrency={currency} initialAmounts={heroAmounts} startAt={screen === "income" ? 3 : heroAmounts ? 1 : 0}
+        <BrandedIntake initialCity={cityState} initialCurrency={currency} initialAmounts={heroAmounts} initialGoal={heroGoal ?? undefined} startAt={screen === "income" ? 3 : heroAmounts || heroGoal ? 1 : 0}
           currencyForState={stateToCurrency} onBack={()=>setScreen("hero")}
           onStep={index=>{const ids:Record<number,CalculatorStepId>={1:'city',3:'income',4:'savings',5:'portfolio',6:'age'};if(ids[index])trackCalculatorStepViewed(ids[index],landingSource)}}
           onComplete={answer=>{setCityState(answer.city);setCurrency(answer.currency);setIncome(answer.income);setSavings(answer.income/12-answer.expenses);setPortfolioBalance(answer.invested);setCurrentAge(answer.age);setScreen("reveal")}}/>

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { nightBean } from "./nightBean";
+import { GOAL_OPTIONS, GOAL_QUESTION } from "@/lib/intake-inputs";
 
 /**
  * The night-sky hero: a full-bleed canvas of 365 stars (one per day), with Bean
@@ -10,7 +11,7 @@ import { nightBean } from "./nightBean";
  * constellation lines, Bean trail, shooting stars at 50/100/200/300, auto-finish
  * after 330, aurora finale at 365, paused when off screen, and reduced motion.
  */
-export default function NightSkyHero({ onStart, signedIn }: { onStart: () => void; signedIn?: boolean }) {
+export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: () => void; onGoal?: (goal: string) => void; signedIn?: boolean }) {
   const heroRef = useRef<HTMLElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
   const beanRef = useRef<HTMLDivElement>(null);
@@ -180,9 +181,18 @@ export default function NightSkyHero({ onStart, signedIn }: { onStart: () => voi
         </nav>
         <h1>Find when work becomes <b>optional</b>.</h1>
         <p className="ns-lead">Move Bean around. Every star it lights is a day your money could pay for.</p>
+        {onGoal && (
+          <div className="ns-ask" role="group" aria-labelledby="ns-ask-q">
+            <p className="ns-ask-q" id="ns-ask-q">{GOAL_QUESTION}</p>
+            <div className="ns-ask-opts">
+              {GOAL_OPTIONS.map((g) => <button type="button" key={g} className="ns-ask-opt" onClick={() => onGoal(g)}>{g}</button>)}
+            </div>
+            <small>Question 1 of 10 · about 2 minutes · no sign-up</small>
+          </div>
+        )}
         <div className="ns-foot">
           <div className="ns-count"><b ref={nRef}>0</b><span ref={lblRef}>of 365 days<br />lit so far</span></div>
-          <div className="ns-cta"><button type="button" className="ns-pill ns-big" onClick={onStart}>Light up my real sky →</button><small>2 minutes</small></div>
+          {!onGoal && <div className="ns-cta"><button type="button" className="ns-pill ns-big" onClick={onStart}>Light up my real sky →</button><small>2 minutes</small></div>}
         </div>
       </div>
       <div className="ns-hint" ref={hintRef} aria-hidden="true">Move your mouse over the sky</div>

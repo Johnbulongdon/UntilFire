@@ -24,11 +24,11 @@ const segs = (n: number, a: number, b: number, h: number, r: number, gap: number
 // Static markup for the example phone screen (placeholder numbers, not user data).
 const phoneScreen = `<div style="background:radial-gradient(120% 90% at 85% 0%,#FFF4CC 0%,transparent 55%),#FFE58A;padding:46px 18px 70px;position:relative"><div style="font-size:12px;font-weight:600;opacity:.8">Good evening, Alex</div><div style="position:absolute;right:14px;top:36px;width:52px;height:52px">${nightBean("happy", { id: "nsbg3" })}</div><div style="font-size:10px;font-weight:700;letter-spacing:.1em;opacity:.6;margin-top:16px">WAY TO FREEDOM</div><div style="font-size:58px;font-weight:700;letter-spacing:-.06em;line-height:.95">32<span style="font-size:22px;opacity:.7">%</span></div><div style="font-size:12px;margin-top:4px">Free at 52 · Sep 2041</div><svg viewBox="0 0 280 120" style="width:100%;margin-top:10px;overflow:visible" aria-hidden="true"><path d="${curve} V120 H0Z" fill="#fff" opacity=".45"/><path d="${curve}" stroke="#151719" stroke-width="2.5" fill="none"/><circle cx="280" cy="14" r="4.5" fill="#151719"/></svg></div><div style="margin:-48px 12px 0;position:relative"><div style="background:#fff;border-radius:22px;padding:14px;box-shadow:0 12px 30px -18px rgba(40,20,80,.35)"><div style="font-size:11px;color:#6E6A72">Until payday · 11 days</div><div style="font-size:26px;font-weight:700;letter-spacing:-.04em">$214<span style="font-size:13px;color:#6E6A72">.40</span></div>${segs(24, 13, 17, 7, 2, 2)}</div><div style="background:#0C0B10;border-radius:22px;padding:14px;margin-top:10px;color:#fff;height:112px;position:relative;overflow:hidden"><div style="font-size:9px;letter-spacing:.3em;color:rgba(255,236,190,.6)">FREE DAYS</div><div style="font-size:34px;font-weight:200;color:#FFF3D6">74</div>${stars}</div></div>`;
 
-export default function NightSkyLanding({ onStart, signedIn }: { onStart: () => void; signedIn?: boolean; onEstimate?: (amounts: HeroAmounts) => void; referred?: boolean }) {
+export default function NightSkyLanding({ onStart, onGoal, signedIn }: { onStart: () => void; onGoal?: (goal: string) => void; signedIn?: boolean; onEstimate?: (amounts: HeroAmounts) => void; referred?: boolean }) {
   return (
     <div className="ns" id={ROOT}>
       <a href="#ns-main" className="uf-skip">Skip to content</a>
-      <NightSkyHero onStart={onStart} signedIn={signedIn} />
+      <NightSkyHero onStart={onStart} onGoal={onGoal} signedIn={signedIn} />
       <main id="ns-main" tabIndex={-1}>
         <section className="ns-sec ns-how" id="how"><div className="ns-w">
           <div className="ns-eb ns-rv">HOW IT WORKS</div>

@@ -64,6 +64,8 @@ export interface RevealFlowProps {
   prefill: CalculatorPrefill;
   /** Keeps the result in this browser; runs as sign-up starts on the save step. */
   onKeepResult: () => void;
+  /** "See my Home": keeps the answers and opens the read-only Home preview. */
+  onPeek: () => void;
   onAdjust: () => void;
   onShare: () => void;
   /** Called once per result step per reveal: step 2–7 or 10 (stars), or `unreachable` when
@@ -137,7 +139,7 @@ export default function RevealFlow(props: RevealFlowProps) {
     freedomAge, freedomYear, yearsToFire, planningAge, ageWasAssumed, returnPct, growthPicker, isAlreadyFire,
     fireTarget, pctThere, freeDaysCount, savingsRatePct,
     expatHome, expatBaseAge, expatCities, formatCompact,
-    onSave, prefill, onKeepResult, onAdjust, onShare, onStepViewed,
+    onSave, prefill, onKeepResult, onPeek, onAdjust, onShare, onStepViewed,
   } = props;
 
   const monthlyMoney = (n:number) => new Intl.NumberFormat("en-US", {style:"currency",currency:prefill.defaultCurrency ?? "USD",maximumFractionDigits:0}).format(n*(FALLBACK_RATES[prefill.defaultCurrency ?? "USD"] ?? 1));
@@ -260,7 +262,7 @@ export default function RevealFlow(props: RevealFlowProps) {
   if (step === 10) return (
     <>
       <style dangerouslySetInnerHTML={{ __html: KEYFRAMES }} />
-      <StarsScreen days={freeDaysCount} reduce={reduce} onContinue={() => setStep(7)} onBack={back} />
+      <StarsScreen days={freeDaysCount} reduce={reduce} onPeek={onPeek} onSave={() => setStep(7)} onBack={back} />
     </>
   );
 
@@ -276,6 +278,7 @@ export default function RevealFlow(props: RevealFlowProps) {
         improved={null /* the calculator computes no improved age from the first step, so none is shown */}
         people={people}
         onKeepResult={onKeepResult}
+        onPeek={onPeek}
         onBack={back}
         onShare={onShare}
       />

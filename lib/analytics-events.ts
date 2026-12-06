@@ -29,6 +29,10 @@ export const FunnelEvents = {
   // clicked save; this says where everyone else stopped: on the freedom date
   // itself, somewhere in the middle, or on the save step without clicking.
   REVEAL_STEP_VIEWED: 'funnel_reveal_step_viewed',
+  // Guest Home (peek before sign-up, 2026-12-06): the read-only preview of Home
+  // built from the calculator answers, and the save click inside it.
+  GUEST_HOME_VIEWED: 'funnel_guest_home_viewed',
+  GUEST_SAVE_CLICKED: 'funnel_guest_save_clicked',
   SIGNUP_STARTED: 'funnel_signup_started',
   // Every sign-in, including people coming back. Kept so existing insights
   // stay valid. New accounts are SIGNUP_NEW_USER.
@@ -137,7 +141,7 @@ export interface CalculatorRevealedProperties extends BaseFunnelProperties {
   landing_source?: string;
 }
 
-export type RevealCtaPlacement = 'reveal_save_step' | 'unreachable';
+export type RevealCtaPlacement = 'reveal_save_step' | 'unreachable' | 'guest_home';
 
 /** The result steps in RevealFlow, in order. `unreachable` is the single
  *  screen shown instead when the inputs never reach the freedom number. */
@@ -165,6 +169,19 @@ export interface RevealStepViewedProperties extends BaseFunnelProperties {
 
 export interface RevealCtaClickedProperties extends BaseFunnelProperties {
   placement: RevealCtaPlacement;
+  landing_source?: string;
+}
+
+export type GuestSavePlacement = 'sticky_bar' | 'freedom_card' | 'next_move';
+
+export interface GuestHomeViewedProperties extends BaseFunnelProperties {
+  /** True when the freedom age (not only the year) was shown. */
+  has_age: boolean;
+  landing_source?: string;
+}
+
+export interface GuestSaveClickedProperties extends BaseFunnelProperties {
+  placement: GuestSavePlacement;
   landing_source?: string;
 }
 

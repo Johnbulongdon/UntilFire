@@ -82,8 +82,8 @@ function Sky({ days }: { days: number }) {
   );
 }
 
-/** Screen 1: the free days as stars already unlocked. */
-export function StarsScreen({ days, reduce, onContinue, onBack }: { days: number; reduce: boolean; onContinue: () => void; onBack: () => void }) {
+/** Screen 1: the free days as stars already unlocked. "See my Home" is the way on; saving stays one tap away. */
+export function StarsScreen({ days, reduce, onPeek, onSave, onBack }: { days: number; reduce: boolean; onPeek: () => void; onSave: () => void; onBack: () => void }) {
   const shown = useCountUp(days, reduce);
   return (
     <div className="rf-root" data-sky="stars" style={page}>
@@ -104,11 +104,14 @@ export function StarsScreen({ days, reduce, onContinue, onBack }: { days: number
         )}
         <Sky days={days} />
         <p style={{ margin: 0, fontSize: 15, color: MUTED, lineHeight: 1.5 }}>
-          Every gold star is a day each year your money already pays for. Let&rsquo;s light up the rest.
+          Every gold star is a day each year your money already pays for. See how Home keeps lighting the rest.
         </p>
         <div style={{ height: 8 }} />
-        <Button variant="primary" size="lg" fullWidth onClick={onContinue} style={goldPill}>Light up more stars</Button>
-        <button type="button" onClick={onBack} style={{ ...linkQuiet, alignSelf: "center" }}>← Back to results</button>
+        <Button variant="primary" size="lg" fullWidth onClick={onPeek} style={goldPill}>See my Home</Button>
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
+          <button type="button" onClick={onSave} style={linkQuiet}>Save my plan</button>
+          <button type="button" onClick={onBack} style={linkQuiet}>← Back to results</button>
+        </div>
       </main>
     </div>
   );
@@ -133,7 +136,7 @@ const PERKS: { title: string; line: string; icon: React.ReactNode }[] = [
 ];
 
 /** Screen 2: the save page. The sign-up actions are SignInCard's own. */
-export function SaveScreen({ label, value, improved, people, onKeepResult, onBack, onShare }: {
+export function SaveScreen({ label, value, improved, people, onKeepResult, onPeek, onBack, onShare }: {
   /** "Free at" with an age, "Free in" with a year. */
   label: string;
   value: string | null;
@@ -142,6 +145,8 @@ export function SaveScreen({ label, value, improved, people, onKeepResult, onBac
   /** The proof line, already checked against the minimum; null hides it. */
   people: string | null;
   onKeepResult: () => void;
+  /** Opens the read-only Home preview first. */
+  onPeek: () => void;
   onBack: () => void;
   onShare: () => void;
 }) {
@@ -174,6 +179,7 @@ export function SaveScreen({ label, value, improved, people, onKeepResult, onBac
         )}
         <SignInCard verb="Save" onStart={onKeepResult} tone="sky" />
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
+          <button type="button" onClick={onPeek} style={linkQuiet}>See my Home first</button>
           <button type="button" onClick={onBack} style={linkQuiet}>← Back to your sky</button>
           <button type="button" onClick={onShare} style={linkQuiet}>Share result</button>
         </div>

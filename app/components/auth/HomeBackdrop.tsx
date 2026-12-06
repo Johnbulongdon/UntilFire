@@ -6,7 +6,7 @@ import { FreedomCard, GlanceRow, NextMoveCard, UntilPaydayCard } from '@/app/das
 import type { CalculatorPrefill } from '@/lib/journey'
 import type { PaydayLine } from '@/lib/payday-line'
 import { FALLBACK_RATES } from '@/lib/currency'
-import { backdropMove, isoFrom } from '@/lib/backdrop-sample'
+import { backdropMove, backdropMoveWords, isoFrom } from '@/lib/backdrop-sample'
 
 // A still, blurred glimpse of the real Home behind the sign-up card, drawn
 // with the dashboard's own cards. The visitor's calculator numbers fill the
@@ -15,11 +15,11 @@ import { backdropMove, isoFrom } from '@/lib/backdrop-sample'
 
 const noop = () => {}
 // Amounts are stored in USD; show them in the visitor's own currency.
-const moneyIn = (currency: string) => (n: number) =>
+export const moneyIn = (currency: string) => (n: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n * (FALLBACK_RATES[currency] ?? 1)).replace('-', '−')
 
 /** Yearly balances from today to the freedom year, compounding the monthly savings. */
-function projection(p: CalculatorPrefill | null, now: number): { label: string; value: number }[] {
+export function projection(p: CalculatorPrefill | null, now: number): { label: string; value: number }[] {
   const years = Math.max(5, Math.min(45, (p?.retireYear ?? now + 15) - now))
   const r = p?.realReturn ?? 0.05
   const yearly = (p?.monthlySavings ?? 2500) * 12
@@ -59,11 +59,7 @@ export default function HomeBackdrop({ prefill }: { prefill: CalculatorPrefill |
     saved: prefill.portfolioBalance,
     alreadyFree: !!prefill.fireTarget && (prefill.portfolioBalance ?? 0) >= prefill.fireTarget,
   } : null)
-  const moveTitle = move.kind === 'free' ? `Keep spending near ${fmt(move.amount)} a month`
-    : move.kind === 'invest' ? `Invest ${fmt(move.amount)} a month`
-    : move.kind === 'pot' ? `Put ${fmt(move.amount)} into your safety pot`
-    : `Close your ${fmt(move.amount)} monthly gap`
-  const payoff = move.kind === 'free' ? 'Your savings cover your number' : move.kind === 'invest' ? 'Your safety pot is full' : move.kind === 'pot' ? 'A buffer before anything else' : 'Spend less than you earn first'
+  const { title: moveTitle, payoff } = backdropMoveWords(move, fmt)
 
   return (
     <div aria-hidden inert style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', userSelect: 'none', zIndex: 0 }}>

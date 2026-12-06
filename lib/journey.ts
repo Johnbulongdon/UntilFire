@@ -17,6 +17,8 @@ export type CalculatorPrefill = {
   defaultCurrency?: string
   /** Growth after inflation the result was shown at, e.g. 0.05 (D-24). */
   realReturn?: number
+  /** The age at freedom as the calculator showed it; absent when the age was assumed or never reached. */
+  freedomAge?: number
 }
 
 function readPrefill(): CalculatorPrefill | null {

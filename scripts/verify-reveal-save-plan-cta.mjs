@@ -90,7 +90,10 @@ for (const yearsToFire of [22, 0]) {
   assert.doesNotMatch(html, /people checked their freedom age/);
   assert.doesNotMatch(html, /EXPLORE SCENARIOS|Save \$500|future 5% raise|sabbatical/);
   const expanded = expand(tree);
-  for (const label of ['Back to your sky', 'Share result']) assert.ok(findButton(expanded, label), label);
+  for (const label of ['Back to your sky', 'Share result', 'See my Home first']) assert.ok(findButton(expanded, label), label);
+  let peeks = 0;
+  findButton(expand(exports.default({ ...props, yearsToFire, prefill: {}, onKeepResult: () => {}, onPeek: () => { peeks++; } })), 'See my Home first').props.onClick();
+  assert.equal(peeks, 1);
   assert.equal(findButton(expanded, 'Adjust inputs'), undefined, 'final save step follows the approved forward-only flow');
   findCard(expanded).props.onStart();
   assert.equal(kept, 1);
@@ -101,7 +104,22 @@ for (const yearsToFire of [22, 0]) {
   const stars = renderToStaticMarkup(exports.default({ ...props, prefill: {}, onKeepResult: () => {} }));
   assert.match(stars, /Your sky so far/);
   assert.match(stars, /stars already unlocked/);
-  assert.match(stars, /Light up more stars/);
+  // The way on is the read-only Home preview; saving stays one tap away (peek before sign-up).
+  assert.match(stars, /See my Home/);
+  assert.match(stars, /Save my plan/);
+  {
+    // The page's own handlers: "See my Home" is onPeek, "Save my plan" its own step.
+    let peeked = 0;
+    const findStars = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === skyScreens.StarsScreen) return node;
+      for (const child of React.Children.toArray(node.props?.children)) { const m = findStars(child); if (m) return m; }
+    };
+    const el = findStars(exports.default({ ...props, prefill: {}, onKeepResult: () => {}, onPeek: () => { peeked++; } }));
+    el.props.onPeek();
+    assert.equal(peeked, 1);
+    assert.equal(typeof el.props.onSave, 'function');
+  }
   assert.match(stars, /41 gold stars among 365/);
   assert.match(stars, /Every gold star is a day each year your money already pays for/);
   const none = renderToStaticMarkup(exports.default({ ...props, freeDaysCount: 0, prefill: {}, onKeepResult: () => {} }));
@@ -128,7 +146,7 @@ let handler;
 function visit(node) {
   if (ts.isFunctionDeclaration(node) && node.name?.text === 'RevealScreen') {
     function find(child) {
-      if (ts.isVariableStatement(child) && ['prefill', 'keepResult', 'onSave'].includes(child.declarationList.declarations[0].name.getText(ast))) handler = (handler ?? '') + child.getText(ast) + '\n';
+      if (ts.isVariableStatement(child) && ['prefill', 'keepResult', 'onSave', 'onPeek'].includes(child.declarationList.declarations[0].name.getText(ast))) handler = (handler ?? '') + child.getText(ast) + '\n';
       ts.forEachChild(child, find);
     }
     find(node);
@@ -151,10 +169,11 @@ for (const retireYear of [2048, null]) {
     // An age the visitor gave, or none: the assumed 30 is never saved as theirs.
     currentAge: retireYear ? 34 : undefined,
     portfolioBalance: 25000, landingSource: 'beta', currency: 'USD', marketReturn: 0.05,
+    freedomAge: retireYear ? 52 : null, ageWasAssumed: !retireYear,
     saveCalculatorPrefill: (value) => { saved = JSON.parse(JSON.stringify(value)); },
     router: { push: (path) => { destination = path; } },
   };
-  vm.runInNewContext(ts.transpileModule(`${handler}\nexports.save = onSave;`, {
+  vm.runInNewContext(ts.transpileModule(`${handler}\nexports.save = onSave;exports.peek = onPeek;`, {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
   }).outputText, scope);
   scope.exports.save('reveal_save_step');
@@ -166,7 +185,14 @@ for (const retireYear of [2048, null]) {
   assert.equal(saved.retireYear, retireYear ?? undefined);
   assert.equal(saved.realReturn, 0.05, 'the growth the result was shown at carries into the dashboard');
   assert.equal(saved.currentAge, retireYear ? 34 : undefined, 'only an age the visitor entered is saved, never the assumed 30');
+  assert.equal(saved.freedomAge, retireYear ? 52 : undefined, 'the freedom age shown (not an assumed one) carries to the Home preview');
   assert.equal(destination, '/login');
+  // "See my Home" keeps the answers and opens the preview; it is not a save click, so nothing is tracked as one.
+  saved = undefined; destination = undefined; tracked.length = 0;
+  scope.exports.peek();
+  assert.equal(destination, '/preview');
+  assert.equal(saved.monthlyIncome, 5000);
+  assert.deepEqual(tracked, []);
 }
 console.log('Starting-point handoff preserves entered finances and omits unreached dates.');
 

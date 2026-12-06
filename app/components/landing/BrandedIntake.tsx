@@ -12,7 +12,7 @@ import {
   KeyRound,
 } from "lucide-react";
 import Flag from "@/app/components/Flag";
-import { citySearch, convertIntakeAmount } from "@/lib/intake-inputs";
+import { citySearch, convertIntakeAmount, GOAL_OPTIONS, GOAL_QUESTION } from "@/lib/intake-inputs";
 import { CITIES } from "@/lib/fire-data";
 import {
   FALLBACK_RATES,
@@ -30,7 +30,7 @@ export type IntakeAnswer = {
   age?: number;
 };
 const TITLES = [
-  "What does freedom mean to you?",
+  GOAL_QUESTION,
   "Where do you live?",
   "How often do you get paid?",
   "How much do you take home each month?",
@@ -57,10 +57,13 @@ export default function BrandedIntake({
   currencyForState,
   onStep,
   initialAmounts,
+  initialGoal,
 }: {
   initialCity: CityState | null;
   /** Monthly income and expenses and the invested total, already typed on the homepage. */
   initialAmounts?: { income: number; expenses: number; invested: number } | null;
+  /** The first question's answer, when the homepage hero already asked it. */
+  initialGoal?: string;
   initialCurrency?: SupportedCurrency;
   startAt?: number;
   onBack: () => void;
@@ -78,7 +81,7 @@ export default function BrandedIntake({
     [age, setAge] = useState(""),
     [mode, setMode] = useState("Expenses"),
     [savedInput, setSavedInput] = useState(""),
-    [goal, setGoal] = useState(""),
+    [goal, setGoal] = useState(initialGoal ?? ""),
     [pay, setPay] = useState("Monthly"),
     [worry, setWorry] = useState(""),
     [housing, setHousing] = useState(""),
@@ -192,7 +195,7 @@ export default function BrandedIntake({
   let body: React.ReactNode;
   if (step === 0)
     body = pick(
-      ["Retire early", "Financial freedom", "Just exploring"],
+      [...GOAL_OPTIONS],
       goal,
       setGoal,
     );
