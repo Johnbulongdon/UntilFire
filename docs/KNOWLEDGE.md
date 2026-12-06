@@ -52,3 +52,11 @@ lists, private analytics/account details, credentials, and personal notes out of
 it. Preserve safe conclusions with source dates and limitations. Retaining such
 source material privately does not make it a second operational instruction set.
 No routine vault reading or dual writing is required.
+
+## Source home
+
+GitHub (Johnbulongdon/UntilFire) is the home again from 6 December 2026: Vercel
+deploys from GitHub main and GitHub Actions run the checks. GitLab
+(ngjohn101/untilfire-personal-deploy) is a backup only, copied from GitHub main by
+`.github/workflows/mirror-gitlab.yml`. Do not merge or push on GitLab. Earlier
+"MR !N" links in the roadmap are history from the GitLab period (19 Nov to 6 Dec 2026).
