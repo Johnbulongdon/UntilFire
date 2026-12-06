@@ -520,3 +520,6 @@ Source: John's Gmail, last 90 days. Only free actions; paid offers skipped.
 
 ## LaunchScaler badge — 2026-11-20
 - Codex: prepared homepage badge linking to https://www.launchscaler.com/products/untilfire.com with rel=noopener (followable). Official SVG captured from the supplied badge page. Local change only; deployment pending.
+
+## Launch Llama badge — 2026-12-06
+- Pending deployment and dashboard verification. Launch Llama offered to advance UntilFire's free listing from 15 February 2027 to around 21 December 2026 after homepage badge verification. The revised date is unconfirmed.

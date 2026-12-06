@@ -17,6 +17,13 @@ const badges: {
   data?: Record<string, string>;
 }[] = [
   {
+    name: "Launch Llama",
+    href: "https://tools.launchllama.co/products/untilfire",
+    src: "https://tools.launchllama.co/featured-badge.png?v=2",
+    alt: "Launch Llama Tools",
+    rel: "noopener noreferrer",
+  },
+  {
     name: "LaunchScaler",
     href: "https://www.launchscaler.com/products/untilfire.com",
     src: "/badges/launchscaler.svg",
