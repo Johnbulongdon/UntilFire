@@ -59,12 +59,24 @@ const oauthRedirectTo = () => {
   return isLocalHost ? `${window.location.origin}/auth/callback` : siteUrl('/auth/callback')
 }
 
-export default function SignInCard({ verb, onStart }: {
+// The calculator's save step is a night sky in both themes: a gold Google pill
+// and a plain "Use email instead", no card around them. Same handlers as below.
+const goldPill: React.CSSProperties = {
+  fontSize: 17, fontWeight: 800, minHeight: 54, padding: '14px 28px',
+  background: 'linear-gradient(180deg, #FFEDA8, #FFE58A)', color: '#151719', borderColor: 'transparent',
+  boxShadow: '0 8px 30px rgba(255,229,138,.25), inset 0 1px 0 rgba(255,255,255,.6)',
+}
+
+export default function SignInCard({ verb, onStart, tone = 'card' }: {
   /** "Save" on the calculator's last step, "Continue" elsewhere. */
   verb: 'Save' | 'Continue'
   /** Runs before any sign-in starts, e.g. to keep the calculator result in this browser. */
   onStart?: () => void
+  /** `sky`: the night-sky save step. Default: the card used on /login. */
+  tone?: 'card' | 'sky'
 }) {
+  const sky = tone === 'sky'
+  const [showEmail, setShowEmail] = useState(false)
   const {user}=useAuth()
   const [oauthError,setOAuthError]=useState('')
   const [email, setEmail] = useState('')
@@ -158,17 +170,32 @@ export default function SignInCard({ verb, onStart }: {
     finishSignIn(data.session, 'email')
   }
 
+  if(user&&sky)return <Button variant="primary" size="lg" fullWidth style={goldPill} onClick={()=>{onStart?.();window.location.assign(afterSignInPath())}}>Continue to Home</Button>
   if(user)return <div style={{background:'var(--uf-card)',border:'1px solid var(--uf-border)',borderRadius:16,padding:'28px'}}><p style={{margin:'0 0 18px',color:'var(--uf-ink-2)',fontSize:14}}>You’re already signed in.</p><Button variant="primary" size="lg" fullWidth onClick={()=>{onStart?.();window.location.assign(afterSignInPath())}}>Continue to Home</Button></div>
 
+  const emailOpen = EMAIL_SIGNIN && (!sky || showEmail || stage === 'code')
   return (
-    <div style={{
+    <div style={sky ? { display: 'grid', gap: 4 } : {
       background: 'var(--uf-card)',
       border: '1px solid var(--uf-border)',
       borderRadius: 16,
       padding: '32px 28px',
       boxShadow: 'var(--uf-e2)',
     }}>
-      {stage === 'email' && (
+      {sky && stage === 'email' && (
+        <>
+          <Button variant="primary" size="lg" fullWidth onClick={signInWithGoogle} disabled={busy} aria-busy={busy} style={goldPill}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>{GOOGLE_G}{busy?'Connecting…':`${verb==='Save'?'Continue':verb} with Google`}</span>
+          </Button>
+          {EMAIL_SIGNIN && !showEmail && (
+            <button type="button" onClick={() => { setShowEmail(true); setTimeout(() => document.getElementById('login-email')?.focus(), 50) }}
+              style={{ minHeight: 44, background: 'none', border: 0, color: '#B9B6C8', font: '600 15px Inter, sans-serif', cursor: 'pointer' }}>
+              Use email instead
+            </button>
+          )}
+        </>
+      )}
+      {!sky && stage === 'email' && (
         <div style={{ display: 'grid', gap: 10 }}>
           <Button variant="primary" size="lg" fullWidth onClick={signInWithGoogle} disabled={busy} aria-busy={busy} style={bigButton}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>{GOOGLE_G}{busy?'Connecting…':`${verb} with Google`}</span>
@@ -187,9 +214,9 @@ export default function SignInCard({ verb, onStart }: {
       )}
 
       {oauthError&&<p role="alert" style={errorText}>{oauthError}</p>}
-      {EMAIL_SIGNIN && (
-        <>
-          {stage === 'email' && (
+      {emailOpen && (
+        <div style={sky ? { background: 'var(--uf-card)', color: 'var(--uf-ink)', border: '1px solid var(--uf-border)', borderRadius: 16, padding: 20, marginTop: 8 } : undefined}>
+          {stage === 'email' && !sky && (
             <div role="separator" aria-label="or" style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0', color: 'var(--uf-ink-3)', fontSize: 12 }}>
               <span aria-hidden style={{ flex: 1, height: 1, background: 'var(--uf-border)' }} />
               or
@@ -257,10 +284,10 @@ export default function SignInCard({ verb, onStart }: {
               </div>
             </form>
           )}
-        </>
+        </div>
       )}
 
-      <div style={{ marginTop: 24, textAlign: 'center', fontSize: 12, color: 'var(--uf-ink-3)', lineHeight: 1.6 }}>
+      <div style={{ marginTop: sky ? 12 : 24, textAlign: 'center', fontSize: 12, color: sky ? '#8E8AA3' : 'var(--uf-ink-3)', lineHeight: 1.6 }}>
         By continuing you agree to our{' '}
         <Link href="/terms" style={{ color: 'inherit' }}>Terms</Link> &amp;{' '}
         <Link href="/privacy" style={{ color: 'inherit' }}>Privacy Policy</Link>.

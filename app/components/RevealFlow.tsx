@@ -7,8 +7,8 @@ import Logo from "@/app/components/Logo";
 import PercentileTrack from "@/app/components/PercentileTrack";
 import type { RevealCtaPlacement } from "@/lib/analytics-events";
 import type { CalculatorPrefill } from "@/lib/journey";
-import HomeBackdrop from "@/app/components/auth/HomeBackdrop";
-import SignInCard from "@/app/components/auth/SignInCard";
+import { SaveScreen, StarsScreen } from "@/app/components/SkyScreens";
+import { FREEDOM_CHECKS_PATH, peopleLine } from "@/lib/freedom-checks";
 import ShareFreedomYear from "@/app/components/ShareFreedomYear";
 import type { NetWorthComparison } from "@/lib/net-worth-compare";
 import type { ExpatCity } from "@/app/components/ExpatFireGlobe";
@@ -43,6 +43,8 @@ export interface RevealFlowProps {
   fireTarget: number;
   /** 0–100, how much of the target is already invested. */
   pctThere: number;
+  /** Free days (lib/freedom-progress freeDays): days of a year the money already pays for, 0–365. */
+  freeDaysCount: number;
   savingsRatePct: number;
   /** Public U.S. personal-saving-rate benchmark (~5%). */
   usBaselineRate: number;
@@ -64,7 +66,7 @@ export interface RevealFlowProps {
   onKeepResult: () => void;
   onAdjust: () => void;
   onShare: () => void;
-  /** Called once per result step per reveal: step 2–7, or `unreachable` when
+  /** Called once per result step per reveal: step 2–7 or 10 (stars), or `unreachable` when
    *  the single not-reached screen is shown instead. */
   onStepViewed?: (step: number, unreachable: boolean) => void;
 }
@@ -96,6 +98,8 @@ const KEYFRAMES = `
 @keyframes rf-page{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
 @keyframes rf-bar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes rf-bar-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rf-tw{50%{opacity:.35}}
+.rf-tw{animation:rf-tw 2.6s ease-in-out infinite}
 @keyframes rf-glow{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @media (prefers-reduced-motion: reduce){
   .rf-root:not([data-motion="play"]) *{animation:none!important;transition:none!important}
@@ -131,7 +135,7 @@ function useReducedMotion() {
 export default function RevealFlow(props: RevealFlowProps) {
   const {
     freedomAge, freedomYear, yearsToFire, planningAge, ageWasAssumed, returnPct, growthPicker, isAlreadyFire,
-    fireTarget, pctThere, savingsRatePct,
+    fireTarget, pctThere, freeDaysCount, savingsRatePct,
     expatHome, expatBaseAge, expatCities, formatCompact,
     onSave, prefill, onKeepResult, onAdjust, onShare, onStepViewed,
   } = props;
@@ -153,8 +157,9 @@ export default function RevealFlow(props: RevealFlowProps) {
     saved: prefill.portfolioBalance ?? 0,
   }), [prefill.monthlySpendEstimate, prefill.annualCost, prefill.monthlySavings, prefill.portfolioBalance]);
   const flow = useMemo(() => !firstStep ? [2, 3, 4, 5] : firstStep.kind === "invest" ? [2, 3, 4, 5, 9] : [2, 3, 4, 9], [firstStep]);
-  const next = () => setStep((s) => { const i = flow.indexOf(s); return i >= 0 && i < flow.length - 1 ? flow[i + 1] : 7; });
-  const back = () => setStep((s) => { const i = flow.indexOf(s); return i > 0 ? flow[i - 1] : s === 7 ? flow[flow.length - 1] : s; });
+  // After the results: your sky (10), then save (7).
+  const next = () => setStep((s) => { const i = flow.indexOf(s); return i >= 0 && i < flow.length - 1 ? flow[i + 1] : 10; });
+  const back = () => setStep((s) => { const i = flow.indexOf(s); return i > 0 ? flow[i - 1] : s === 10 ? flow[flow.length - 1] : s === 7 ? 10 : s; });
 
   // Keyboard navigation between result steps.
   useEffect(() => {
@@ -185,6 +190,18 @@ export default function RevealFlow(props: RevealFlowProps) {
     seenSteps.current.add(seenKey);
     onStepViewedRef.current?.(step, unreachable);
   }, [seenKey, step, unreachable]);
+
+  // The save page's proof line: a real count from the server, or nothing (lib/freedom-checks).
+  const [people, setPeople] = useState<string | null>(null);
+  useEffect(() => {
+    if (step !== 7) return;
+    const ctl = new AbortController();
+    fetch(FREEDOM_CHECKS_PATH, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setPeople(peopleLine(d?.count)))
+      .catch(() => {});
+    return () => ctl.abort();
+  }, [step]);
 
   // Life-in-years dots.
   const lived = Math.max(0, Math.min(100, planningAge));
@@ -238,28 +255,30 @@ export default function RevealFlow(props: RevealFlowProps) {
     </div>
   );
 
-  // 7 — save: the sign-up card itself, over the blurred Home, so saving the
-  // result and signing up are one page (no separate /login stop).
-  if (step === 7) return (
-    <div className="rf-root" style={{ minHeight: "100vh", position: "relative", background: BG, display: "flex", alignItems: "center", justifyContent: "center", padding: "48px 0" }}>
+  // 10 — your sky: the free days as gold stars, right before save.
+  if (step === 10) return (
+    <>
       <style dangerouslySetInnerHTML={{ __html: KEYFRAMES }} />
-      <HomeBackdrop prefill={prefill} />
-      <main style={{ width: "100%", maxWidth: 400, padding: "0 24px", position: "relative", zIndex: 1, ...anim("rf-up .3s ease both") }}>
-        <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <div style={{ marginBottom: 10 }}><Logo variant="auto" size={28} /></div>
-          <h1 className="uf-t-h1" style={{ margin: 0, color: "var(--uf-ink)", textWrap: "balance" }}>
-            {freedomYear !== null
-              ? <><span style={{ color: TEAL }}>{freedomYear}</span> is just your starting point</>
-              : <>Your starting point is ready</>}
-          </h1>
-        </div>
-        <SignInCard verb="Save" onStart={onKeepResult} />
-        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 18, marginTop: 16 }}>
-          <button onClick={back} style={linkPlain}>← Back to results</button>
-          <button onClick={onShare} style={linkPlain}>Share result</button>
-        </div>
-      </main>
-    </div>
+      <StarsScreen days={freeDaysCount} reduce={reduce} onContinue={() => setStep(7)} onBack={back} />
+    </>
+  );
+
+  // 7 — save: the sign-up actions themselves (Google, or email), so saving the
+  // result and signing up are one page (no separate /login stop). With an
+  // assumed age the year is the honest headline, as on the freedom date page.
+  if (step === 7) return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: KEYFRAMES }} />
+      <SaveScreen
+        label={freedomAge !== null && !ageWasAssumed ? "Free at" : "Free in"}
+        value={freedomAge !== null && !ageWasAssumed ? String(freedomAge) : freedomYear !== null ? String(freedomYear) : null}
+        improved={null /* the calculator computes no improved age from the first step, so none is shown */}
+        people={people}
+        onKeepResult={onKeepResult}
+        onBack={back}
+        onShare={onShare}
+      />
+    </>
   );
 
   // Full-screen pages, one colour each (D-144): ✕ + progress on top, few words,
@@ -275,7 +294,6 @@ export default function RevealFlow(props: RevealFlowProps) {
   const stepPill = <div style={{ ...seq(0, "rf-pop", ".3s"),  fontSize: 13, fontWeight: 800, letterSpacing: ".14em", background: ink, color: "var(--uf-card)", padding: "6px 12px", borderRadius: 999 }}>STEP 1</div>;
   const segments = flow.length + 1;
   const at = flow.indexOf(step) + 1;
-  const isLast = flow.indexOf(step) === flow.length - 1;
 
   return (
     <div className="rf-root" data-motion={playMotion ? "play" : "system"} data-brand-step={step} data-pot={firstStep?.kind} style={shell}>
@@ -408,7 +426,7 @@ export default function RevealFlow(props: RevealFlowProps) {
       {/* nav: full-width pinned button on phones; Back on desktop only */}
       <div className="rf-nav">
         {flow.indexOf(step) > 0 && <button type="button" className="rf-back" onClick={back}>← Back</button>}
-        <button type="button" className="rf-next" onClick={next}>{isLast ? "Save my plan →" : "Continue →"}</button>
+        <button type="button" className="rf-next" onClick={next}>Continue →</button>
       </div>
     </div>
   );

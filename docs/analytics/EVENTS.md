@@ -20,7 +20,7 @@ funnel_landing_viewed
            → funnel_calculator_step_viewed (step_id=portfolio)
            → funnel_calculator_step_viewed (step_id=age)
            → funnel_calculator_revealed
-           → funnel_reveal_step_viewed (step_id=freedom_age … save, or unreachable)
+           → funnel_reveal_step_viewed (step_id=freedom_age … stars, save, or unreachable)
            → funnel_reveal_cta_clicked
            → funnel_signup_started
            → funnel_signup_completed
@@ -165,7 +165,7 @@ querying history.
 
 ### `funnel_reveal_step_viewed`
 
-`savings_pace` (index 8) was retired on 8 November 2026 (D-144); the id stays for older data. `first_step` (Your first step, index 9) is the last page before save (7). Order: `freedom_age`, `life_years`, `freedom_number`, then `first_step`; `stack_up` (5) shows before `first_step` only when the safety pot is already full, and is the last page when the answers give no monthly spending.
+`savings_pace` (index 8) was retired on 8 November 2026 (D-144); the id stays for older data. `first_step` (Your first step, index 9) is the last results page. `stars` (Your sky, index 10, added 6 December 2026) comes after it and right before save (7): the free days as gold stars, then "Light up more stars" to the save page. Order: `freedom_age`, `life_years`, `freedom_number`, then `first_step`; `stack_up` (5) shows before `first_step` only when the safety pot is already full, and is the last page when the answers give no monthly spending.
 
 - **Where**: `app/components/RevealFlow.tsx` reports each step through its
   `onStepViewed` prop (an effect on the current step), and `app/HomeClient.tsx`
@@ -179,9 +179,9 @@ querying history.
 - **Properties**:
   - `step_id` — `freedom_age` (2), `life_years` (3), `freedom_number` (4),
     `stack_up` (5), `expat` (6), `save` (7), `savings_pace` (8, retired),
-    `first_step` (9); or `unreachable`, the single
+    `first_step` (9), `stars` (10); or `unreachable`, the single
     screen shown instead when the inputs never reach the freedom number.
-  - `step_index` — RevealFlow's step number, 2–9. Step 1 is the loading
+  - `step_index` — RevealFlow's step number, 2–10. Step 1 is the loading
     screen and is not sent.
 
 ### `funnel_reveal_cta_clicked`

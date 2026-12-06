@@ -17,6 +17,20 @@ const loadTs = (path, deps = {}) => {
 };
 const fireNumber = loadTs('lib/fire-number.ts', { './sp500-history.ts': loadTs('lib/sp500-history.ts') });
 const yearCubes = loadTs('components/ui/YearCubes.tsx', {'./YearCubes.module.css':{default:{cell:'year-cell'}}});
+const signInCard = { default: (p) => React.createElement('signin-card', { 'data-verb': p.verb, 'data-tone': p.tone, onClick: p.onStart }) };
+const skyScreens = loadTs('app/components/SkyScreens.tsx', {
+  '@/lib/freedom-progress': loadTs('lib/freedom-progress.ts'),
+  '@/lib/star-sky': loadTs('lib/star-sky.ts'),
+  '@/components/ui': { Button: (p) => React.createElement('button', { onClick: p.onClick }, p.children) },
+  '@/app/components/auth/SignInCard': signInCard,
+});
+// The pages are separate components: expand any that hold no hooks so the tree can be searched.
+const expand = (node) => {
+  if (!node || typeof node !== 'object') return node;
+  if (typeof node.type === 'function' && node.type !== skyScreens.StarsScreen && node.type !== signInCard.default) return expand(node.type(node.props));
+  if (node.props?.children === undefined) return node;
+  return React.cloneElement(node, undefined, ...React.Children.toArray(node.props.children).map(expand));
+};
 // Exercise the real final-step component/callback without the video or animation.
 let targetStep = 7;
 const exports = {};
@@ -29,14 +43,16 @@ vm.runInNewContext(ts.transpileModule(readFileSync('app/components/RevealFlow.ts
     useState: (value) => [value === 1 ? targetStep : typeof value === 'function' ? value() : value, () => {}],
   } : id === '@/components/ui/YearCubes' ? yearCubes : id === '@/app/components/Logo' ? { default: () => React.createElement('img', { src: '/logo/horizon-color.svg', alt: 'UntilFire' }) } : id === '@/app/components/PercentileTrack' ? { default: () => null } : id === 'next/dynamic' ? { default: () => () => null } : id === '@/lib/currency' ? loadTs('lib/currency.ts') : id === '@/lib/fire-number' ? fireNumber
     : id === '@/lib/first-step' ? loadTs('lib/first-step.ts')
-    // The save step's backdrop and sign-up card (D-96), stubbed: their own checks live elsewhere.
-    : id === '@/app/components/auth/HomeBackdrop' ? { default: () => null }
-    : id === '@/app/components/auth/SignInCard' ? { default: (p) => React.createElement('signin-card', { 'data-verb': p.verb, onClick: p.onStart }) }
+    // The sky and save pages (SkyScreens), loaded from source; the sign-up card inside is stubbed.
+    : id === '@/app/components/SkyScreens' ? skyScreens
+    : id === '@/lib/freedom-checks' ? loadTs('lib/freedom-checks.ts')
+    : id === '@/app/components/auth/SignInCard' ? signInCard
     // The Freedom age share button (D-98), stubbed: test:freedom-share covers it.
     : id === '@/app/components/ShareFreedomYear' ? { default: () => null }
     : require(id),
 });
 const props = {
+  freeDaysCount: 41,
   freedomAge: 52, freedomYear: 2048, yearsToFire: 22, planningAge: 30,
   ageWasAssumed: false, returnPct: fireNumber.DEFAULT_RETURN_PCT, isAlreadyFire: false, fireTarget: 1200000, pctThere: 0,
   savingsRatePct: 20, usBaselineRate: 5, fireBenchmarkRate: 25,
@@ -62,15 +78,36 @@ function findCard(node) {
 // The save step is the sign-up card itself (D-96): starting sign-up keeps the result.
 for (const yearsToFire of [22, 0]) {
   let kept = 0;
-  const tree = exports.default({ ...props, yearsToFire, prefill: {}, onKeepResult: () => { kept++; }, onSave: () => { throw new Error('the save step does not leave for /login'); } });
+  const tree = exports.default({ ...props, freeDaysCount: 41, yearsToFire, prefill: {}, onKeepResult: () => { kept++; }, onSave: () => { throw new Error('the save step does not leave for /login'); } });
   const html = renderToStaticMarkup(tree);
-  assert.match(html, /is just your starting point/);
+  assert.match(html, /Free (at|in)/);
+  assert.match(html, /Every forgotten subscription, found/);
   assert.match(html, /data-verb="Save"/);
+  assert.match(html, /data-tone="sky"/);
+  // The calculator computes no improved age, so no arrow or "if you follow your plan" is made up.
+  assert.doesNotMatch(html, /→ \d|if you follow your plan/);
+  // The proof line is only ever a real count: with none loaded, it is absent (never a made-up number).
+  assert.doesNotMatch(html, /people checked their freedom age/);
   assert.doesNotMatch(html, /EXPLORE SCENARIOS|Save \$500|future 5% raise|sabbatical/);
-  for (const label of ['Back to results', 'Share result']) assert.ok(findButton(tree, label), label);
-  assert.equal(findButton(tree, 'Adjust inputs'), undefined, 'final save step follows the approved forward-only flow');
-  findCard(tree).props.onStart();
+  const expanded = expand(tree);
+  for (const label of ['Back to your sky', 'Share result']) assert.ok(findButton(expanded, label), label);
+  assert.equal(findButton(expanded, 'Adjust inputs'), undefined, 'final save step follows the approved forward-only flow');
+  findCard(expanded).props.onStart();
   assert.equal(kept, 1);
+}
+// Your sky (10) comes right before save: free days as stars, or "Your first star is close" at zero.
+{
+  targetStep = 10;
+  const stars = renderToStaticMarkup(exports.default({ ...props, prefill: {}, onKeepResult: () => {} }));
+  assert.match(stars, /Your sky so far/);
+  assert.match(stars, /stars already unlocked/);
+  assert.match(stars, /Light up more stars/);
+  assert.match(stars, /41 gold stars among 365/);
+  assert.match(stars, /Every gold star is a day each year your money already pays for/);
+  const none = renderToStaticMarkup(exports.default({ ...props, freeDaysCount: 0, prefill: {}, onKeepResult: () => {} }));
+  assert.match(none, /Your first star is close/);
+  assert.doesNotMatch(none, /stars already unlocked|\/365/);
+  targetStep = 7;
 }
 {
   let saves = 0;

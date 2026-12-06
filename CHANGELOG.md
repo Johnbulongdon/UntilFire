@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 — Your sky, then a new save page (pending rollout)
+
+- The free calculator now ends on two night-sky pages instead of one sign-up card. **Your sky so far** shows the days of every year your money already pays for as gold stars among 365 ("41 stars already unlocked", "Your first star is close" at zero), then **Light up more stars** opens the save page: Bean beside "Free at", your freedom age, three plain reasons to save, a proof line, a gold **Continue with Google** and **Use email instead**. Sign-up actions are unchanged. Website and phone (new `/sky` screen before `/save-plan`).
+- The free days are the same `freeDays` figure as Home (D-149), not a new number. The proof line "N people checked their freedom age this month" is a real count from a new cached `/api/public/freedom-checks` route (accounts created in the last 30 days) and is hidden when unavailable or under 50. The "Free at 52 → 49" improvement is not shown, because the app computes no improved age yet.
+- Analytics: `funnel_reveal_step_viewed` has a new `step_id` `stars` (index 10) before `save` (7); Back from save now returns to the sky. Journeys map and `test:reveal-step-tracking` / `test:reveal-save-plan-cta` updated.
 ## 2026-11-17 — Readable payment names below the spending chart
 
 - Full payment names and dates wrap below the chart instead of covering its lines in small truncated pills. TypeScript, changed-file lint and diff checks pass; signed-in visual acceptance remains pending.

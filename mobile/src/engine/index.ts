@@ -60,5 +60,7 @@ export { buildMerchantMemory, suggestFromHistory } from '@engine/merchant-memory
 export { stampActive } from '@engine/last-active.ts'
 export { SETUP_BUTTON, SETUP_CTA, SETUP_FINISHED_KEY, SETUP_LABEL, SETUP_ORDER, SETUP_SNAPSHOT_KEY, SETUP_WHY, setupFinds, setupMoment, setupSteps, type SetupFind, type SetupMoment, type SetupSnapshot, type SetupStepId } from '@engine/setup-steps.ts'
 export { FREE_DAY_MONTHS, freedomProgress, progressPercent, freeDays, freeDaysLabel, freeNextLabel, freePaceLabel, freeTimeMore, type FreedomProgress, type FreeDays } from '@engine/freedom-progress.ts'
+export { starSky, SKY_W, SKY_H, SKY_STARS, type Sky, type SkyStar } from '@engine/star-sky.ts'
+export { peopleLine, MIN_PEOPLE_SHOWN, FREEDOM_CHECKS_PATH } from '@engine/freedom-checks.ts'
 export { paydayPlan, payLanded, paydayReward, paydayDateLabel, type PaydayPlan, type PaydayPart } from '@engine/payday-plan.ts'
 export { monthStory, storyMonth, storyPages, storyKeptLine, storyFlowLine, storyChangeLine, freeDaysShareText, FREE_DAYS_SHARE_URL, type MonthStory, type StoryPage, type StoryRow } from '@engine/month-story.ts'

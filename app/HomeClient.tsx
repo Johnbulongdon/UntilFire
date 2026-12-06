@@ -20,6 +20,7 @@ import { saveExplorePlan } from "@/lib/explore-store";
 import { calcFIRE, calcTakeHome } from "@/lib/fire";
 import { DEFAULT_RETURN_PCT, inflationFor } from "@/lib/fire-number";
 import { freedomAgeAt } from "@/lib/plan-settings";
+import { freeDays } from "@/lib/freedom-progress";
 import {
   trackLandingViewed,
   trackCalculatorStepViewed,
@@ -1009,6 +1010,7 @@ function RevealScreen({ city, income, savings, stateKey, currency = "USD", curre
         isAlreadyFire={isAlreadyFire}
         fireTarget={result.fireTarget}
         pctThere={pctThere}
+        freeDaysCount={freeDays(portfolioBalance, result.fireTarget)?.days ?? 0}
         savingsRatePct={savingsRatePct}
         usBaselineRate={PUBLIC_SAVINGS_RATE_BASELINE}
         fireBenchmarkRate={25}
