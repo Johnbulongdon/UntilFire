@@ -1,0 +1,24 @@
+name: Mirror to GitLab
+
+# Backup copy: every push to main (and tags) is copied to GitLab.
+# Needs the GITLAB_MIRROR_TOKEN secret (GitLab token with write_repository).
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  workflow_dispatch:
+
+concurrency: mirror-gitlab
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push to GitLab
+        env:
+          GITLAB_MIRROR_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+        run: |
+          git push --force "https://oauth2:${GITLAB_MIRROR_TOKEN}@gitlab.com/ngjohn101/untilfire-personal-deploy.git" HEAD:refs/heads/main
