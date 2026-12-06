@@ -5,6 +5,7 @@
 - Colour tokens now follow `docs/design/redesign-2026-12/yellow/b.css` (warm ground, charcoal dark mode, yellow sky). Semantic positive/negative text colours stay as they were so contrast holds.
 - Bean the mascot is one component on the web (`components/ui/Bean.tsx`) and the phone (`mobile/src/components/Bean.tsx`), moods happy, cheer, think, sleepy; float, blink and glow stop with reduced motion. Bean appears in Home's greeting and the Free days card only.
 - Home leads with a yellow sky (greeting, the share of your freedom number as the big number, the date, the curve) and the Today card overlaps it. Free days is now a night sky with one gold star per free day from a seeded layout (`lib/starfield.ts`), replacing the twelve-month dots on Home. No money maths changed.
+
 ## 2026-12-04 — Freedom buddy (website and phone)
 
 - Profile and Home offer "Get a freedom buddy": one friend, a single-use link that expires in 14 days (copy on the website, share sheet on the phone). `/buddy/<token>` accepts it, after sign-up if needed. A buddy sees the percent of the way to freedom, weeks closer this month and steps finished; never dollar amounts, accounts or spending.
@@ -53,6 +54,12 @@
 
 - The blurred Home behind the sign-up card now shows the same first step as the results (invest when the safety pot is full, the safety pot otherwise, the gap when spending is above income), with no made-up 401(k) match, and its payday and bills are dated from today instead of October. Website only; the phone app has no such backdrop.
 
+## 2026-12-06 — Your sky, then a new save page (pending rollout)
+
+- The free calculator now ends on two night-sky pages instead of one sign-up card. **Your sky so far** shows the days of every year your money already pays for as gold stars among 365 ("41 stars already unlocked", "Your first star is close" at zero), then **Light up more stars** opens the save page: Bean beside "Free at", your freedom age, three plain reasons to save, a proof line, a gold **Continue with Google** and **Use email instead**. Sign-up actions are unchanged. Website and phone (new `/sky` screen before `/save-plan`).
+- The free days are the same `freeDays` figure as Home (D-149), not a new number. The proof line "N people checked their freedom age this month" is a real count from a new cached `/api/public/freedom-checks` route (accounts created in the last 30 days) and is hidden when unavailable or under 50. The "Free at 52 → 49" improvement is not shown, because the app computes no improved age yet.
+- Analytics: `funnel_reveal_step_viewed` has a new `step_id` `stars` (index 10) before `save` (7); Back from save now returns to the sky. Journeys map and `test:reveal-step-tracking` / `test:reveal-save-plan-cta` updated.
+
 ## 2026-11-17 — Readable payment names below the spending chart
 
 - Full payment names and dates wrap below the chart instead of covering its lines in small truncated pills. TypeScript, changed-file lint and diff checks pass; signed-in visual acceptance remains pending.
@@ -74,6 +81,7 @@
 ## 2026-11-12 — Your month as a story (pending rollout)
 
 - When a month ends, Today offers "Your October story": a few short pages about your month. What you kept, your biggest change against your usual month, what the kept money pays for once you save it ("11 more hours of every year") and the days of every year your money already pays for. The last page has "Share my 18 days", which shares your days only, never your money. Pages with nothing to say are left out, and a month without income and spending recorded has no story. Free for everyone, on the website and the phone.
+
 ## 2026-11-13 — Member accounts and offers directory
 
 - Money → Accounts & tools leads with current published offers and a searchable directory of real banks, savings and brokerage accounts, with company logos. Extra invite/reward explanation removed; compact link-owner disclosures remain. Plan setup and approved referral routing are preserved. No provider programmes are activated by this release.
@@ -271,6 +279,7 @@
 - Referral links use approved provider programmes and matching HTTPS domains; web/phone now show the provider website and flag mismatches before submitting. Connected accounts are not required.
 - Own provider links stay under Creator programme; legacy links forward there. Profile keeps access for ordinary members without paid creator enrolment.
 - Money account browsing no longer creates a Plan task. Plan opens its own account picker in place, retains selection/filter state and returns to setup. Existing-account selection opens its editor directly. Web and phone back labels match their destinations.
+
 ## 2026-11-01 — Free to spend pill on Budget
 
 - The "Free to spend" bar under the Budget chart is now a rounded mint pill. Early in the month, with no expenses yet, it stood alone as a square black box that looked like a broken button. Short after bills stays a warm warning pill.

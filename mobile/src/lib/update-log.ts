@@ -7,6 +7,7 @@ import * as Updates from 'expo-updates'
  * each line short and in plain words (the founder reads it to check a build).
  */
 export const UPDATE_LOG: { version: string; date: string; changes: string[] }[] = [
+  { version: '0.2.3', date: '2026-12-06', changes: ['Before you save, see your sky: a gold star for every day of the year your money already pays for', 'The save page shows your freedom age and three reasons to save, with Google or email'] },
   { version: '0.2.3', date: '2026-12-05', changes: ['Home has a new look: a yellow sky with Bean, and your free days shown as a night sky with one star for each day'] },
   { version: '0.2.3', date: '2026-12-04', changes: ['Get a freedom buddy: invite one friend, cheer each other on, and see how far they are. You only share your percent, weeks closer and finished steps, never money'] },
   { version: '0.2.3', date: '2026-11-17', changes: ['Bilt rent counts as spending; bill matches use seven days and twenty percent, with ambiguous matches left for review'] },

@@ -38,7 +38,7 @@ export default function YourPlan() {
   useEffect(() => { haptic.success() }, [])
 
   return (
-    <RevealFrame eyebrow="Your plan" next="Start my plan" onNext={() => { haptic.press(); router.replace(session ? '/(tabs)' : '/save-plan') }}>
+    <RevealFrame eyebrow="Your plan" next="Start my plan" onNext={() => { haptic.press(); router.replace(session ? '/(tabs)' : '/sky') }}>
       {/* Layout sits on plain Views: the web build ignores className on Animated.View. */}
       <Animated.View entering={FadeIn.duration(400)}>
         <View className="flex-row items-center gap-4">

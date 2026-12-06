@@ -143,7 +143,7 @@ export type RevealCtaPlacement = 'reveal_save_step' | 'unreachable';
  *  screen shown instead when the inputs never reach the freedom number. */
 export type RevealStepId =
   | 'freedom_age' | 'life_years' | 'freedom_number' | 'stack_up' | 'expat' | 'save'
-  | 'savings_pace' | 'first_step' | 'unreachable';
+  | 'savings_pace' | 'first_step' | 'stars' | 'unreachable';
 
 export const REVEAL_STEP_IDS: Record<number, RevealStepId> = {
   2: 'freedom_age',
@@ -154,11 +154,12 @@ export const REVEAL_STEP_IDS: Record<number, RevealStepId> = {
   7: 'save',
   8: 'savings_pace', // retired 2026-11-08 (D-144); kept for older data
   9: 'first_step',
+  10: 'stars', // your sky (free days as stars), added 2026-12-06; shows right before save (7)
 };
 
 export interface RevealStepViewedProperties extends BaseFunnelProperties {
   step_id: RevealStepId;
-  /** RevealFlow's stable step index, 2–9 (1 is loading; 9 then 8 precede save at 7). */
+  /** RevealFlow's stable step index, 2–10 (1 is loading; 10 "stars" comes right before save at 7). */
   step_index: number;
 }
 
