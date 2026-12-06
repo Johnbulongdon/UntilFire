@@ -754,25 +754,25 @@ export default function ExpectedPaymentsTab({
           joins the list on its own, which is the whole reason the list can be
           trusted: everything in it is there because someone put it there. */}
       {visibleSuggestions.length > 0 && (
-        <div style={{ background: "var(--uf-surface)", border: "1px solid var(--uf-border)", borderRadius: 12, padding: 14 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "var(--uf-text-2)", marginBottom: 10 }}>
+        <div style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 28, boxShadow: "var(--uf-card-sh)", padding: "20px 22px" }}>
+          <div className="uf-t-small" style={{ fontWeight: 700, color: "var(--uf-ink-3)", marginBottom: 4 }}>
             Spotted in your transactions
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {visibleSuggestions.map(sug => (
-              <div key={sug.key} style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: "var(--uf-text)", flex: 1, minWidth: 130 }}>
-                  {sug.description}
-                </span>
-                <span style={{ fontSize: 13, fontFamily: "var(--uf-font-mono)", fontVariantNumeric: "tabular-nums", color: "var(--uf-text-2)" }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {visibleSuggestions.map((sug, i) => (
+              <div key={sug.key} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: "4px 12px", alignItems: "center", padding: "14px 0", borderTop: i ? "1px solid var(--uf-border)" : "none" }}>
+                <span className="uf-t-body" style={{ fontWeight: 600, minWidth: 0 }}>{sug.description}</span>
+                <span className="uf-t-body" style={{ fontWeight: 700, fontFamily: "var(--uf-font-mono)", fontVariantNumeric: "tabular-nums" }}>
                   {formatAmount(sug.avgAmountUSD)}
                 </span>
-                <span style={{ fontSize: 11, fontWeight: 700, color: "var(--uf-text-3)" }}>
+                <span className="uf-t-small" style={{ color: "var(--uf-ink-3)", gridColumn: "1 / -1" }}>
                   {RECURRENCE_LABEL[toRecurrence(sug.frequency) as Recurrence]} &middot; seen {sug.occurrences}&times;
                   {sug.category ? ` · ${sug.category}` : ""}
                 </span>
-                <Button variant="primary" size="sm" onClick={() => acceptSuggestion(sug)}>Add</Button>
-                <Button variant="ghost" size="sm" onClick={() => dismissSuggestion(sug.key)}>Not this</Button>
+                <span style={{ display: "flex", gap: 8, gridColumn: "1 / -1", marginTop: 6 }}>
+                  <Button variant="primary" size="sm" onClick={() => acceptSuggestion(sug)}>Add</Button>
+                  <Button variant="ghost" size="sm" onClick={() => dismissSuggestion(sug.key)}>Not this</Button>
+                </span>
               </div>
             ))}
           </div>

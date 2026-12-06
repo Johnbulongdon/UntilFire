@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — New look, inside the cards: Freedom age, Budget, Transactions, Calendar, Net worth, Contributions, Insights, Profile (website)
+
+- Lists on these pages are now one white 28px card each (`.uf-money-list`), with line icons in soft rounded wells instead of emoji (`components/ui/EmojiIcon.tsx` draws the line icon for a stored emoji; an emoji a person picked themselves with no icon is shown as typed), thicker gradient bars and larger tabular figures. This replaces "rows sit on the page, not in a card" (D-41) for the new look. Card radius token `--uf-r-card` is 28px.
+- Freedom age: a path curve in the sky from your savings today to the freedom date (drawn for the eye between the real figures; it carries no values of its own). Budget: bigger Needs/Wants ring. Transactions: rounded category chips and legend with line icons. Calendar: airy rounded days, a tidier "Spotted in your transactions" card, pill chips, larger cash tiles. Net worth: gradient fill under the line. Insights: gradient bars, rounded cards. Contributions: overview and sections as cards.
+- Style only: no money maths, data loading, analytics or copy changed. Phone app unchanged (it still has the old look inside these screens).
+- Checked: types, lint (no errors), money-rules, free-to-spend, spend-range, spend-forecast, transaction-flags, categories-management, marked-calendar, contribution-plan, fire-projection, plan-freedom-date, dashboard-layout, month-story. Browser check at 390 and 1280, light and dark, with a faked sample account (not a real signed-in account).
+
 ## 2026-12-06 — Peek at your Home before signing up; the first question on the landing hero (website)
 
 - Your sky now ends on **See my Home** instead of "Light up more stars". It opens `/preview`: a read-only Home from the answers kept in this browser (freedom date and age, share of the way there, free days sky, first next move), drawn with the real Home cards. A bar at the bottom, "Save your plan", opens the same Google or email sign-up as the save step, with the answers carried as before. "Save my plan" stays on Your sky, and the save page has "See my Home first". Nothing is shown that the calculator did not compute; with no kept answers `/preview` returns to the calculator; signed-in people go to the dashboard. `/preview` is not indexed and hides the site header.

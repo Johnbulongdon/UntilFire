@@ -36,7 +36,7 @@ import { useCustomCategories } from "@/lib/useCustomCategories";
 import { combineDateAndTime, formatTime, timeInputValue } from "@/lib/transaction-time";
 import { buildMerchantMemory, merchantKey, suggestFromHistory } from "@/lib/merchant-memory";
 import { transactionNeed, type NeedOverrides } from "@/lib/needs";
-import { Button, Checkbox, DateField, SegmentedControl } from "@/components/ui";
+import { Button, Checkbox, DateField, SegmentedControl, EmojiIcon } from "@/components/ui";
 
 /** One tick row under Classify: box and label on one line, 32px tall so both rows match. */
 const classifyTick: CSSProperties = { display: "flex", alignItems: "center", gap: 10, minHeight: 32, fontSize: 13, fontWeight: 600, color: "var(--uf-ink-2)", cursor: "pointer" };
@@ -451,7 +451,7 @@ function QuickAddForm({
               cursor: "pointer", fontFamily: "inherit",
             }}
           >
-            📝 Description{draft.description ? " ✓" : ""}
+            Description{draft.description ? " ✓" : ""}
           </button>
           <button
             type="button"
@@ -466,7 +466,7 @@ function QuickAddForm({
               cursor: "pointer", fontFamily: "inherit",
             }}
           >
-            📌 Notes{draft.notes ? " ✓" : ""}
+            Notes{draft.notes ? " ✓" : ""}
           </button>
         </div>
 
@@ -575,7 +575,7 @@ function QuickAddForm({
                     {isCustom && (
                       <span style={{ position: "absolute", top: 4, right: 4, width: 6, height: 6, borderRadius: "50%", background: "#FFD4B8", flexShrink: 0 }} title="Custom category" />
                     )}
-                    <div style={{ background: c.color, borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>{c.emoji}</div>
+                    <div style={{ background: `color-mix(in srgb, ${c.color} 24%, transparent)`, color: "var(--uf-ink)", borderRadius: 10, width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}><EmojiIcon emoji={c.emoji} size={16} /></div>
                     <span style={{ fontSize: 10, fontWeight: 600, color: isSelected ? "var(--uf-ink)" : "var(--uf-text-2)", textAlign: "center", lineHeight: 1.2 }}>{c.label}</span>
                   </button>
                 );
@@ -871,7 +871,7 @@ function QuickAddForm({
                       cursor: "pointer",
                     }}
                   >
-                    <div style={{ background: c.color, borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>{c.emoji}</div>
+                    <div style={{ background: `color-mix(in srgb, ${c.color} 24%, transparent)`, color: "var(--uf-ink)", borderRadius: 10, width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}><EmojiIcon emoji={c.emoji} size={16} /></div>
                     <span style={{ fontSize: 10, fontWeight: 600, color: isSelected ? "var(--uf-ink)" : "var(--uf-text-2)", textAlign: "center" }}>{c.label}</span>
                   </button>
                 );
@@ -1240,8 +1240,8 @@ function TransactionList({
                         title={tx.source_file ? `Imported from ${tx.source_file}` : undefined}
                         onClick={() => { if (swipedId === tx.id) { setSwipedId(null); return; } onEdit(tx); }}
                         style={{
-                          display: "grid", gridTemplateColumns: "36px 1fr auto 28px",
-                          gap: 14, alignItems: "center", padding: "12px 20px",
+                          display: "grid", gridTemplateColumns: "40px 1fr auto 28px",
+                          gap: 14, alignItems: "center", padding: "14px 20px",
                           borderTop: "1px solid var(--uf-border)", cursor: "pointer",
                           background: isEditing ? "rgba(16,185,129,0.12)" : wasJustAdded ? "rgba(16,185,129,0.08)" : "transparent",
                           transition: "background 0.12s, transform 0.2s",
@@ -1270,9 +1270,9 @@ function TransactionList({
                               setPickerPos({ left: Math.max(8, Math.min(r.left, window.innerWidth - 292)), ...(below ? { top: r.bottom + 6 } : { bottom: window.innerHeight - r.top + 6 }) });
                               setCatPickerTxId(catPickerTxId === tx.id ? null : tx.id);
                             }}
-                            style={{ width: 36, height: 36, borderRadius: "50%", background: chipColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, border: "none", cursor: tx.transaction_type === "transfer" ? "default" : "pointer", padding: 0, outline: catPickerTxId === tx.id ? `2px solid ${chipColor}` : "none", outlineOffset: 2, transition: "outline 0.1s" }}
+                            style={{ width: 40, height: 40, borderRadius: 14, background: `color-mix(in srgb, ${chipColor} 24%, transparent)`, color: "var(--uf-ink)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, border: "none", cursor: tx.transaction_type === "transfer" ? "default" : "pointer", padding: 0, outline: catPickerTxId === tx.id ? `2px solid ${chipColor}` : "none", outlineOffset: 2, transition: "outline 0.1s" }}
                           >
-                            {chipEmoji}
+                            <EmojiIcon emoji={chipEmoji} size={20} />
                           </button>
                           {catPickerTxId === tx.id && (
                             <PickerHost>
@@ -1652,7 +1652,7 @@ function AiReviewModal({
                             setPickerCat(c.key);
                             if (!(allSubCats[c.key]?.length)) { setFilings((f) => ({ ...f, [key]: { category: c.key, sub_category: null } })); setPickerKey(null); }
                           }}>
-                            <span style={{ background: d.color }} aria-hidden>{d.emoji}</span>
+                            <span style={{ background: `color-mix(in srgb, ${d.color} 24%, transparent)`, color: "var(--uf-ink)" }} aria-hidden><EmojiIcon emoji={d.emoji} size={20} /></span>
                             {c.label}
                           </button>
                         );

@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Card } from "@/components/ui";
+import { Card, EmojiIcon } from "@/components/ui";
 import { occurrences, type Bill } from "@/lib/spend-forecast";
 import { EXPENSE_CATEGORIES } from "@/lib/categories";
 
@@ -65,8 +65,8 @@ export function MoneyTrack({ share, color = "var(--uf-teal)", due = 0, label }: 
   const s = Math.max(0, Math.min(1, share));
   const d = Math.max(0, Math.min(1 - s, due));
   return (
-    <div role={label ? "img" : undefined} aria-label={label} style={{ position: "relative", height: 8, borderRadius: 4, background: "var(--uf-surface-2)", overflow: "hidden" }}>
-      <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${s * 100}%`, background: color }} />
+    <div role={label ? "img" : undefined} aria-label={label} style={{ position: "relative", height: 10, borderRadius: 5, background: "var(--uf-surface-2)", overflow: "hidden" }}>
+      <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${s * 100}%`, borderRadius: 5, background: `linear-gradient(90deg, color-mix(in srgb, ${color} 62%, #fff), ${color})` }} />
       {d > 0 && <i style={{ position: "absolute", top: 0, bottom: 0, left: `${s * 100}%`, width: `${d * 100}%`, background: `repeating-linear-gradient(135deg, ${color} 0 3px, transparent 3px 6px)`, opacity: 0.6 }} />}
     </div>
   );
@@ -97,7 +97,7 @@ export function MoneyHead({ label, value, sub, aside, children }: {
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
         <div style={{ display: "grid", gap: 2, minWidth: 0 }}>
           <span className="uf-t-small" style={muted}>{label}</span>
-          <span style={{ ...moneyMono, fontSize: 30, fontWeight: 600, lineHeight: 1.15 }}>{value}</span>
+          <span style={{ ...moneyMono, fontSize: 40, fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.1 }}>{value}</span>
           {sub && <span className="uf-t-small" style={{ color: "var(--uf-ink-2)" }}>{sub}</span>}
         </div>
         {aside}
@@ -133,13 +133,13 @@ export function MoneyList({ children, footer }: { children: React.ReactNode; foo
   );
 }
 
-/** A soft circle in the row's colour, with its emoji or a small dot inside, as on Transactions. */
+/** A soft rounded well in the row's colour, with its line icon (or a small dot) inside, as on Transactions. */
 export function RowIcon({ color, emoji, size = 36, well }: { color: string; emoji?: React.ReactNode; size?: number; well?: boolean }) {
   return (
-    <span aria-hidden style={{ flex: "none", width: size, height: size, borderRadius: 999, display: "grid", placeItems: "center",
-      // A well is a solid approved pastel in both themes, so dark emoji stay readable in dark mode (Profile, like the phone).
-      background: well ? color : `color-mix(in srgb, ${color} 16%, transparent)`, fontSize: size * 0.48, lineHeight: 1 }}>
-      {emoji ?? <i style={{ width: 10, height: 10, borderRadius: 999, background: color }} />}
+    <span aria-hidden style={{ flex: "none", width: size, height: size, borderRadius: Math.round(size * 0.36), display: "grid", placeItems: "center",
+      // A well is a solid approved pastel in both themes, so dark ink stays readable in dark mode (Profile, like the phone).
+      background: well ? color : `color-mix(in srgb, ${color} 22%, transparent)`, color: well ? "#151719" : "var(--uf-ink)", fontSize: size * 0.48, lineHeight: 1 }}>
+      {emoji ? <EmojiIcon emoji={emoji} size={Math.round(size * 0.5)} /> : <i style={{ width: 10, height: 10, borderRadius: 999, background: color }} />}
     </span>
   );
 }
@@ -160,7 +160,7 @@ export function BankLogo({ logo, name, color, size = 36 }: { logo?: string | nul
   );
 }
 
-const ICON = 36, GAP = 12;
+const ICON = 40, GAP = 14;
 
 export function MoneyRow({ dot, icon, name, meta, value, valueTone, strong, bar, onClick, after, wrap, well }: {
   /** The row's colour: its category or account type. */
@@ -192,12 +192,12 @@ export function MoneyRow({ dot, icon, name, meta, value, valueTone, strong, bar,
         {meta && <span className="uf-t-small" style={{ display: "block", ...muted }}>{meta}</span>}
       </span>
       {/* Amounts in Inter; a word value ("Lisbon ›", "Standard ›") in the body font (D-42). */}
-      <span className="uf-t-small" style={{ ...(typeof value === "string" && !/\d/.test(value) ? {} : moneyMono), flex: "none", fontWeight: strong ? 700 : 500, color: valueTone ?? "var(--uf-ink)" }}>{value}</span>
+      <span className="uf-t-body" style={{ ...(typeof value === "string" && !/\d/.test(value) ? {} : moneyMono), flex: "none", fontWeight: strong ? 700 : 600, letterSpacing: "-0.01em", color: valueTone ?? "var(--uf-ink)" }}>{value}</span>
     </div>
   );
   const under = bar && <div style={{ paddingLeft: ICON + GAP }}>{bar}</div>;
   return (
-    <div className="uf-money-row" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 8, padding: "12px 0" }}>
+    <div className="uf-money-row" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 10, padding: "16px 0" }}>
       {onClick
         ? <button type="button" onClick={onClick} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 8, width: "100%", padding: 0, border: "none", background: "none", font: "inherit", color: "inherit", textAlign: "left", cursor: "pointer" }}>{head}{under}</button>
         : <>{head}{under}</>}
@@ -231,7 +231,7 @@ export function PaceBar({ spent, budget, day, daysInMonth, fmt }: {
     <div style={{ display: "grid", gap: 6 }}>
       <div role="img" aria-label={`Everyday spending ${fmt(spent)} of ${fmt(budget)}; an even pace would be ${fmt(budget * pace)} by today`}
         style={{ position: "relative", height: 14, borderRadius: 7, background: "var(--uf-surface-2)" }}>
-        <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${Math.min(1, share) * 100}%`, borderRadius: 7, background: over ? "var(--uf-neg)" : "var(--uf-teal)" }} />
+        <i style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: `${Math.min(1, share) * 100}%`, borderRadius: 7, background: over ? "var(--uf-neg)" : "linear-gradient(90deg, color-mix(in srgb, var(--uf-teal) 55%, #fff), var(--uf-teal))" }} />
         <i title="Where an even pace would be today" style={{ position: "absolute", top: -5, bottom: -5, left: `calc(${pace * 100}% - 1px)`, width: 2, background: "var(--uf-ink)" }} />
       </div>
       <div className="uf-t-small" style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", color: "var(--uf-ink-2)" }}>

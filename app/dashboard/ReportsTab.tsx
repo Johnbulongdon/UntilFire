@@ -158,8 +158,8 @@ export default function ReportsTab({ displayCurrency = "USD", displayRates = FAL
         .uf-report-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
         .uf-report-periods { display: flex; gap: 6px; }
         .uf-report-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-        .uf-report-kpi-card { min-width: 0; background: var(--uf-card); border-radius: 16px; padding: 20px 24px; box-shadow: var(--uf-e1); }
-        .uf-report-card { background: var(--uf-card); border: 1px solid var(--uf-border); border-radius: 16px; padding: 24px; max-width: 100%; overflow: hidden; }
+        .uf-report-kpi-card { min-width: 0; background: var(--uf-card); border-radius: 28px; padding: 22px 26px; box-shadow: var(--uf-card-sh); }
+        .uf-report-card { background: var(--uf-card); border: 1px solid var(--uf-border); border-radius: 28px; box-shadow: var(--uf-card-sh); padding: 26px; max-width: 100%; overflow: hidden; }
         .uf-report-chart { width: 100%; min-width: 0; }
         .uf-report-category-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; }
         .uf-report-category-name { min-width: 0; }
