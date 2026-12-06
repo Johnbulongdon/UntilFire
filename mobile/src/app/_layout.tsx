@@ -37,6 +37,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 function RootLayout() {
   // The website's three faces: Fraunces display, Manrope body, DM Mono numbers.
   const [loaded, error] = useFonts({
+    Inter_200ExtraLight: require('../../assets/fonts/Inter_200ExtraLight.ttf'),
+    Manrope_200ExtraLight: require('../../assets/fonts/Inter_200ExtraLight.ttf'),
     Inter_400Regular: require('../../assets/fonts/Inter_400Regular.ttf'),
     Inter_500Medium: require('../../assets/fonts/Inter_500Medium.ttf'),
     Inter_600SemiBold: require('../../assets/fonts/Inter_600SemiBold.ttf'),
@@ -78,6 +80,7 @@ function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
           <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="sky" options={{ animation: 'fade' }} />
           <Stack.Screen name="save-plan" options={{ animation: 'fade' }} />
           <Stack.Screen name="transaction" options={{ presentation: 'modal' }} />
           <Stack.Screen name="budget-edit" options={{ presentation: 'modal' }} />

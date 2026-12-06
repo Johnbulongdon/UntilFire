@@ -20,10 +20,10 @@ const checks = [];
 const check = (name, ok, detail = '') => checks.push({ name, ok, detail });
 
 const flow = readFileSync('app/components/RevealFlow.tsx', 'utf8');
-// Steps render inline (`{step === n && (`); the save step (7) is its own page (`if (step === 7) return (`).
-const stepsRendered = [...flow.matchAll(/\{step === (\d) && (?:firstStep && )?(?:\(|<)|if \(step === ([2-9])\) return (?:\(|<)/g)].map((m) => Number(m[1] ?? m[2]));
+// Steps render inline (`{step === n && (`); the sky (10) and save (7) steps are their own pages (`if (step === 7) return (`).
+const stepsRendered = [...flow.matchAll(/\{step === (\d+) && (?:firstStep && )?(?:\(|<)|if \(step === ([2-9]|10)\) return (?:\(|<)/g)].map((m) => Number(m[1] ?? m[2]));
 check('every rendered result step has an id',
-  stepsRendered.length === 7 && stepsRendered.every((n) => typeof REVEAL_STEP_IDS[n] === 'string'),
+  stepsRendered.length === 8 && stepsRendered.every((n) => typeof REVEAL_STEP_IDS[n] === 'string'),
   `rendered ${stepsRendered.join(',')}; ids for ${Object.keys(REVEAL_STEP_IDS).join(',')}`);
 check('ids are distinct', new Set(Object.values(REVEAL_STEP_IDS)).size === Object.keys(REVEAL_STEP_IDS).length);
 check('the event name is in the contract', /REVEAL_STEP_VIEWED: 'funnel_reveal_step_viewed'/.test(events));
