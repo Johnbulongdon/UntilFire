@@ -7,7 +7,7 @@ import { nightBean } from "./nightBean";
  * The night-sky hero: a full-bleed canvas of 365 stars (one per day), with Bean
  * following the pointer (or a tap) and lighting stars. Ported from the approved
  * prototype. All behaviour is kept: seeded stars, star pop with ring and sparks,
- * constellation lines, Bean trail, milestone toasts at 50/100/200/300, auto-finish
+ * constellation lines, Bean trail, shooting stars at 50/100/200/300, auto-finish
  * after 330, aurora finale at 365, paused when off screen, and reduced motion.
  */
 export default function NightSkyHero({ onStart, signedIn }: { onStart: () => void; signedIn?: boolean }) {
@@ -18,11 +18,10 @@ export default function NightSkyHero({ onStart, signedIn }: { onStart: () => voi
   const nRef = useRef<HTMLElement>(null);
   const lblRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
-  const toastRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const hero = heroRef.current!, cv = cvRef.current!, beanEl = beanRef.current!, halo = haloRef.current!,
-      nEl = nRef.current!, lbl = lblRef.current!, hint = hintRef.current!, toast = toastRef.current!;
+      nEl = nRef.current!, lbl = lblRef.current!, hint = hintRef.current!;
     const ctx = cv.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -68,9 +67,7 @@ export default function NightSkyHero({ onStart, signedIn }: { onStart: () => voi
       for (let i = 0; i < Math.min(old, 365); i++) { stars[i].on = 1; stars[i].t = 1; lit++; }
     }
     const RAD = () => Math.min(W, H) * (W < 600 ? .16 : .12);
-    const MS: Record<number, string> = { 50: "50 days lit. Every Saturday is yours.", 100: "100 days. That’s every weekend.", 200: "200 days. More than half the year.", 300: "300 days. Almost there." };
-    let toastT: ReturnType<typeof setTimeout> | undefined;
-    function say(txt: string) { toast.textContent = txt; toast.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("show"), 2400); }
+    const MS = new Set([50, 100, 200, 300]);
     function shoot() { const fromL = Math.random() < .5; shoots.push({ x: fromL ? W * .1 : W * .9, y: H * .12, vx: (fromL ? 1 : -1) * W * .012, vy: H * .006, l: 1 }); }
     function light(s: Star) {
       s.on = 1; s.pop = 1; lit++; boost = 1;
@@ -80,7 +77,7 @@ export default function NightSkyHero({ onStart, signedIn }: { onStart: () => voi
       let near: Star | null = null, nd = RAD() * 1.5;
       for (const o of stars) { if (o === s || !o.on) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < nd) { nd = d; near = o; } }
       if (near) links.push({ a: near, b: s, p: 0 });
-      if (MS[lit]) { say(MS[lit]); shoot(); }
+      if (MS.has(lit)) shoot();
     }
 
     let px = hero.clientWidth * .62, py = hero.clientHeight * .55, bx = px, by = py, moved = false, idle = 0;
@@ -155,7 +152,7 @@ export default function NightSkyHero({ onStart, signedIn }: { onStart: () => voi
       if (lit >= 365 && !finale) {
         finale = t; lbl.classList.add("ns-done"); lbl.innerHTML = "every day lit.<br>Work is optional.";
         beanEl.innerHTML = nightBean("cheer"); rings.push({ x: bx, y: by, r: 10, a: 1, v: 14 });
-        shoot(); timers.push(setTimeout(shoot, 500)); say("Every day of the year is yours.");
+        shoot(); timers.push(setTimeout(shoot, 500));
       }
       raf = requestAnimationFrame(frame);
     }
@@ -163,7 +160,7 @@ export default function NightSkyHero({ onStart, signedIn }: { onStart: () => voi
     return () => {
       dead = true; cancelAnimationFrame(raf); removeEventListener("resize", build); io.disconnect();
       hero.removeEventListener("pointermove", onMove); hero.removeEventListener("pointerdown", go);
-      timers.forEach(clearTimeout); clearTimeout(toastT);
+      timers.forEach(clearTimeout);
     };
   }, []);
 
@@ -188,7 +185,6 @@ export default function NightSkyHero({ onStart, signedIn }: { onStart: () => voi
           <div className="ns-cta"><button type="button" className="ns-pill ns-big" onClick={onStart}>Light up my real sky →</button><small>2 minutes</small></div>
         </div>
       </div>
-      <div className="ns-toast" ref={toastRef} role="status" aria-live="polite" />
       <div className="ns-hint" ref={hintRef} aria-hidden="true">Move your mouse over the sky</div>
     </header>
   );
