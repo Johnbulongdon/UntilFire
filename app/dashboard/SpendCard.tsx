@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { markedCalendarEntries } from "@/lib/marked-calendar";
 import type { ScheduledCalendarItem } from "@/lib/marked-calendar";
-import { Card, InfoTip } from "@/components/ui";
+import { Card, EmojiIcon, InfoTip } from "@/components/ui";
 import { trackTxViewChanged } from "@/lib/analytics";
 import { type DateRange, monthOf, netAmount, type RangeTx, usualToDay } from "@/lib/spend-range";
 import { type Bill, billCategory, billsOverBudget, budgetPath, daysOfMonths, dueByCategory, everydayRate, forecastPath, occurrences, rateSoFar, type Typical, typicalForRange } from "@/lib/spend-forecast";
@@ -289,7 +289,7 @@ export default function SpendCard({ transactions, range, today, toUSD, fmt, expe
                 <button type="button" aria-pressed={on} onClick={() => onToggleCategory(r.key)} style={{
                   display: "grid", gridTemplateColumns: "minmax(0, 104px) 1fr 84px", alignItems: "center", gap: 10, padding: "7px 8px", border: "none", borderRadius: 8, cursor: "pointer",
                   font: "inherit", textAlign: "left", color: "var(--uf-ink)", background: on ? "var(--uf-surface-2)" : "transparent", opacity: picked.size && !on ? 0.45 : 1, transition: "opacity 200ms" }}>
-                  <span className="uf-t-small" style={{ fontWeight: on || strong ? 700 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.emoji} {r.label}</span>
+                  <span className="uf-t-small" style={{ fontWeight: on || strong ? 700 : 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "inline-flex", alignItems: "center", gap: 7 }}><EmojiIcon emoji={r.emoji} size={15} /><span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{r.label}</span></span>
                   <CategoryBar r={r} fmt={fmt} />
                   <span className="uf-t-small" style={{ ...mono, textAlign: "right", color: strong ? "var(--uf-ink)" : "var(--uf-ink-3)", fontWeight: strong ? 700 : 400 }}>
                     {r.budget != null

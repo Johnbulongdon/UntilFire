@@ -60,15 +60,15 @@ export default function NeedsWantsDonut({ income, needsBills, needsOther, wants,
       <span className="uf-t-small" style={{ color: "var(--uf-ink-3)", fontWeight: 700 }}>
         {hasIncome ? <>Your <b style={moneyMono}>{fmt(income)}</b> take-home · 50/30/20</> : <>Where {monthName} went</>}
       </span>
-      <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-        <svg role="img" aria-label={label} width="132" height="132" viewBox="0 0 160 160" style={{ flex: "none" }}>
-          <circle r={R} cx="80" cy="80" fill="none" stroke={REST_COLOR} strokeWidth="26" />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 24, flexWrap: "wrap" }}>
+        <svg role="img" aria-label={label} width="168" height="168" viewBox="0 0 160 160" style={{ flex: "none" }}>
+          <circle r={R} cx="80" cy="80" fill="none" stroke={REST_COLOR} strokeWidth="22" />
           {arcs.map((a) => (
-            <circle key={a.key} r={R} cx="80" cy="80" fill="none" stroke={a.color} strokeWidth="26"
+            <circle key={a.key} r={R} cx="80" cy="80" fill="none" stroke={a.color} strokeWidth="22"
               strokeDasharray={`${a.dash} ${C}`} strokeDashoffset={-a.offset} transform="rotate(-90 80 80)" />
           ))}
-          <text x="80" y="74" textAnchor="middle" fontSize="13" fill="var(--uf-ink-3)" fontFamily="Inter, sans-serif">{hasIncome ? "Not spent yet" : "Spent"}</text>
-          <text x="80" y="98" textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--uf-ink)" fontFamily="Inter, sans-serif" style={moneyMono}>
+          <text x="80" y="72" textAnchor="middle" fontSize="12" fill="var(--uf-ink-3)" fontFamily="Inter, sans-serif">{hasIncome ? "Not spent yet" : "Spent"}</text>
+          <text x="80" y="100" textAnchor="middle" fontSize="26" fontWeight="700" letterSpacing="-0.03em" fill="var(--uf-ink)" fontFamily="Inter, sans-serif" style={moneyMono}>
             {fmt(hasIncome ? rest : used)}
           </text>
         </svg>

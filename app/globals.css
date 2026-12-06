@@ -113,7 +113,7 @@
 
   /* radius — 4 steps */
   --uf-r-control: 12px;
-  --uf-r-card:    20px;
+  --uf-r-card:    28px;
   --uf-r-modal:   28px;
   --uf-r-pill:    999px;
 
@@ -938,3 +938,11 @@ button,input,select,textarea{font-family:inherit}h1,h2{font-weight:800;letter-sp
 .uf-bean-wave { display: flex; justify-content: center; margin-bottom: 10px; transform-origin: 60% 90%; }
 @media (prefers-reduced-motion: no-preference) { .uf-bean-wave { animation: uf-wave 3.2s ease-in-out infinite; } }
 @keyframes uf-wave { 0%, 60%, 100% { transform: rotate(0); } 68% { transform: rotate(10deg); } 76% { transform: rotate(-8deg); } 84% { transform: rotate(8deg); } 92% { transform: rotate(-4deg); } }
+
+/* ── Step 5 (Dec 2026): inside the cards. Lists, bars and controls on the inner pages.
+   Mocks: docs/design/redesign-2026-12/yellow/ and pages/. ── */
+.uf-money-list { background: var(--uf-card); border: 1px solid var(--uf-border); border-radius: 28px; box-shadow: var(--uf-card-sh); padding: 2px 22px; }
+.uf-money-list .uf-money-row > button { border-radius: 14px; }
+.uf-money-list > div[style*="padding: 12px 0 4px"] { padding: 6px 0 18px !important; }
+.uf-money-list .uf-money-list { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.uf-money-list .uf-money-list .uf-money-row { padding: 12px 0; }

@@ -4746,6 +4746,42 @@ function TaxProfileCard({
  * changing growth, city or lifestyle here visibly did nothing: the date only
  * showed on Home. Same numbers as Home (freedomProjection).
  */
+/**
+ * The shape of the way to freedom, in the sky: today's savings rising to the FIRE
+ * number on the date shown. Drawn for the eye only (a growth-shaped line between
+ * the two real figures), so it carries no values of its own.
+ */
+function FreedomPath({ share, years, growthPct }: { share: number; years: number; growthPct: number }) {
+  const W = 320, H = 120, L = 14, R = 16, T = 16, B = 30;
+  const k = Math.max(0.01, growthPct / 100) * 2.2;
+  const n = 40;
+  const pts = Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const rise = (Math.exp(k * Math.min(years, 40) * t) - 1) / (Math.exp(k * Math.min(years, 40)) - 1);
+    const v = share + (1 - share) * rise;
+    return [L + t * (W - L - R), T + (1 - v) * (H - T - B)] as const;
+  });
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const area = `${line} L${pts[n][0]} ${H - B} L${pts[0][0]} ${H - B} Z`;
+  const [x0, y0] = pts[0], [x1, y1] = pts[n];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The path from your savings today to your freedom date" style={{ display: "block", width: "100%", maxWidth: 520, margin: "6px auto 14px" }}>
+      <defs>
+        <linearGradient id="uf-fp-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--uf-sky-ink)" stopOpacity=".28" />
+          <stop offset="1" stopColor="var(--uf-sky-ink)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={area} fill="url(#uf-fp-fill)" />
+      <path d={line} fill="none" stroke="var(--uf-sky-ink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={x0} cy={y0} r="5" fill="var(--uf-sky-ink)" />
+      <circle cx={x1} cy={y1} r="6.5" fill="var(--uf-sky-ink)" />
+      <text x={x0} y={H - 8} fontSize="12" fontWeight="600" fill="var(--uf-sky-ink)" opacity=".75">Now</text>
+      <text x={x1 - 13} y={y1 + 4} textAnchor="end" fontSize="12" fontWeight="600" fill="var(--uf-sky-ink)" opacity=".75">Free</text>
+    </svg>
+  );
+}
+
 function PlanFreedomDate({ date, fireAge, years, growthPct, deltaYears, invested = 0, target = 0, fmtCompact }: {
   date: Date | null; fireAge: number; years: number | null; growthPct: number; deltaYears: number | null;
   /** Short money in the person's currency ("€43k"); a euro plan read "$43k" before (walkthrough 3 Nov 2026). */
@@ -4771,6 +4807,9 @@ function PlanFreedomDate({ date, fireAge, years, growthPct, deltaYears, invested
           )}
         </span>
       ) : "Not reached yet. Save more or spend less to bring it in."}>
+      {share !== null && years !== null && years > 0.05 && (
+        <FreedomPath share={share} years={years} growthPct={growthPct} />
+      )}
       {share !== null && (
         <div style={{ display: "grid", gap: 8, maxWidth: 520, margin: "0 auto" }}>
           <div role="progressbar" aria-label="Progress to your FIRE number" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}
