@@ -3470,7 +3470,7 @@ function NetWorthLine({ history, today, fmtMoney }: { history: { net_worth: numb
   for (const h of history) byDay.set(h.captured_at.slice(0, 10), Number(h.net_worth));
   byDay.set(new Date().toISOString().slice(0, 10), today);
   const points = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-365);
-  const card: React.CSSProperties = { background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 16, padding: 16, display: "grid", gap: 8 };
+  const card: React.CSSProperties = { background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 28, boxShadow: "var(--uf-card-sh)", padding: 22, display: "grid", gap: 10 };
   if (points.length < 2) {
     return (
       <div style={card}>
@@ -3495,6 +3495,13 @@ function NetWorthLine({ history, today, fmtMoney }: { history: { net_worth: numb
         </span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none" role="img" aria-label={label}>
+        <defs>
+          <linearGradient id="uf-nw-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--uf-teal)" stopOpacity=".35" />
+            <stop offset="1" stopColor="var(--uf-teal)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon points={`${xy.map((p) => p.join(",")).join(" ")} ${xy[xy.length - 1][0]},${H} ${xy[0][0]},${H}`} fill="url(#uf-nw-fill)" />
         <polyline points={xy.map((p) => p.join(",")).join(" ")} fill="none" stroke="var(--uf-ink)" strokeWidth={2.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
     </div>

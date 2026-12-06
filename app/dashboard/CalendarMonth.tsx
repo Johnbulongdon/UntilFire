@@ -141,7 +141,7 @@ export default function CalendarMonth({ items, forecast, reserve = 0, accounts =
       {forecast && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10 }}>
           {tiles.map(([icon, k, v, tone, tint], i) => (
-            <div key={k} style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 16, padding: "12px 14px", display: "grid", gap: 4 }}>
+            <div key={k} style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 22, boxShadow: "var(--uf-card-sh)", padding: "16px 18px", display: "grid", gap: 6 }}>
               <span className="uf-t-small" style={{ color: "var(--uf-ink-2)", fontWeight: 700, display: "flex", gap: 7, alignItems: "center" }}>
                 <span aria-hidden style={{ width: 22, height: 22, borderRadius: 7, display: "grid", placeItems: "center", background: tint, color: tone, flexShrink: 0 }}>{icon}</span>{k}
                 {i === 2 && (
@@ -151,22 +151,22 @@ export default function CalendarMonth({ items, forecast, reserve = 0, accounts =
                   </InfoTip>
                 )}
               </span>
-              <span style={{ ...moneyMono, fontSize: 21, fontWeight: 500, color: tone }}>{v}</span>
+              <span style={{ ...moneyMono, fontSize: 26, fontWeight: 700, letterSpacing: "-0.03em", color: tone }}>{v}</span>
             </div>
           ))}
         </div>
       )}
 
-      <div style={{display:'grid',gap:16,minWidth:0,background:'var(--uf-card)',border:'1px solid var(--uf-border)',borderRadius:24,padding:16}}>
+      <div style={{display:'grid',gap:16,minWidth:0,background:'var(--uf-card)',border:'1px solid var(--uf-border)',borderRadius:28,boxShadow:'var(--uf-card-sh)',padding:22}}>
         <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
           <div style={{display:'flex',alignItems:'center',gap:4}}>
             <Button variant="ghost" size="sm" onClick={()=>{step(-1);onSelect(null)}} aria-label="Previous month">‹</Button>
-            <h2 style={{fontSize:20,margin:0}}>{monthName}</h2>
+            <h2 style={{fontSize:22,fontWeight:700,letterSpacing:'-.02em',margin:0}}>{monthName}</h2>
             <Button variant="ghost" size="sm" onClick={()=>{step(1);onSelect(null)}} aria-label="Next month">›</Button>
           </div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap',fontSize:13,fontWeight:700,color:'#151719'}}>
-            <span style={{background:'#EEE9FA',borderRadius:12,padding:'9px 12px'}}>{fmt(scheduledBills)} scheduled bills</span>
-            <span style={{background:'#FFE58A',borderRadius:12,padding:'9px 12px'}}>+{fmt(scheduledIncome)} scheduled income</span>
+            <span style={{background:'#EEE9FA',borderRadius:999,padding:'8px 14px'}}>{fmt(scheduledBills)} scheduled bills</span>
+            <span style={{background:'#FFE58A',borderRadius:999,padding:'8px 14px'}}>+{fmt(scheduledIncome)} scheduled income</span>
           </div>
         </div>
         <MarkedMonth month={monthKey} today={todayIso} events={markedEvents} selected={day} onSelect={onSelect} fmt={fmt} compact={compact} showDetails={false}
