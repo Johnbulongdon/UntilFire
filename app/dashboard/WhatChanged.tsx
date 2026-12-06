@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { BarChart, Bar, XAxis, YAxis, Cell, ResponsiveContainer, ReferenceLine } from "recharts";
-import { Button } from "@/components/ui";
+import { Button, EmojiIcon } from "@/components/ui";
 
 /**
  * Insights, "What changed" (John, 5 Nov 2026): the last finished month
@@ -84,12 +84,12 @@ export default function WhatChanged({ transactions, toUsd, money, short = money,
         </span>
       </section>
 
-      {data.changes.length > 0 && <section aria-label="Biggest changes" style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 18, padding: 16, display: "grid", gap: 10 }}>
+      {data.changes.length > 0 && <section aria-label="Biggest changes" style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 28, padding: 22, display: "grid", gap: 10 }}>
         <b className="uf-t-small" style={{ fontWeight: 700, color: "var(--uf-ink)" }}>Biggest changes</b>
         {data.changes.map((x) => {
           const info = cat(x.c);
           return <div key={x.c} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span aria-hidden style={{ fontSize: 18 }}>{info.emoji}</span>
+            <span aria-hidden style={{ width: 36, height: 36, borderRadius: 12, display: "grid", placeItems: "center", background: "var(--uf-surface-2)", color: "var(--uf-ink)", flex: "none" }}><EmojiIcon emoji={info.emoji} size={18} /></span>
             <span style={{ flex: 1, minWidth: 0 }}><b className="uf-t-small" style={{ fontWeight: 700, display: "block", color: "var(--uf-ink)" }}>{info.label}</b>
               <span className="uf-t-small" style={{ color: "var(--uf-ink-3)" }}>{money(x.now)} · usually {money(x.was)}</span></span>
             <b className="uf-t-small" style={{ fontWeight: 700, fontVariantNumeric: "tabular-nums", color: x.diff > 0 ? "var(--uf-neg-ink)" : "var(--uf-pos-ink)" }}>
@@ -98,24 +98,28 @@ export default function WhatChanged({ transactions, toUsd, money, short = money,
         })}
       </section>}
 
-      {up && upShift !== null && Math.abs(upShift) >= 0.05 && <section aria-label={`If ${cat(up.c).label} stayed this high`} style={{ background: "var(--uf-mint)", color: "var(--uf-ink)", borderRadius: 18, padding: 16, display: "grid", gap: 8 }}>
-        <b className="uf-t-small" style={{ fontWeight: 700 }}>{cat(up.c).emoji} If {cat(up.c).label} stayed this high</b>
+      {up && upShift !== null && Math.abs(upShift) >= 0.05 && <section aria-label={`If ${cat(up.c).label} stayed this high`} style={{ background: "var(--uf-mint)", color: "var(--uf-ink)", borderRadius: 28, padding: 22, display: "grid", gap: 8 }}>
+        <b className="uf-t-small" style={{ fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 6 }}><EmojiIcon emoji={cat(up.c).emoji} size={16} /> If {cat(up.c).label} stayed this high</b>
         <span className="uf-t-small">Freedom comes <b>{yrs(upShift)} later</b>.{budgets[up.c] > 0 && <> Your budget is {money(budgets[up.c])}.</>}</span>
         <span><Button size="sm" variant="secondary" onClick={onOpenTransactions}>See transactions</Button></span>
       </section>}
 
-      {data.bars.length >= 2 && <section aria-label="Left over each month" style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 18, padding: 16, display: "grid", gap: 8 }}>
+      {data.bars.length >= 2 && <section aria-label="Left over each month" style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: 28, padding: 22, display: "grid", gap: 8 }}>
         <span><b className="uf-t-small" style={{ fontWeight: 700, display: "block", color: "var(--uf-ink)" }}>Last {data.bars.length} months</b>
           <span className="uf-t-small" style={{ color: "var(--uf-ink-3)" }}>What was left over after spending. Below the line means more went out than came in.</span></span>
         <div style={{ width: "100%", minWidth: 0 }}>
           <ResponsiveContainer width="100%" height={170}>
             <BarChart data={data.bars} margin={{ top: 18, right: 4, bottom: 0, left: 4 }}>
+              <defs>
+                <linearGradient id="uf-wc-pos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--uf-pos)" /><stop offset="1" stopColor="var(--uf-pos)" stopOpacity=".35" /></linearGradient>
+                <linearGradient id="uf-wc-neg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--uf-neg-ink)" stopOpacity=".35" /><stop offset="1" stopColor="var(--uf-neg-ink)" /></linearGradient>
+              </defs>
               <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--uf-ink-3)" }} axisLine={false} tickLine={false} />
               <YAxis hide />
               <ReferenceLine y={0} stroke="var(--uf-border)" />
               <Bar dataKey="left" maxBarSize={56} radius={[6, 6, 6, 6]} isAnimationActive={false}
                 label={{ position: "top", fontSize: 10, fill: "var(--uf-ink-2)", formatter: (v: unknown) => short(Number(v)) }}>
-                {data.bars.map((b) => <Cell key={b.k} fill={b.left >= 0 ? "var(--uf-pos)" : "var(--uf-neg-ink)"} />)}
+                {data.bars.map((b) => <Cell key={b.k} fill={b.left >= 0 ? "url(#uf-wc-pos)" : "url(#uf-wc-neg)"} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>

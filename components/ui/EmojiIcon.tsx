@@ -54,6 +54,7 @@ const P: Record<string, string> = {
   folder: '<path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5V18A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18z"/>',
   dna: '<path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12"/><path d="M8.5 6.5h7M8.5 17.5h7"/>',
   check: '<path d="M4.2 12.6l4.8 4.8L19.8 6.6"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
   chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>',
 };
 
@@ -68,7 +69,7 @@ const MAP: Record<string, string> = {
   "🔒": "lock", "📅": "calendar", "🗓": "calendar", "🎂": "calendar", "🏖": "sun", "🌴": "sun", "🎉": "spark", "✨": "spark",
   "💳": "card", "🛡": "shield", "🎁": "gift", "👥": "people", "👤": "person", "🏢": "building",
   "🔥": "flame", "🧭": "compass", "🌱": "leaf", "🛟": "lifebuoy", "📥": "inbox", "📣": "megaphone",
-  "🧮": "calc", "🗂": "folder", "🧬": "dna", "✓": "check", "💭": "chat",
+  "🧮": "calc", "🗂": "folder", "🧬": "dna", "✓": "check", "💭": "chat", "☀": "sun", "🌙": "moon", "🌗": "moon",
 };
 
 const clean = (e: string) => e.replace(/[️‍]/g, "");
