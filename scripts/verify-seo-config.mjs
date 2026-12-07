@@ -17,6 +17,7 @@ const filesToCheck = [
   'app/calculators/savings-rate/page.tsx',
   'app/calculators/coast-fire/page.tsx',
   'app/calculators/4-percent-rule/page.tsx',
+  'app/retire-at/[age]/page.tsx',
   'app/learn/page.tsx',
   'app/learn/articles/page.tsx',
   'app/learn/topics/page.tsx',
@@ -108,6 +109,7 @@ const sitemapSource = fs.readFileSync(path.join(repoRoot, 'app/sitemap.ts'), 'ut
 assert.match(sitemapSource, /siteUrl\(/, 'sitemap should use siteUrl helper');
 assert.match(sitemapSource, /siteUrl\(['"]\/fire-calculator['"]\)/, 'sitemap should include /fire-calculator');
 assert.match(sitemapSource, /siteUrl\(['"]\/pricing['"]\)/, 'sitemap should include /pricing');
+assert.match(sitemapSource, /\/retire-at\/\$\{page\.slug\}/, 'sitemap should list the /retire-at/{age} pages');
 assert.match(sitemapSource, /CITIES,\s*isUS/, 'sitemap should import CITIES and isUS so generated city pages are discoverable');
 assert.match(sitemapSource, /isUS\(city\.state\)/, 'sitemap should include all indexable US city FIRE number pages');
 assert.match(sitemapSource, /curatedCitySlugs/, 'sitemap should de-duplicate curated city landing pages from generic city routes');

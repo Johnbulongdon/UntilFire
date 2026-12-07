@@ -8,6 +8,7 @@ import { regionSlugs } from '@/lib/regions'
 import { learnArticles, learnStages } from '@/lib/learn'
 import { VS_PAGES } from '@/lib/vs/pages'
 import { siteUrl } from '@/lib/site'
+import { retireAtPages } from '@/lib/retire-at'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseRoutes: MetadataRoute.Sitemap = [
@@ -155,5 +156,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  return [...baseRoutes, ...vsRoutes, ...articleRoutes, ...stageRoutes, ...curatedCityRoutes, ...usCityRoutes, ...countryRoutes, ...stateRoutes, ...rankingRoutes, ...regionRoutes]
+  const retireAtRoutes: MetadataRoute.Sitemap = retireAtPages.map((page) => ({
+    url: siteUrl(`/retire-at/${page.slug}`),
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }))
+
+  return [...baseRoutes, ...retireAtRoutes, ...vsRoutes, ...articleRoutes, ...stageRoutes, ...curatedCityRoutes, ...usCityRoutes, ...countryRoutes, ...stateRoutes, ...rankingRoutes, ...regionRoutes]
 }
