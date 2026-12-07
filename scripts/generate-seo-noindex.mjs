@@ -46,7 +46,7 @@ const RECENT_PATHS = []
 const { cityLandingPages } = await import(`${root}lib/city-pages.ts`)
 const { CITIES, isUS } = await import(`${root}lib/fire-data.ts`)
 const { countryPages } = await import(`${root}lib/country-pages.ts`)
-const { statePages } = await import(`${root}lib/state-pages.ts`)
+// statePages intentionally not imported: all states stay indexed.
 const { regionSlugs } = await import(`${root}lib/regions.ts`)
 
 const gsc = new Map()
@@ -67,7 +67,8 @@ const candidates = [
   ...cityLandingPages.map((p) => `/fire-number/${p.slug}`),
   ...CITIES.filter((c) => isUS(c.state) && !curatedKeys.has(c.key)).map((c) => `/fire-number/${c.key}`),
   ...countryPages.map((p) => `/fire-number/countries/${p.slug}`),
-  ...statePages.map((p) => `/fire-number/states/${p.slug}`),
+  // All state pages stay indexed (John, 2026-12-07): a small, complete set
+  // people search by name, so they are never hidden for low impressions.
   ...regionSlugs.map((s) => `/fire-number/regions/${s}`),
 ]
 
