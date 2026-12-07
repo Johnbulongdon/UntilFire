@@ -20,6 +20,8 @@ export interface ChartFunnelRow {
   previous: number;
   /** "% of previous step" label, or null when not applicable */
   rateText: string | null;
+  /** "▲ +37%" style change vs the previous period */
+  changeText: string;
 }
 
 export function FunnelChart({ rows, worstKey }: { rows: ChartFunnelRow[]; worstKey: string | null }) {
@@ -42,7 +44,7 @@ export function FunnelChart({ rows, worstKey }: { rows: ChartFunnelRow[]; worstK
               {r.previous > 0 && <div style={{ width: w(r.previous), minWidth: 4, height: "100%", border: "2px solid var(--uf-chart-2)", boxSizing: "border-box" }} />}
             </div>
             <div style={{ fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
-              <b>{r.current}</b> this period · {r.previous} previous
+              <b>{r.current}</b> this period · {r.previous} previous · {r.changeText}
               {r.rateText ? ` · ${r.rateText} of previous step` : ""}
               {r.key === worstKey ? <b> · BIGGEST DROP</b> : null}
             </div>
@@ -69,21 +71,24 @@ export interface LineSeries {
   color: string;
   dash?: string;
   /** "circle" | "square" | "triangle" */
-  marker: "circle" | "square" | "triangle";
+  marker: "circle" | "square" | "triangle" | "none";
+  /** draw thin and semi-transparent (previous period) */
+  faint?: boolean;
   values: number[];
 }
 
 function Marker({ kind, x, y, color }: { kind: LineSeries["marker"]; x: number; y: number; color: string }) {
+  if (kind === "none") return null;
   if (kind === "square") return <rect x={x - 3} y={y - 3} width={6} height={6} fill={color} />;
   if (kind === "triangle") return <polygon points={`${x},${y - 4} ${x + 4},${y + 3} ${x - 4},${y + 3}`} fill={color} />;
   return <circle cx={x} cy={y} r={3.5} fill={color} />;
 }
 
 export function LineChart({
-  title, days, series, height = 190, labelPoints = false,
+  title, labels, series, height = 190, labelPoints = false,
 }: {
   title: string;
-  days: string[];
+  labels: string[];
   series: LineSeries[];
   height?: number;
   /** print the value above each point (use for tiny counts) */
@@ -91,7 +96,7 @@ export function LineChart({
 }) {
   const W = 760, L = 34, R = 26, T = 14, B = 26;
   const H = height;
-  const n = days.length;
+  const n = labels.length;
   const rawMax = Math.max(1, ...series.flatMap((s) => s.values));
   const max = rawMax <= 4 ? rawMax + 1 : Math.ceil(rawMax / 4) * 4;
   const x = (i: number) => L + (n <= 1 ? (W - L - R) / 2 : (i / (n - 1)) * (W - L - R));
@@ -105,7 +110,7 @@ export function LineChart({
         {series.map((s) => (
           <span key={s.name} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
             <svg width={26} height={10} aria-hidden>
-              <line x1={0} x2={26} y1={5} y2={5} stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} />
+              <line x1={0} x2={26} y1={5} y2={5} stroke={s.color} strokeWidth={s.faint ? 1.5 : 2} strokeDasharray={s.dash} opacity={s.faint ? 0.55 : 1} />
               <Marker kind={s.marker} x={13} y={5} color={s.color} />
             </svg>
             {s.name}
@@ -119,15 +124,15 @@ export function LineChart({
             <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--uf-chart-axis)">{t}</text>
           </g>
         ))}
-        {days.map((d, i) =>
+        {labels.map((d, i) =>
           i % every === 0 || i === n - 1 ? (
-            <text key={d} x={x(i)} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--uf-chart-axis)">{d.slice(5)}</text>
+            <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--uf-chart-axis)">{d}</text>
           ) : null,
         )}
         {series.map((s) => (
-          <g key={s.name}>
+          <g key={s.name} opacity={s.faint ? 0.55 : 1}>
             <polyline
-              fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dash}
+              fill="none" stroke={s.color} strokeWidth={s.faint ? 1.5 : 2} strokeDasharray={s.dash}
               points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")}
             />
             {s.values.map((v, i) => (

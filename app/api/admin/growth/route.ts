@@ -113,17 +113,40 @@ export async function GET(req: NextRequest) {
       AND event IN ${q(allEvents)}
       AND ${REAL_PEOPLE}`;
 
-  const daySql = `
-    SELECT toString(toDate(timestamp)) AS day,
+  // Trend: unit = 1 day (week view) or 7-day buckets (month, quarter), counted
+  // back from today so the previous period lines up bucket for bucket.
+  const unit = days === 7 ? 1 : 7;
+  const buckets = days === 7 ? 7 : days === 30 ? 4 : 13;
+  const trendSql = `
+    SELECT intDiv(dateDiff('day', toDate(timestamp), toDate(now())), ${unit}) AS idx,
       ${GROWTH_STEPS.map(
         (s) => `uniqIf(person_id, event IN ${q(s.events)}) AS ${s.key}`,
       ).join(",")},
       uniqIf(person_id, event = '${E.SKY_CARD_SHARED}') AS shares
     FROM events
-    WHERE timestamp >= now() - INTERVAL ${days} DAY
+    WHERE timestamp >= now() - INTERVAL ${buckets * 2 * unit + 1} DAY
       AND event IN ${q(allEvents)}
       AND ${REAL_PEOPLE}
-    GROUP BY day ORDER BY day DESC`;
+    GROUP BY idx HAVING idx >= 0 AND idx < ${buckets * 2}
+    ORDER BY idx`;
+
+  // History: last N calendar weeks / months / quarters (+1 older row so the
+  // oldest shown row also has a % change).
+  const hist =
+    days === 7
+      ? { fn: "toStartOfWeek(timestamp, 1)", now: "toStartOfWeek(now(), 1)", back: "9 WEEK", rows: 9 }
+      : days === 30
+        ? { fn: "toStartOfMonth(timestamp)", now: "toStartOfMonth(now())", back: "7 MONTH", rows: 7 }
+        : { fn: "toStartOfQuarter(timestamp)", now: "toStartOfQuarter(now())", back: "15 MONTH", rows: 5 };
+  const historySql = `
+    SELECT toString(toDate(${hist.fn})) AS period,
+      uniqIf(person_id, event IN ${q(GROWTH_STEPS[0].events)}) AS visited,
+      uniqIf(person_id, event IN ${q(GROWTH_STEPS[5].events)}) AS signup
+    FROM events
+    WHERE timestamp >= ${hist.now} - INTERVAL ${hist.back}
+      AND event IN ${q([...GROWTH_STEPS[0].events, ...GROWTH_STEPS[5].events])}
+      AND ${REAL_PEOPLE}
+    GROUP BY period ORDER BY period`;
 
   // Source is taken from the visitor's landing event: our own source label
   // (landing_source: ?source=, utm, search engine, referral host), else the
@@ -146,10 +169,11 @@ export async function GET(req: NextRequest) {
     GROUP BY src ORDER BY visitors DESC LIMIT 40`;
 
   try {
-    const [funnelRows, dayRows, sourceRows] = await Promise.all([
+    const [funnelRows, trendRows, sourceRows, historyRows] = await Promise.all([
       hogql(funnelSql, "admin growth funnel"),
-      hogql(daySql, "admin growth by day"),
+      hogql(trendSql, "admin growth trend"),
       hogql(sourceSql, "admin growth by source"),
+      hogql(historySql, "admin growth history"),
     ]);
 
     const f = funnelRows[0] ?? [];
@@ -161,14 +185,33 @@ export async function GET(req: NextRequest) {
       previous: Number(f[i * 2 + 1] ?? 0),
     }));
 
-    const byDay = dayRows.map((r) => ({
-      day: String(r[0]),
-      visited: Number(r[1]),
-      calc: Number(r[2]),
-      result: Number(r[3]),
-      signup: Number(r[6]),
-      shares: Number(r[8]),
-    }));
+    // Oldest first. Position p: current bucket idx = N-1-p, previous = 2N-1-p.
+    const byIdx = new Map<number, number[]>();
+    for (const r of trendRows) byIdx.set(Number(r[0]), r.slice(1).map(Number));
+    const cell = (idx: number, col: number) => byIdx.get(idx)?.[col] ?? 0;
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const trend = Array.from({ length: buckets }, (_, p) => {
+      const cur = buckets - 1 - p;
+      const prev = 2 * buckets - 1 - p;
+      const start = new Date(today.getTime() - (cur * unit + unit - 1) * 86400000);
+      const row = (idx: number) => ({
+        visited: cell(idx, 0),
+        calc: cell(idx, 1),
+        result: cell(idx, 2),
+        signup: cell(idx, 5),
+        shares: cell(idx, 7),
+      });
+      return {
+        start: start.toISOString().slice(0, 10),
+        ...row(cur),
+        prev: row(prev),
+      };
+    });
+
+    const history = historyRows
+      .map((r) => ({ period: String(r[0]), visitors: Number(r[1]), signups: Number(r[2]) }))
+      .slice(-hist.rows);
 
     // Merge labels that collapse to the same name (e.g. direct variants).
     const merged = new Map<string, { visitors: number; results: number; signups: number }>();
@@ -184,7 +227,7 @@ export async function GET(req: NextRequest) {
       .map(([source, v]) => ({ source, ...v }))
       .sort((a, b) => b.visitors - a.visitors);
 
-    return NextResponse.json({ configured: true, days, funnel, byDay, bySource });
+    return NextResponse.json({ configured: true, days, unit, funnel, trend, history, bySource });
   } catch (e) {
     return NextResponse.json(
       { configured: true, error: e instanceof Error ? e.message : "PostHog query failed" },
