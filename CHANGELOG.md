@@ -2,6 +2,7 @@
 
 ## 2026-12-07 — Admin: Growth tab (website)
 
+- Growth tab now has simple graphs above each table: funnel bars (this vs previous period, biggest drop labelled), a by-day line chart plus a separate sign-ups chart, visitors per source with sign-up rate, and an MRR progress bar toward $3,000. Plain SVG, light and dark.
 - New default admin tab "Growth": plain tables of unique people per funnel step (this period vs the previous one, 7/30/90 days), by day, by source, and money/users with the $3,000 MRR goal. Team (PostHog cohort 582135) and bots are removed. Needs `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` (optional `POSTHOG_HOST`); without them the tab says so. Admin tabs: Growth, Users, Retention, SEO, Emails, Journeys, and a "More" menu for the rest; the access check no longer makes Overview load twice.
 
 ## 2026-12-07 — Save my sky: share the free days as a picture (website)

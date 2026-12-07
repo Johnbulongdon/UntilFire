@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FunnelChart, LineChart, MrrBar, SERIES_COLORS, SourceChart } from "./GrowthCharts";
 
 export interface AdminOverview {
   totalUsers: number;
@@ -19,19 +20,25 @@ interface FunnelRow {
   current: number;
   previous: number;
 }
+interface TrendCounts {
+  visited: number;
+  calc: number;
+  result: number;
+  signup: number;
+  shares: number;
+}
+interface TrendRow extends TrendCounts {
+  start: string;
+  prev: TrendCounts;
+}
 interface GrowthData {
   configured: boolean;
   needs?: string[];
   error?: string;
   funnel?: FunnelRow[];
-  byDay?: {
-    day: string;
-    visited: number;
-    calc: number;
-    result: number;
-    signup: number;
-    shares: number;
-  }[];
+  unit?: number;
+  trend?: TrendRow[];
+  history?: { period: string; visitors: number; signups: number }[];
   bySource?: {
     source: string;
     visitors: number;
@@ -68,6 +75,19 @@ function change(cur: number, prev: number): string {
   if (prev === 0 && cur > 0) return "new";
   return d > 0 ? `+${d}` : String(d);
 }
+/** "▲ +37%", "▼ −17%", "new" (previous was 0) or "0%"; arrows keep it readable without colour. */
+function pctChange(cur: number, prev: number): string {
+  if (prev === 0) return cur > 0 ? "new" : "—";
+  const p = Math.round(((cur - prev) / prev) * 100);
+  if (p === 0) return "0%";
+  return p > 0 ? `▲ +${p}%` : `▼ −${Math.abs(p)}%`;
+}
+
+const MODES: { days: 7 | 30 | 90; label: string; hist: string; unit: string }[] = [
+  { days: 7, label: "Week vs last week", hist: "8 weeks", unit: "Week of" },
+  { days: 30, label: "Month vs last month", hist: "6 months", unit: "Month" },
+  { days: 90, label: "Quarter vs last quarter", hist: "4 quarters", unit: "Quarter" },
+];
 
 function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
@@ -146,25 +166,40 @@ export default function GrowthTab({
   });
 
   const note: React.CSSProperties = { color: "var(--uf-ink-2)", fontSize: 12 };
-  const label = days === 7 ? "week" : `${days} days`;
+  const mode = MODES.find((m) => m.days === days) ?? MODES[0];
+  const trend = data?.trend ?? [];
+  const histAll = data?.history ?? [];
+  const histStart = Math.max(0, histAll.length - (mode.days === 7 ? 8 : mode.days === 30 ? 6 : 4));
+  const weekly = (data?.unit ?? 1) === 7;
+  const trendLabels = trend.map((r) => r.start.slice(5));
 
   return (
     <div style={{ color: "var(--uf-ink)" }}>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-        <label style={{ fontSize: 13 }}>
-          Range:{" "}
-          <select
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value) as 7 | 30 | 90)}
-            style={{ fontSize: 13, padding: "4px 8px" }}
-          >
-            <option value={7}>7 days</option>
-            <option value={30}>30 days</option>
-            <option value={90}>90 days</option>
-          </select>
-        </label>
+        <div role="group" aria-label="Comparison" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {MODES.map((m) => (
+            <button
+              key={m.days}
+              type="button"
+              aria-pressed={days === m.days}
+              onClick={() => setDays(m.days)}
+              style={{
+                fontSize: 13,
+                padding: "5px 12px",
+                borderRadius: 999,
+                cursor: "pointer",
+                border: "1px solid var(--uf-ink)",
+                background: days === m.days ? "var(--uf-ink)" : "var(--uf-card)",
+                color: days === m.days ? "var(--uf-card)" : "var(--uf-ink)",
+                fontWeight: days === m.days ? 700 : 400,
+              }}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
         <span style={note}>
-          Unique people. Team (PostHog cohort 582135) and bots removed. Compared with the {days} days before.
+          Unique people. Team (PostHog cohort 582135) and bots removed. Funnel compares the last {days} days with the {days} days before.
         </span>
       </div>
 
@@ -183,12 +218,28 @@ export default function GrowthTab({
       {data?.configured && !data.error && !loading && (
         <>
           <H2>1. Funnel</H2>
+          <FunnelChart
+            worstKey={worstKey}
+            rows={funnel.map((s, i) => {
+              const prev =
+                i === 0 ? null : funnel.slice(0, i).reverse().find((p) => p.key !== "guest") ?? null;
+              return {
+                key: s.key,
+                label: s.label,
+                current: s.current,
+                previous: s.previous,
+                changeText: pctChange(s.current, s.previous),
+                rateText: i === 0 || s.key === "guest" || !prev ? null : pct(s.current, prev.current),
+              };
+            })}
+          />
           <Table
             head={[
               "Step",
-              `This ${label}`,
+              `Last ${days} days`,
               `Previous ${days} days`,
               "Change",
+              "% change",
               "% of previous step",
               "% of visitors",
             ]}
@@ -207,6 +258,7 @@ export default function GrowthTab({
                   <td style={td}>{s.current}</td>
                   <td style={td}>{s.previous}</td>
                   <td style={td}>{change(s.current, s.previous)}</td>
+                  <td style={td}>{pctChange(s.current, s.previous)}</td>
                   <td style={td}>
                     {i === 0 || s.key === "guest" || !prev
                       ? "—"
@@ -223,14 +275,47 @@ export default function GrowthTab({
             the next step is compared with the one before it.
           </p>
 
-          <H2>2. By day</H2>
+          <H2>{weekly ? "2. By week" : "2. By day"}</H2>
+          <LineChart
+            title={`Visitors, calculator starts and results per ${weekly ? "week" : "day"}`}
+            labels={trendLabels}
+            series={[
+              { name: "Visitors (previous period)", color: "var(--uf-chart-1)", dash: "3 4", marker: "none", faint: true, values: trend.map((r) => r.prev.visited) },
+              { name: "Visitors", ...SERIES_COLORS.visitors, values: trend.map((r) => r.visited) },
+              { name: "Calc starts", ...SERIES_COLORS.calc, values: trend.map((r) => r.calc) },
+              { name: "Results", ...SERIES_COLORS.result, values: trend.map((r) => r.result) },
+            ]}
+          />
+          <LineChart
+            title={`Sign-ups per ${weekly ? "week" : "day"} (own scale, small numbers)`}
+            height={110}
+            labelPoints
+            labels={trendLabels}
+            series={[
+              { name: "Sign-ups", color: "var(--uf-chart-1)", marker: "circle", values: trend.map((r) => r.signup) },
+            ]}
+          />
+          <p style={note}>
+            {weekly
+              ? "Each point is a 7-day block ending today, labelled by its first day. Faint dashed line = the matching block of the previous period."
+              : "Faint dashed line = the same days of the previous week."}
+          </p>
           <Table
-            head={["Day", "Visitors", "Calc starts", "Results", "Sign-ups", "Sky shares"]}
+            head={[
+              weekly ? "Week from" : "Day",
+              "Visitors",
+              "vs previous",
+              "Calc starts",
+              "Results",
+              "Sign-ups",
+              "Sky shares",
+            ]}
           >
-            {(data.byDay ?? []).map((r) => (
-              <tr key={r.day}>
-                <td style={{ ...td, ...first }}>{r.day}</td>
+            {[...trend].reverse().map((r) => (
+              <tr key={r.start}>
+                <td style={{ ...td, ...first }}>{r.start}</td>
                 <td style={td}>{r.visited}</td>
+                <td style={td}>{pctChange(r.visited, r.prev.visited)}</td>
                 <td style={td}>{r.calc}</td>
                 <td style={td}>{r.result}</td>
                 <td style={td}>{r.signup}</td>
@@ -239,7 +324,32 @@ export default function GrowthTab({
             ))}
           </Table>
 
-          <H2>3. By source</H2>
+          <H2>3. History (last {mode.hist})</H2>
+          <Table head={[mode.unit, "Visitors", "% change", "Sign-ups", "% change"]}>
+            {histAll.slice(histStart).map((h, j, shown) => {
+              const p = histAll[histStart + j - 1] ?? null;
+              const partial = j === shown.length - 1;
+              return (
+                <tr key={h.period}>
+                  <td style={{ ...td, ...first }}>
+                    {h.period}
+                    {partial ? " (so far)" : ""}
+                  </td>
+                  <td style={td}>{h.visitors}</td>
+                  <td style={td}>{p ? pctChange(h.visitors, p.visitors) : "—"}</td>
+                  <td style={td}>{h.signups}</td>
+                  <td style={td}>{p ? pctChange(h.signups, p.signups) : "—"}</td>
+                </tr>
+              );
+            })}
+          </Table>
+          <p style={note}>
+            Calendar {days === 7 ? "weeks (Monday start)" : days === 30 ? "months" : "quarters"}; the
+            latest row is still in progress, so its change is not a fair comparison yet.
+          </p>
+
+          <H2>4. By source</H2>
+          <SourceChart rows={data.bySource ?? []} />
           <Table
             head={["Source", "Visitors", "Results", "Sign-ups", "Sign-up rate"]}
           >
@@ -260,7 +370,8 @@ export default function GrowthTab({
         </>
       )}
 
-      <H2>4. Money and users</H2>
+      <H2>5. Money and users</H2>
+      {overview && <MrrBar mrr={overview.mrr} goal={MRR_GOAL} />}
       {overview ? (
         <Table
           head={[
