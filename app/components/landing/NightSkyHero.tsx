@@ -71,7 +71,7 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
     const MS = new Set([50, 100, 200, 300]);
     function shoot() { const fromL = Math.random() < .5; shoots.push({ x: fromL ? W * .1 : W * .9, y: H * .12, vx: (fromL ? 1 : -1) * W * .012, vy: H * .006, l: 1 }); }
     function light(s: Star) {
-      s.on = 1; s.pop = 1; lit++; boost = 1;
+      s.on = 1; s.pop = 1; lit = Math.min(365, lit + 1); boost = 1;
       rings.push({ x: s.x, y: s.y, r: 3, a: .9, v: 2.2 });
       const n = still ? 0 : 7;
       for (let i = 0; i < n; i++) { const an = Math.random() * 6.28, sp = 1 + Math.random() * 2.4; sparks.push({ x: s.x, y: s.y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, l: 1 }); }
@@ -146,8 +146,9 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
         spr(GOLD, f.x, f.y, 18, .25 + .3 * Math.sin(f.p * 2));
       }
       ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
-      if (+(nEl.textContent ?? 0) !== lit) {
-        nEl.textContent = String(lit);
+      const shown = String(Math.min(365, lit));
+      if (nEl.textContent !== shown) {
+        nEl.textContent = shown;
         if (!still && t - lastBump > 110) { lastBump = t; nEl.animate([{ transform: "scale(1.12)", color: "#FFE58A" }, { transform: "scale(1)", color: "#FFF3D6" }], { duration: 260, easing: "ease-out" }); }
       }
       if (lit >= 365 && !finale) {
@@ -157,7 +158,7 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
       }
       raf = requestAnimationFrame(frame);
     }
-    build(); addEventListener("resize", build); raf = requestAnimationFrame(frame);
+    nEl.textContent = "0"; build(); addEventListener("resize", build); raf = requestAnimationFrame(frame);
     return () => {
       dead = true; cancelAnimationFrame(raf); removeEventListener("resize", build); io.disconnect();
       hero.removeEventListener("pointermove", onMove); hero.removeEventListener("pointerdown", go);
@@ -191,7 +192,7 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
           </div>
         )}
         <div className="ns-foot">
-          <div className="ns-count"><b ref={nRef}>0</b><span ref={lblRef}>of 365 days<br />lit so far</span></div>
+          <div className="ns-count"><b ref={nRef} suppressHydrationWarning /><span ref={lblRef}>of 365 days<br />lit so far</span></div>
           {!onGoal && <div className="ns-cta"><button type="button" className="ns-pill ns-big" onClick={onStart}>Light up my real sky →</button><small>2 minutes</small></div>}
         </div>
       </div>

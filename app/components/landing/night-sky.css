@@ -23,9 +23,9 @@
 .ns-hero h1 b{font-weight:600;color:#FFE58A}
 .ns-lead{font-weight:300;color:rgba(255,255,255,.66);font-size:clamp(16px,1.5vw,19px);margin-top:16px;max-width:30em}
 .ns-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.ns-count{display:flex;align-items:baseline;gap:12px}
+.ns-count{display:flex;align-items:flex-end;gap:12px}
 .ns-count b{font-weight:200;font-size:clamp(56px,8vw,104px);letter-spacing:-.05em;line-height:.9;color:#FFF3D6;display:inline-block;transform-origin:left bottom}
-.ns-count span{font-weight:300;color:rgba(255,255,255,.6);font-size:15px;line-height:1.35}
+.ns-count span{white-space:nowrap;font-weight:300;color:rgba(255,255,255,.6);font-size:15px;line-height:1.35}
 .ns-cta{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .ns-cta small{color:rgba(255,255,255,.45);font-size:13px}
 .ns-ask{pointer-events:auto;margin-top:22px;max-width:34em;padding:16px 16px 14px;border-radius:22px;background:rgba(12,11,16,.62);border:1px solid rgba(255,229,138,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
