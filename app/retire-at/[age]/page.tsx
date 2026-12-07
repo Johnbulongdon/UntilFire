@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import Byline from '@/app/components/Byline'
+import Byline, { Sources } from '@/app/components/Byline'
 import { authorSchema } from '@/lib/author'
 import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
 
@@ -94,7 +94,7 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
             <Link href="/calculators" style={{ color: 'inherit' }}>Calculators</Link> / Retire at {age}
           </nav>
           <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)' }}>How much do I need to retire at {age}?</h1>
-          <Byline updatedAt={UPDATED_AT} sources={FOUR_PERCENT_RULE_SOURCES} />
+          <Byline updatedAt={UPDATED_AT} />
 
           <p className="uf-t-lead" style={{ margin: 'var(--uf-s4) 0 var(--uf-s3)', color: 'var(--uf-ink)' }}>
             If you spend {formatMoney(mid)} a year, the usual 4% rule points to about{' '}
@@ -224,6 +224,7 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
             {' · '}
             <Link href="/fire-calculator" style={link}>FIRE calculator</Link>
           </nav>
+          <Sources keys={FOUR_PERCENT_RULE_SOURCES} />
         </div>
       </section>
 

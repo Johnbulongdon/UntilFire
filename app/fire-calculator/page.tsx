@@ -6,7 +6,7 @@ import { calcFIRE } from '@/lib/fire'
 import { fireNumber, DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
 import { formatMoney } from '@/lib/money'
-import Byline from '@/app/components/Byline'
+import Byline, { Sources } from '@/app/components/Byline'
 import QuickFireStart from './QuickFireStart'
 import { authorSchema } from '@/lib/author'
 import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
@@ -183,7 +183,7 @@ export default function FireCalculatorLandingPage() {
             <p className="uf-t-lead" style={{ margin: 0, color: 'var(--uf-ink-2)' }}>
               Free, no login: enter your spending and savings to see your FIRE number and how many years away it is.
             </p>
-            <Byline updatedAt={UPDATED_AT} sources={FOUR_PERCENT_RULE_SOURCES} />
+            <Byline updatedAt={UPDATED_AT} />
           </header>
 
           <QuickFireStart initial={{ spending: EX.spend, saved: EX.saved, monthly: EX.monthly }} />
@@ -326,6 +326,7 @@ export default function FireCalculatorLandingPage() {
               Start free
             </Link>
           </section>
+          <Sources keys={FOUR_PERCENT_RULE_SOURCES} />
         </div>
       </main>
 

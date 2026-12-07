@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import Link from 'next/link'
 import CoastFireCalculator from './CoastFireCalculator'
-import Byline from '@/app/components/Byline'
+import Byline, { Sources } from '@/app/components/Byline'
 import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
 import { authorSchema } from '@/lib/author'
 import { SITE_URL as SEO_SITE_URL } from '@/lib/site'
@@ -113,7 +113,7 @@ export const metadata: Metadata = {
 export default function CoastFirePage() {
   return (
     <>
-      <CoastFireCalculator byline={<Byline updatedAt={UPDATED_AT} sources={FOUR_PERCENT_RULE_SOURCES} />} />
+      <CoastFireCalculator byline={<Byline updatedAt={UPDATED_AT} />} />
       {/* One h1 per page. The calculator owns it — this section used to open
           with a second one, and its intro paragraph repeated what the
           calculator now says above the fold. The FAQ stays because it is the
@@ -279,6 +279,7 @@ export default function CoastFirePage() {
               . Coast FIRE is the milestone between where you are and either of those.
             </p>
           </article>
+          <Sources keys={FOUR_PERCENT_RULE_SOURCES} />
         </div>
       </section>
       <script

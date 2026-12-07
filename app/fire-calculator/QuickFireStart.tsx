@@ -53,7 +53,7 @@ export default function QuickFireStart({ initial }: { initial: { spending: numbe
           </Field>
         </Card>
       </div>
-      <div className="uf-calc-results">
+      <div className="uf-calc-results" style={{ background: 'var(--uf-surface)' }}>
         <Card>
           <div className="uf-t-label" style={{ color: 'var(--uf-ink-2)' }}>Your FIRE number · today&apos;s dollars</div>
           <div className="uf-t-data" aria-live="polite" style={{ fontSize: 40, fontWeight: 700, margin: 'var(--uf-s1) 0 var(--uf-s3)' }}>

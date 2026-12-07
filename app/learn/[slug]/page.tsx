@@ -4,7 +4,7 @@ import { cityLandingPages } from '@/lib/city-pages'
 import styles from './Article.module.css'
 import FireNumberQuick from './FireNumberQuick'
 import { SITE_URL } from '@/lib/site'
-import Byline from '@/app/components/Byline'
+import Byline, { Sources } from '@/app/components/Byline'
 import { authorSchema } from '@/lib/author'
 import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
 import {
@@ -167,7 +167,7 @@ export default async function LearnArticlePage({ params }: Props) {
         </div>
         <h1>{article.title}</h1>
         <p className="uf-article-dek">{article.description}</p>
-        <Byline sources={usesFourPercentRule ? FOUR_PERCENT_RULE_SOURCES : undefined} />
+        <Byline />
         <div style={{ display: 'grid', gap: 16, marginBottom: 26 }}>
           <div
             style={{
@@ -357,6 +357,7 @@ export default async function LearnArticlePage({ params }: Props) {
             </Link>
           ))}
         </div>
+        {usesFourPercentRule && <Sources keys={FOUR_PERCENT_RULE_SOURCES} />}
       </article>
     </main>
     </>

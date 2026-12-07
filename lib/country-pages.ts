@@ -1,5 +1,5 @@
 import { CITIES, STATE_TAX, isUS } from '@/lib/fire-data'
-import { fireNumberTitle } from '@/lib/seo'
+import { fireNumberInTitle } from '@/lib/seo'
 import { formatMoney } from '@/lib/money'
 
 /**
@@ -166,7 +166,7 @@ export const countryPages: CountryPage[] = qualifying
       countryCount: qualifying.length,
       vsUsPct: usAvgCol ? Math.round(((avgCol - usAvgCol) / usAvgCol) * 100) : 0,
       // Answer in the title (D-158): the FIRE target the page shows.
-      title: fireNumberTitle(shortName, fireTarget),
+      title: fireNumberInTitle(shortName, fireTarget),
       description:
         `${formatMoney(fireTarget, { style: 'compact' })} is the FIRE number for ${shortName}: 25× about ` +
         `${formatMoney(avgCol)} a year of living costs across ${cities.length} ${cities.length === 1 ? 'city' : 'cities'}, ` +

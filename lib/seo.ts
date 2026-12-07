@@ -14,3 +14,12 @@ export function fireNumberTitle(place: string, target: number): string {
   const name = place.charAt(0).toUpperCase() + place.slice(1)
   return `${name} FIRE Number: ${formatMoney(target, { style: 'compact' })} to Retire Early (${SEO_YEAR})`
 }
+
+/**
+ * Same answer-in-title for a country: "FIRE Number in Japan: $1.1M to Retire
+ * Early (2026)". Worded differently from a city's title so a country and its
+ * one city (Singapore) never share a title.
+ */
+export function fireNumberInTitle(place: string, target: number): string {
+  return `FIRE Number in ${place}: ${formatMoney(target, { style: 'compact' })} to Retire Early (${SEO_YEAR})`
+}

@@ -194,7 +194,7 @@ export const statePages: StatePage[] = Array.from(allStates)
       cityCountLabel,
       // Answer in the title (D-158): the average FIRE target the page shows.
       title: fireNumberTitle(stateName, fireTarget),
-      description: `${formatMoney(fireTarget, { style: 'compact' })} is the average FIRE number across ${cityCountLabel} in ${stateName}: 25× an average local cost of living of ${formatMoney(avgCol)} a year, with ${noIncomeTax ? 'no state income tax' : (taxInfo?.label || 'state taxes apply').toLowerCase()}. See the target for each city.`,
+      description: `${formatMoney(fireTarget, { style: 'compact' })} is the average FIRE number across ${cityCountLabel} in ${stateName}: 25× an average local cost of living of ${formatMoney(avgCol)} a year. ${noIncomeTax ? 'No state income tax.' : `State tax: ${taxInfo?.label || 'state taxes apply'}.`} See the target for each city.`,
       canonicalUrl: `https://www.untilfire.com/fire-number/states/${slug}`,
       heroTitle: `FIRE Number & Cost of Living in ${stateName}`,
     }
