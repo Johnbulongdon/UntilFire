@@ -13,6 +13,8 @@ import { calcFIRE, calcTakeHome, REAL_RETURN } from '@/lib/fire'
 import CityGuideStart from '../CityGuideStart'
 import CityLocationExplorer from '@/app/components/CityLocationExplorer'
 import { formatMoney } from "@/lib/money";
+import { fireNumberTitle } from '@/lib/seo'
+import { seoRobots } from '@/lib/seo-noindex'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -101,10 +103,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: page.title,
       description: page.description,
       keywords: `${page.keyword}, FIRE calculator, retirement calculator, financial independence calculator, ${page.city.name}`,
-      robots: {
-        index: true,
-        follow: true,
-      },
+      robots: seoRobots(`/fire-number/${page.slug}`),
       alternates: {
         canonical: page.canonicalUrl,
       },
@@ -130,19 +129,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const rank = getNationalCostRank(data)
 
-  // City first, the same template as the curated guides. The description
-  // still carries the dollar estimate.
+  // Answer in the title, the same template as the curated guides (D-158).
+  // Title and description lead with the same 25x figure the page shows.
   const target = formatMoney(data.col * 25, { style: "compact" })
-  const title = `How Much to Retire in ${data.name}? FIRE Number Estimate | UntilFire`
+  const title = fireNumberTitle(data.name, data.col * 25)
 
   return {
     title,
     description: `${target} is the FIRE number for ${data.name} — 25× a local cost of living of ${formatMoney(data.col)}/year. See how many years that is at your savings rate, and what a move would change.`,
     keywords: `${data.name} FIRE number, ${data.name} FIRE calculator, retire in ${data.name}, ${data.name} cost of living, financial independence ${data.name}`,
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots: seoRobots(`/fire-number/${data.key}`),
     alternates: { canonical: `https://www.untilfire.com/fire-number/${data.key}` },
     openGraph: {
       title,

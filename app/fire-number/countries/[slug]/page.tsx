@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { countryPages, getCountryPage } from '@/lib/country-pages'
 import Flag from '@/app/components/Flag'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
+import { seoRobots } from '@/lib/seo-noindex'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: page.title,
     description: page.description,
     keywords: `FIRE ${page.shortName}, retire early ${page.shortName}, cost of living ${page.shortName}, financial independence ${page.shortName}, FIRE number`,
-    robots: { index: true, follow: true },
+    robots: seoRobots(`/fire-number/countries/${page.slug}`),
     alternates: { canonical: page.canonicalUrl },
     openGraph: {
       images: [DEFAULT_OG_IMAGE],

@@ -53,12 +53,12 @@ assert.match(source, /CityGuideStart city=\{page.city\}/, 'curated cities must u
 assert.doesNotMatch(
   austinSeed,
   /searchTitle:/,
-  'Austin should use the shared city-first title, not a separate dollar-led title',
+  'Austin should use the shared answer-in-title template (D-158)',
 )
 assert.match(
   curatedCitySource,
-  /title: `How Much to Retire in \$\{shortName\(city\.name\)\}\? FIRE Number Estimate \| UntilFire`/,
-  'curated city pages should put the city first in the title',
+  /title: fireNumberTitle\(shortName\(city\.name\), fireTarget\)/,
+  'curated city pages should lead the title with the page FIRE number (D-158)',
 )
 assert.match(
   austinSeed,
@@ -86,13 +86,12 @@ assert.match(
   'the spending table cells should follow the same column order as its headings',
 )
 
-// Titles put the city first ("How Much to Retire in Seattle, WA? FIRE Number
-// Estimate | UntilFire"), chosen 29 November 2026. What must hold is that
-// the title and description stay specific to the city.
+// Titles answer the question ("Seattle, WA FIRE Number: $1.4M to Retire Early
+// (2026)", D-158). The figure must be the same 25x value the page shows.
 assert.match(
   source,
-  /const title = `How Much to Retire in \$\{data\.name\}\? FIRE Number Estimate \| UntilFire`/,
-  'generic city pages should put the city first in the title',
+  /const title = fireNumberTitle\(data\.name, data\.col \* 25\)/,
+  'generic city pages should put the page FIRE number in the title',
 )
 
 assert.match(
@@ -167,7 +166,7 @@ if (existsSync(builtGenericCityPage)) {
 const builtAustinPage = '.next/server/app/fire-number/austin-tx.html'
 if (existsSync(builtAustinPage)) {
   const html = readFileSync(builtAustinPage, 'utf8')
-  assert.match(html, /<title>How Much to Retire in Austin\? FIRE Number Estimate \| UntilFire<\/title>/i)
+  assert.match(html, /<title>Austin FIRE Number: \$1\.4M to Retire Early \(\d{4}\)<\/title>/i)
   for (const expected of [
     'Spending sensitivity',
     'All amounts are in US dollars',

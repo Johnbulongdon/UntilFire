@@ -1,4 +1,5 @@
 import { CITIES, STATE_TAX } from '@/lib/fire-data'
+import { fireNumberTitle } from '@/lib/seo'
 
 type CityLandingSeed = {
   slug: string
@@ -131,10 +132,10 @@ export const cityLandingPages = CITY_PAGE_SEEDS.map((seed) => {
     monthlyCost,
     fireTarget,
     comparedToUsAverage,
-    // City first, chosen 29 November 2026 from 28 days of Search Console.
-    // Example: "How Much to Retire in Dubai? FIRE Number Estimate | UntilFire".
-    // The description still leads with the dollar estimate.
-    title: `How Much to Retire in ${shortName(city.name)}? FIRE Number Estimate | UntilFire`,
+    // Answer in the title (D-158, replaces the 29 November city-first title):
+    // "Dubai FIRE Number: $1.1M to Retire Early (2026)". The figure is the
+    // same fireTarget the page shows. The description leads with it too.
+    title: fireNumberTitle(shortName(city.name), fireTarget),
     description: seed.searchDescription ?? `${usdCompact(fireTarget)} is UntilFire's ${shortName(city.name)} baseline: 25× about ${usd(city.col)} a year of spending, in US dollars. Change the spending and see your own timeline.`,
     canonicalUrl: `https://www.untilfire.com/fire-number/${seed.slug}`,
     heroTitle: `What is a realistic FIRE number in ${city.name}?`,

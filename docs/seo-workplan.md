@@ -103,6 +103,9 @@ without an observed click. The sample is small, and separate query/page reports
 do not identify which searches produced those page impressions. Treat this as a
 bounded snippet and usefulness experiment, not proof of a CTR problem.
 
+*Superseded 7 December 2026 (D-158): city, state, country and region titles now
+answer in the title, "{Place} FIRE Number: $1.4M to Retire Early (2026)".*
+
 A shared city-page title was chosen on 29 November 2026 from 28 days of
 Search Console: "How Much to Retire in {City}? FIRE Number Estimate | UntilFire",
 with the city first. Austin uses that template ("How Much to Retire in Austin?

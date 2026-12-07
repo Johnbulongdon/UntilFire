@@ -1,4 +1,6 @@
 import { CITIES, STATE_TAX, isUS } from '@/lib/fire-data'
+import { fireNumberTitle } from '@/lib/seo'
+import { formatMoney } from '@/lib/money'
 
 export const STATE_NAMES: Record<string, string> = {
   ca: 'California',
@@ -190,8 +192,9 @@ export const statePages: StatePage[] = Array.from(allStates)
       taxRate: taxInfo?.rate ?? 0,
       taxLabel: taxInfo?.label ?? 'State taxes apply',
       cityCountLabel,
-      title: `FIRE Number in ${stateName}: ${cities.length === 1 ? '1 City' : `${cities.length} Cities`} & Tax Guide | UntilFire`,
-      description: `Compare FIRE baselines across ${cityCountLabel} in ${stateName}. Local cost of living, state tax context (${noIncomeTax ? 'no income tax' : taxInfo?.label || 'state taxes apply'}), and retirement target for each city.`,
+      // Answer in the title (D-158): the average FIRE target the page shows.
+      title: fireNumberTitle(stateName, fireTarget),
+      description: `${formatMoney(fireTarget, { style: 'compact' })} is the average FIRE number across ${cityCountLabel} in ${stateName}: 25× an average local cost of living of ${formatMoney(avgCol)} a year, with ${noIncomeTax ? 'no state income tax' : (taxInfo?.label || 'state taxes apply').toLowerCase()}. See the target for each city.`,
       canonicalUrl: `https://www.untilfire.com/fire-number/states/${slug}`,
       heroTitle: `FIRE Number & Cost of Living in ${stateName}`,
     }
