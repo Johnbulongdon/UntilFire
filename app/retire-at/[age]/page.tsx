@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Byline, { Sources } from '@/app/components/Byline'
 import { authorSchema } from '@/lib/author'
-import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
+import { FOUR_PERCENT_RULE_SOURCES, type SourceKey } from '@/lib/sources'
+
+const RETIRE_AT_SOURCES: SourceKey[] = [...FOUR_PERCENT_RULE_SOURCES, 'ssaClaimingAge', 'irsEarlyWithdrawal']
 
 /** When these pages' content last changed (YYYY-MM-DD). Update with substantive edits. */
 const UPDATED_AT = '2026-12-07'
@@ -71,7 +73,7 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
     },
     {
       question: `Is the 4% rule safe if I retire at ${age}?`,
-      answer: `The 4% rule was tested on 30-year retirements. At ${age} your money may need to last ${retirementYears} years or more, so a lower rate such as ${EARLY_RATE}% leaves more room. Nothing is guaranteed: markets, inflation and your spending will all differ from any example.`,
+      answer: `The 4% rule comes from William Bengen's 1994 study, which found that withdrawing 4% in the first year, then adjusting for inflation, lasted at least 30 years from every starting year he tested since 1926. At ${age} your money may need to last ${retirementYears} years or more, so a lower rate such as ${EARLY_RATE}% leaves more room. Nothing is guaranteed: markets, inflation and your spending will all differ from any example.`,
     },
     {
       question: `How much should I save each month to retire at ${age}?`,
@@ -79,7 +81,7 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
     },
     {
       question: `What about health insurance and Social Security if I retire at ${age}?`,
-      answer: `These numbers cover spending only. Retiring at ${age} is before Medicare (65) and before most Social Security claiming ages, so you may need to pay for health insurance yourself and fund the years before benefits start. Include those costs in your yearly spending.`,
+      answer: `These numbers cover spending only. Retiring at ${age} is before Medicare (65) and before most Social Security claiming ages (benefits can start at 62, permanently reduced, and full retirement age is 67 for anyone born in 1960 or later), so you may need to pay for health insurance yourself and fund the years before benefits start. Include those costs in your yearly spending. Withdrawals from most retirement accounts before age 59½ can also carry an extra 10% federal tax unless an exception applies.`,
     },
   ]
 
@@ -224,7 +226,7 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
             {' · '}
             <Link href="/fire-calculator" style={link}>FIRE calculator</Link>
           </nav>
-          <Sources keys={FOUR_PERCENT_RULE_SOURCES} />
+          <Sources keys={RETIRE_AT_SOURCES} />
         </div>
       </section>
 

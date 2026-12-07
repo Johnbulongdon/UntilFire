@@ -116,7 +116,7 @@ const faqs = [
   {
     question: 'Is the 4% rule safe for early retirement?',
     answer:
-      'No rule is guaranteed. The 4% rule is a starting estimate based on past markets over 30 years. Early retirees often test 3% to 3.5% because their money has to last longer.',
+      'No rule is guaranteed. The 4% rule comes from William Bengen\'s 1994 study, which found 4% (adjusted for inflation each year) lasted at least 30 years from every starting year he tested since 1926. It is a starting estimate based on past markets. Early retirees often test 3% to 3.5% because their money has to last longer.',
   },
   {
     question: 'What is Coast FIRE?',
