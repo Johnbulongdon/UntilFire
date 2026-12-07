@@ -47,6 +47,7 @@ export default function LearnHubPage() {
           <span>More:</span>
           <Link href="/learn/articles">All articles</Link>
           <Link href="/learn/topics">By topic</Link>
+          <Link href="/fire-calculator">FIRE calculator</Link>
           <Link href="/fire-number">FIRE number by city</Link>
         </nav>
       </div>

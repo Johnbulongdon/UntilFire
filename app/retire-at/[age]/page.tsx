@@ -2,6 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Byline from '@/app/components/Byline'
+import { authorSchema } from '@/lib/author'
+import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
+
+/** When these pages' content last changed (YYYY-MM-DD). Update with substantive edits. */
+const UPDATED_AT = '2026-12-07'
 import { DEFAULT_OG_IMAGE, siteUrl } from '@/lib/site'
 import { formatMoney } from '@/lib/money'
 import {
@@ -89,7 +94,7 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
             <Link href="/calculators" style={{ color: 'inherit' }}>Calculators</Link> / Retire at {age}
           </nav>
           <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)' }}>How much do I need to retire at {age}?</h1>
-          <Byline />
+          <Byline updatedAt={UPDATED_AT} sources={FOUR_PERCENT_RULE_SOURCES} />
 
           <p className="uf-t-lead" style={{ margin: 'var(--uf-s4) 0 var(--uf-s3)', color: 'var(--uf-ink)' }}>
             If you spend {formatMoney(mid)} a year, the usual 4% rule points to about{' '}
@@ -222,6 +227,20 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
         </div>
       </section>
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            '@id': pageUrl,
+            url: pageUrl,
+            name: `How much do I need to retire at ${age}?`,
+            author: authorSchema(siteUrl()),
+            dateModified: UPDATED_AT,
+          }),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

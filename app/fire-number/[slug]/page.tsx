@@ -270,7 +270,7 @@ function CuratedCityFireNumberPage({ page }: { page: CityLandingPage }) {
                   Go from city estimate to your actual timeline.
                 </h2>
                 <p style={{ margin: '0 0 14px', fontSize: 14, lineHeight: 1.8, color: 'var(--uf-ink-2)' }}>
-                  Start with {page.calculatorLabel} if you want one specific answer, or use the full UntilFire calculator if you want your retirement date adjusted for income, savings, and taxes.
+                  Start with {page.calculatorLabel} if you want one specific answer, or use the <Link href="/fire-calculator" style={{ color: 'var(--uf-green)', fontWeight: 700, textDecoration: 'none' }}>FIRE calculator</Link> if you want your retirement date adjusted for income, savings, and taxes.
                 </p>
                 <div style={{ display: 'grid', gap: 10 }}>
                   <Link href={`/?source=${source}`} style={{ textDecoration: 'none', background: 'var(--uf-green-900)', color: 'var(--uf-card)', borderRadius: 999, padding: '12px 18px', fontWeight: 700, fontSize: 14 }}>
@@ -790,6 +790,9 @@ function GenericCityFireNumberPage({ data }: { data: City }) {
             <Link href={suggestedCalculator.href} style={{ color: "var(--uf-green)", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>
               Open {suggestedCalculator.label}
             </Link>
+            <p style={{ margin: "12px 0 0", fontSize: 14, color: "var(--uf-ink-2)", lineHeight: 1.8 }}>
+              Or use the <Link href="/fire-calculator" style={{ color: "var(--uf-green)", fontWeight: 700, textDecoration: "none" }}>FIRE calculator</Link> for your own timeline.
+            </p>
           </div>
 
           {relatedArticle ? (

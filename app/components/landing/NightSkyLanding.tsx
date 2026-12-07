@@ -94,7 +94,7 @@ export default function NightSkyLanding({ onStart, onGoal, signedIn }: { onStart
         <DirectoryBadges />
         <div className="ns-w"><div className="ns-fl">
           <span>© 2026 UntilFire · Numbers are estimates, not guarantees.</span>
-          <nav aria-label="Legal"><Link href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Log in"}</Link><a href={PLAY_STORE_URL} target="_blank" rel="noopener">Google Play</a><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/delete-account">Delete account</Link></nav>
+          <nav aria-label="Legal"><Link href={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Log in"}</Link><a href={PLAY_STORE_URL} target="_blank" rel="noopener">Google Play</a><Link href="/fire-calculator">FIRE calculator</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/delete-account">Delete account</Link></nav>
         </div></div>
       </footer>
       <NightSkyEffects rootId={ROOT} />

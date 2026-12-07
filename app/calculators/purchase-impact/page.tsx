@@ -2,6 +2,11 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import PurchaseImpactCalculator from './PurchaseImpactCalculator'
 import Byline from '@/app/components/Byline'
+import { authorSchema } from '@/lib/author'
+import { SITE_URL as SEO_SITE_URL } from '@/lib/site'
+
+/** When this page's content last changed (YYYY-MM-DD). Update with substantive edits. */
+const UPDATED_AT = '2026-11-29'
 import { SITE_URL, DEFAULT_OG_IMAGE } from '@/lib/site'
 
 // One title for search, social cards and X.
@@ -52,7 +57,7 @@ const faqs = [
 export default function PurchaseImpactPage() {
   return (
     <>
-      <PurchaseImpactCalculator byline={<Byline />} />
+      <PurchaseImpactCalculator byline={<Byline updatedAt={UPDATED_AT} />} />
 
       <section style={{ background: 'var(--uf-surface)', padding: '0 24px 72px', fontFamily: "'Inter', sans-serif" }}>
         <div style={{ maxWidth: 960, margin: '0 auto', display: 'grid', gap: 18 }}>
@@ -114,6 +119,8 @@ export default function PurchaseImpactPage() {
             {
               '@context': 'https://schema.org',
               '@type': 'WebPage',
+              author: authorSchema(SEO_SITE_URL),
+              dateModified: UPDATED_AT,
               name: 'Purchase Impact Calculator',
               description: 'Calculate the compound value of any purchase at your FIRE date and how many days it delays your financial independence.',
               url: `${SITE_URL}/calculators/purchase-impact`,

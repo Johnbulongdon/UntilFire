@@ -2,6 +2,11 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import NetWorthByAgeCalculator from './NetWorthByAgeCalculator'
 import Byline from '@/app/components/Byline'
+import { authorSchema } from '@/lib/author'
+import { SITE_URL as SEO_SITE_URL } from '@/lib/site'
+
+/** When this page's content last changed (YYYY-MM-DD). Update with substantive edits. */
+const UPDATED_AT = '2026-11-29'
 import { AGE_BANDS, AGE_BAND_SHORT, percentileToday, type AgeBand } from '@/lib/net-worth-compare'
 import { NET_WORTH_BENCHMARKS } from '@/lib/net-worth-benchmarks'
 import { NET_WORTH_INFLATION } from '@/lib/net-worth-inflation'
@@ -79,7 +84,7 @@ const link: React.CSSProperties = { color: 'var(--uf-green)', textDecoration: 'u
 export default function NetWorthByAgePage() {
   return (
     <>
-      <NetWorthByAgeCalculator byline={<Byline />} />
+      <NetWorthByAgeCalculator byline={<Byline updatedAt={UPDATED_AT} sources={['blsCpi']} />} />
       <section style={{ background: 'var(--uf-ground)', padding: '0 var(--uf-s6) var(--uf-s7)' }}>
         {/* minmax(0, 1fr), not the default auto column: a grid item won't shrink
             below its content, so the wide table would push the page sideways
@@ -144,6 +149,8 @@ export default function NetWorthByAgePage() {
             {
               '@context': 'https://schema.org',
               '@type': 'WebApplication',
+              author: authorSchema(SEO_SITE_URL),
+              dateModified: UPDATED_AT,
               name: 'Net Worth by Age Calculator',
               url: PAGE_URL,
               applicationCategory: 'FinanceApplication',

@@ -2,6 +2,11 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import FourPercentRuleCalculator from './FourPercentRuleCalculator'
 import Byline from '@/app/components/Byline'
+import { authorSchema } from '@/lib/author'
+import { SITE_URL as SEO_SITE_URL } from '@/lib/site'
+
+/** When this page's content last changed (YYYY-MM-DD). Update with substantive edits. */
+const UPDATED_AT = '2026-12-07'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 import { formatMoney } from '@/lib/money'
 import { fireNumber } from '@/lib/fire-number'
@@ -118,7 +123,7 @@ const td = { padding: '8px', borderBottom: '1px solid var(--uf-border)', fontSiz
 export default function FourPercentRulePage() {
   return (
     <>
-      <FourPercentRuleCalculator byline={<Byline />} />
+      <FourPercentRuleCalculator byline={<Byline updatedAt={UPDATED_AT} />} />
       <section style={{ background: 'var(--uf-ground)', padding: '0 var(--uf-s6) 72px' }}>
         <div style={{ maxWidth: 1040, margin: '0 auto', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>
           <article style={card}>
@@ -242,6 +247,8 @@ export default function FourPercentRulePage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'SoftwareApplication',
+            author: authorSchema(SEO_SITE_URL),
+            dateModified: UPDATED_AT,
             name: 'FIRE Number Calculator',
             description: 'Calculate exactly how much you need to retire using safe withdrawal rates from 3% to 5%.',
             url: 'https://www.untilfire.com/calculators/4-percent-rule',
