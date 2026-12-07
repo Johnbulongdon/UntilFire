@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — SEO: "How much do I need to retire at 40 / 45 / 50 / 55" pages (website)
+
+- New `/retire-at/40`, `/45`, `/50`, `/55` (one dynamic route, other ages 404), config in `lib/retire-at.ts`. Each page: one H1, direct answer with $40k / $60k / $80k examples at 4% and 3.5% (from `fireNumber`), a monthly-saving table from 15 years earlier with $0 and $50,000 saved, a live mini calculator, a no-login CTA, 4 FAQs with matching FAQPage markup, and links to the other ages, Coast FIRE and the 4% rule.
+- Monthly saving uses the closed form of the `yearsToTarget` model (no existing helper returned a monthly amount); `npm run test:retire-at` checks it against `yearsToTarget`.
+- In the sitemap; linked from `/fire-calculator` and `/calculators`. `test:seo` now checks the route and sitemap entry.
+- Checked: test:seo, test:city-page-seo, test:seo-report, test:retire-at, types, build, audit:seo-index (no issues on the new pages); screenshots at 390 and 1280, light and dark.
+
 ## 2026-12-07 — SEO pass: landing check fixed, worked examples computed (website)
 
 - `npm run test:seo` now checks the night-sky landing (one H1, start action, title, description, canonical) instead of the retired Next Horizon one. The homepage still has no FAQ and no FAQPage markup, as the check requires.

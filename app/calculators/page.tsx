@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Icon, type IconName } from '@/components/ui'
 import styles from './CalculatorsHub.module.css'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
+import { retireAtPages } from '@/lib/retire-at'
 
 /**
  * The calculators hub: a signpost, not an article. Calculators are grouped
@@ -108,6 +109,16 @@ export default function CalculatorsHubPage() {
               </div>
             </section>
           ))}
+
+          <p className={`uf-t-body ${styles.cities}`}>
+            Retire at a set age:{' '}
+            {retireAtPages.map((p, i) => (
+              <span key={p.slug}>
+                {i > 0 && ' · '}
+                <Link href={`/retire-at/${p.slug}`}>{p.age}</Link>
+              </span>
+            ))}
+          </p>
 
           <p className={`uf-t-body ${styles.cities}`}>
             Planning around a place? <Link href="/fire-number">FIRE number by city →</Link>

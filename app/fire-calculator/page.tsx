@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SITE_URL, siteUrl, DEFAULT_OG_IMAGE } from '@/lib/site'
+import { retireAtPages } from '@/lib/retire-at'
 import { calcFIRE } from '@/lib/fire'
 import { fireNumber, DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
@@ -272,6 +273,16 @@ export default function FireCalculatorLandingPage() {
               </p>
               <Link href="/calculators/coast-fire" style={{ color: 'var(--uf-green)', textDecoration: 'none', fontWeight: 800 }}>Find Coast FIRE number →</Link>
             </article>
+          </section>
+
+          <section style={{ margin: '0 0 24px', textAlign: 'center', color: 'var(--uf-ink-2)', fontSize: 15, lineHeight: 1.8 }}>
+            <strong style={{ color: 'var(--uf-ink)' }}>Retire at a set age:</strong>{' '}
+            {retireAtPages.map((p, i) => (
+              <span key={p.slug}>
+                {i > 0 && ' · '}
+                <Link href={`/retire-at/${p.slug}`} style={{ color: 'var(--uf-green)', textDecoration: 'none', fontWeight: 800 }}>Retire at {p.age}</Link>
+              </span>
+            ))}
           </section>
 
           <section style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 22, padding: '30px 26px' }}>

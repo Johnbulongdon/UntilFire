@@ -12,6 +12,7 @@
     "typecheck": "next build && tsc --noEmit",
     "lint": "eslint .",
     "test:seo": "node scripts/verify-seo-config.mjs",
+    "test:retire-at": "node --experimental-strip-types --no-warnings scripts/verify-retire-at.ts",
     "audit:seo-index": "node scripts/audit-indexable-pages.mjs",
     "test:calm-startup": "node scripts/verify-calm-startup.mjs",
     "test:currency-selection": "node scripts/verify-currency-selection.mjs",
