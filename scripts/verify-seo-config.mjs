@@ -59,17 +59,22 @@ const landingSource = ['app/page.tsx', 'app/HomeClient.tsx']
   .join('\n');
 // Verify the actual selected landing component rather than retired hero files.
 const homeClientSource = fs.readFileSync(path.join(repoRoot, 'app/HomeClient.tsx'), 'utf8');
-const heroSource = fs.readFileSync(path.join(repoRoot, 'app/components/landing/NextHorizonLanding.tsx'), 'utf8');
-const landingCss = fs.readFileSync(path.join(repoRoot, 'app/components/landing/ConnectedLanding.module.css'), 'utf8');
-assert.match(homeClientSource, /import LandingPage from ["']@\/app\/components\/landing\/NextHorizonLanding["']/, 'Homepage must use the selected Next Horizon landing');
-assert.match(homeClientSource, /<LandingPage onStart=/, 'Homepage must pass the existing no-login start action');
-const heroCtaRow = heroSource.match(/function StartButton[^]*?function Reassurance/)?.[0] ?? '';
-assert.match(heroCtaRow, /Find my freedom date/i, 'Homepage primary CTA should lead with freedom date');
-assert.match(heroCtaRow, /onClick=\{onStart\}/, 'Landing action must start the existing no-login calculator');
-assert.doesNotMatch(heroSource, /Find my FIRE number/i, 'Homepage primary action should use freedom-date wording');
-assert.match(heroSource, /<StartButton onStart=\{onStart\}/, 'The selected landing must render its start action');
-assert.doesNotMatch(heroSource, /role="tab"/, 'The approved connected example must not pretend to navigate between product pages');
-
+const heroSource = ['NightSkyLanding.tsx', 'NightSkyHero.tsx']
+  .map((file) => fs.readFileSync(path.join(repoRoot, 'app/components/landing', file), 'utf8'))
+  .join('\n');
+const landingCss = fs.readFileSync(path.join(repoRoot, 'app/components/landing/night-sky.css'), 'utf8');
+assert.match(homeClientSource, /import LandingPage from ["']@\/app\/components\/landing\/NightSkyLanding["']/, 'Homepage must use the selected night-sky landing');
+assert.match(homeClientSource, /<LandingPage\b[^>]*onStart=/, 'Homepage must pass the existing no-login start action');
+assert.equal((heroSource.match(/<h1[\s>]/g) ?? []).length, 1, 'Landing must render exactly one H1');
+assert.match(heroSource, /<h1>Find when work becomes/, 'Landing H1 should state the freedom promise');
+assert.match(heroSource, /onClick=\{onStart\}/, 'Landing action must start the existing no-login calculator');
+assert.match(heroSource, /Find my freedom age/i, 'Landing closing action should lead with freedom age');
+assert.doesNotMatch(heroSource, /Find my FIRE number/i, 'Homepage primary action should use freedom wording');
+assert.doesNotMatch(heroSource, /role="tab"/, 'The landing must not pretend to navigate between product pages');
+const homepageSource = fs.readFileSync(path.join(repoRoot, 'app/page.tsx'), 'utf8');
+assert.match(homepageSource, /title:\s*["'][^"']*FIRE Calculator[^"']*UntilFire/, 'Homepage needs a descriptive title');
+assert.match(homepageSource, /description:\s*\n?\s*["'][^"']{60,}/, 'Homepage needs a descriptive meta description');
+assert.match(homepageSource, /canonical:\s*["']https:\/\/www\.untilfire\.com\/["']/, 'Homepage needs its canonical');
 // The decision-impact cards were removed on purpose (97ea213, "remove decision
 // impact"). If they come back, the pay lever must still be the positive one.
 if (/Decision impact/i.test(landingSource)) {
@@ -79,8 +84,8 @@ assert.doesNotMatch(landingSource, /Take a 10% pay cut/i, 'Decision-impact cards
 assert.match(landingSource, /initialPortfolioBalance/i, 'Adjust Inputs should preserve portfolio value when returning to the portfolio step');
 assert.match(landingSource, /initialAge/i, 'Adjust Inputs should preserve current age when returning to the portfolio step');
 // The selected mobile landing keeps a usable primary action and a narrow layout.
-assert.match(landingCss, /min-height:\s*48px/, 'Landing primary action must retain its 48px minimum touch height');
-assert.match(landingCss, /@media\s*\(max-width:\s*760px\)/, 'Landing must retain a phone layout');
+assert.match(landingCss, /min-height:\s*48px/, 'Landing options must retain a 48px minimum touch height');
+assert.match(landingCss, /@media\s*\(max-width:\s*600px\)/, 'Landing must retain a phone layout');
 
 const fireCalculatorSource = fs.readFileSync(path.join(repoRoot, 'app/fire-calculator/page.tsx'), 'utf8');
 for (const required of [
@@ -185,7 +190,7 @@ assert.match(stateCsvSource, /state\.avgCityColAccross/, 'State reference CSV sh
 
 // The FIRE Type quiz link sits in the hero CTA row, secondary to the start
 // button (D-13). It was lost in the landing redesign (274a215) and restored.
-assert.doesNotMatch(heroCtaRow, /fire-type/, 'Approved landing start action stays focused; personality is a secondary Profile flow');
+assert.doesNotMatch(heroSource, /fire-type/, 'Approved landing start action stays focused; personality is a secondary Profile flow');
 
 // The hub's city range is computed from the table it lists. Hardcoded figures
 // drifted once ($875k to $2.75M and "3.1x" against a table of ~$1.1M to $1.9M).

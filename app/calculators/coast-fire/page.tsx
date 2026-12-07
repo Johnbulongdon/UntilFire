@@ -24,6 +24,22 @@ const SS_ROWS = [0, 12_000, 24_000, 36_000].map((annual) => ({
   at65: coastWith(65, annual),
   at55: coastWith(55, annual),
 }))
+
+/**
+ * The plain worked example and the by-age table, from the same helpers as the
+ * calculator, so the text cannot drift from the model.
+ */
+const EX = { age: 35, retire: 65, spend: 50_000, wr: 0.04, r: 0.07 }
+const exTarget = coastTarget(EX.spend, EX.wr, EX.r, EX.retire)
+const exYears = EX.retire - EX.age
+const exFactor = Math.pow(1 + EX.r, exYears)
+const exCoast = coastNumberAt(exTarget, EX.r, EX.age, EX.retire)
+const AGE_ROWS = [25, 30, 35, 40, 45, 50, 55].map((age) => ({
+  age,
+  years: EX.retire - age,
+  amount: formatMoney(Math.round(coastNumberAt(exTarget, EX.r, age, EX.retire) / 1000) * 1000),
+}))
+const scenarioAt = (r: number) => k(coastNumberAt(exTarget, r, EX.age, EX.retire))
 const SS_MAX = Math.max(...SS_ROWS.map((row) => Math.max(row.at65, row.at55)))
 
 // The rendered FAQ and structured answers share one source.
@@ -58,7 +74,7 @@ const faqs = [
   },
   {
     question: 'What inputs matter most for Coast FIRE?',
-    answer: 'All four target assumptions matter. Spending changes the target proportionally; a lower withdrawal rate raises it. Return and years to retirement compound together. For a $1,250,000 retirement target in 30 years, the Coast number is about $164,000 at 7% real return, $289,000 at 5%, or $515,000 at 3%. These are scenarios, not predicted returns.',
+    answer: `All four target assumptions matter. Spending changes the target proportionally; a lower withdrawal rate raises it. Return and years to retirement compound together. For a ${formatMoney(exTarget)} retirement target in ${exYears} years, the Coast number is about ${scenarioAt(0.07)} at 7% real return, ${scenarioAt(0.05)} at 5%, or ${scenarioAt(0.03)} at 3%. These are scenarios, not predicted returns.`,
   },
 ]
 
@@ -120,12 +136,14 @@ export default function CoastFirePage() {
 
             <h3 className="uf-t-h3" style={{ margin: '0 0 var(--uf-s2)' }}>A worked example</h3>
             <p className="uf-t-body" style={{ margin: '0 0 var(--uf-s4)', color: 'var(--uf-ink-2)', lineHeight: 1.75 }}>
-              You are 35, you expect to spend $50,000 a year in retirement, and you plan to stop
-              at 65. At a 4% withdrawal rate the full target is $1,250,000. You have 30 years of
-              growth ahead, so at a 7% real return the discount factor is 1.07<sup>30</sup>, or
-              about 7.6. Divide and you get roughly <strong>$164,000</strong>. Reach that, and
-              you could stop contributing today and still land on $1,250,000 at 65 — provided the
-              assumed growth is achieved. This is a scenario, not a guaranteed outcome.
+              You are {EX.age}, you expect to spend {formatMoney(EX.spend)} a year in retirement, and
+              you plan to stop at {EX.retire}. At a {Math.round(EX.wr * 100)}% withdrawal rate the full target is{' '}
+              {formatMoney(exTarget)}. You have {exYears} years of growth ahead, so at a{' '}
+              {Math.round(EX.r * 100)}% real return the discount factor is 1.07<sup>{exYears}</sup>, or about{' '}
+              {exFactor.toFixed(1)}. Divide and you get roughly <strong>{k(exCoast)}</strong>. Reach
+              that, and you could stop contributing today and still land on {formatMoney(exTarget)} at{' '}
+              {EX.retire}, provided the assumed growth is achieved. This is a scenario, not a
+              guaranteed outcome.
             </p>
 
             <h3 className="uf-t-h3" style={{ margin: '0 0 var(--uf-s2)' }}>Coast FIRE number by age</h3>
@@ -144,15 +162,7 @@ export default function CoastFirePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {[
-                    { age: 25, years: 40, amount: '$83,000' },
-                    { age: 30, years: 35, amount: '$117,000' },
-                    { age: 35, years: 30, amount: '$164,000' },
-                    { age: 40, years: 25, amount: '$230,000' },
-                    { age: 45, years: 20, amount: '$323,000' },
-                    { age: 50, years: 15, amount: '$453,000' },
-                    { age: 55, years: 10, amount: '$635,000' },
-                  ].map((row) => (
+                  {AGE_ROWS.map((row) => (
                     <tr key={row.age}>
                       <td className="uf-t-data" style={{ padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)' }}>{row.age}</td>
                       <td className="uf-t-data" style={{ padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>{row.years}</td>
