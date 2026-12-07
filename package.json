@@ -79,6 +79,7 @@
     "test:pdf-statement": "node --experimental-strip-types --no-warnings scripts/verify-pdf-statement.ts",
     "test:mortgages": "node --experimental-strip-types --no-warnings scripts/verify-mortgages.ts",
     "test:net-worth-compare": "node --experimental-strip-types --no-warnings scripts/verify-net-worth-compare.mjs",
+    "test:sky-card": "node --experimental-strip-types --no-warnings scripts/verify-sky-card.ts",
     "test:freedom-share": "node --experimental-strip-types --no-warnings scripts/verify-freedom-share.ts",
     "test:manual-category-icons": "node scripts/verify-manual-category-icons.mjs",
     "test:monthly-checkin": "node scripts/verify-monthly-checkin-card.mjs",
