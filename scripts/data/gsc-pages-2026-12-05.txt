@@ -1,0 +1,198 @@
+# Google Search Console, all pages with >=1 impression, 2026-06-23 to 2026-12-05
+# Source: Supabase table seo_search_console (dimension='page'). Format: url impressions clicks avg_position
+# Any indexable URL NOT in this list had zero impressions in ~5.5 months.
+/learn/what-is-fire-financial-independence-retire-early 1232 0 70.1
+/calculators/coast-fire 766 3 43.9
+/calculators/apy 340 0 27.9
+/calculators/4-percent-rule 236 1 21.8
+/calculators/savings-rate 196 0 18.1
+/fire-number/seattle 191 2 7.9
+/fire-number/singapore 186 2 10.5
+/fire-number/dubai 171 3 8.5
+/fire-number/philadelphia 105 0 7.2
+/fire-number/best-states 91 4 7.8
+/ 81 1 7.9
+/fire-number/cincinnati 69 0 5.7
+/fire-number/london 62 1 7.0
+/learn/sequence-of-returns-risk 61 0 51.6
+/calculators/compound-interest 59 0 23.1
+/fire-number/tucson 59 1 11.7
+/fire-number/nyc 55 0 4.9
+/fire-number/states/newyork 52 1 5.5
+/fire-number/honolulu 43 0 7.5
+/fire-number/shanghai 42 2 6.5
+/fire-number/sacramento 38 0 7.4
+/fire-number/austin-tx 35 1 8.3
+/fire-number/fortcollins 33 0 7.4
+/fire-number/rochester_ny 33 0 4.5
+/fire-number/states/newyorkcity 32 0 6.0
+/fire-number/raleigh 27 1 6.9
+/fire-number/santabarbara 26 0 3.2
+/calculators 26 0 24.3
+/fire-number/pasadena_ca 25 0 12.2
+/fire-number/brooklyn 24 1 8.4
+/fire-number/minneapolis 24 0 7.8
+/fire-number/atlanta 24 0 6.1
+/fire-calculator 23 1 4.0
+/learn 22 0 23.3
+/fire-number/whiteplains 20 0 6.6
+/fire-number 20 0 7.4
+/fire-number/longbeach 19 0 5.2
+/fire-number/tampa 17 0 6.5
+/fire-number/sf 17 0 5.4
+/learn/roth-ira-vs-401k-for-fire 16 0 24.4
+/fire-number/scottsdale 14 0 7.4
+/fire-number/annarbor 14 0 5.4
+/fire-number/westpalmbeach 13 1 5.9
+/fire-number/indianapolis 13 0 11.8
+/fire-number/countries/japan 13 0 5.8
+/learn/rebuild-emergency-fund 12 0 40.7
+/learn/asset-allocation-stocks-vs-bonds 11 0 61.8
+/fire-number/states/minnesota 11 0 5.7
+/fire-number/pensacola 10 0 4.2
+/fire-number/bellevue 10 0 7.6
+/fire-number/bozeman 10 0 5.2
+/fire-number/desmoines 10 0 7.8
+/fire-number/reno 9 0 5.6
+/fire-number/countries/china 8 0 2.9
+/fire-number/franklin_tn 8 0 8.6
+/fire-number/countries/thailand 8 0 5.6
+/fire-number/cheapest-cities 8 0 6.3
+/learn/choose-emergency-fund-target 8 0 8.9
+/learn/where-to-keep-emergency-savings 8 0 27.8
+/fire-number/missoula 7
+/fire-number/states/arizona 7
+/fire-number/countries/brazil 7
+/fire-number/lubbock 7
+/fire-number/arlington_va 7
+/fire-number/edmond 7
+/fire-number/countries/netherlands 6
+/fire-number/asheville 6
+/fire-number/fresno 6
+/fire-number/norfolk 6
+/fire-number/boston 6
+/fire-number/sandiego 6
+/fire-number/denver 6
+/fire-number/countries/united-kingdom 6
+/fire-number/countries/uae 6
+/fire-number/countries/south-korea 6
+/fire-number/countries/france 5
+/fire-number/countries/belgium 5
+/fire-number/countries/norway 5
+/fire-number/bangor 5
+/fire-number/portland 5
+/fire-number/clearwater 5
+/fire-number/alexandria_va 5
+/fire-number/gilbert 5
+/fire-number/birmingham 5
+/fire-number/anaheim 4
+/fire-number/countries/sweden 4
+/fire-number/neworleans 4
+/learn/rebalancing-your-portfolio-annually 4
+/fire-number/countries/spain 4
+/fire-number/countries/vietnam 4
+/fire-number/albany 4
+/fire-number/states/washington 4
+/fire-number/states/newjersey 4
+/fire-number/cosprings 4
+/fire-number/elpaso 4
+/fire-number/columbus_ga 4
+/fire-number/houston 4
+/fire-number/dc 4
+/fire-number/tulsa 4
+/fire-number/irvine 4
+/fire-number/states/georgia 4
+/fire-number/countries/hong-kong 3
+/fire-number/countries/indonesia 3
+/fire-number/states/pennsylvania 3
+/fire-number/sanantonio 3
+/fire-number/aurora_co 3
+/fire-number/states/northdakota 3
+/fire-number/regions/west-coast 3
+/fire-number/countries/germany 3
+/fire-number/vabeach 3
+/fire-number/countries/poland 3
+/fire-number/ventura 3
+/fire-number/akron 3
+/fire-number/countries/malaysia 3
+/fire-number/la 3
+/fire-number/grandrapids 3
+/fire-number/countries/singapore 3
+/fire-number/states/ohio 3
+/fire-number/okc 3
+/fire-number/regions/southwest 3
+/pricing 3
+/fire-number/jerseycity 2
+/fire-number/richmond 2
+/fire-number/countries/india 2
+/fire-number/states/maryland 2
+/fire-number/frisco 2
+/fire-number/monterey 2
+/fire-number/states/alabama 2
+/fire-number/countries/switzerland 2
+/fire-number/states/vermont 2
+/fire-number/states/illinois 2
+/fire-number/cleveland 2
+/fire-number/harrisburg 2
+/fire-number/wilmington_nc 2
+/fire-number/countries/italy 2
+/learn/coast-fire-vs-full-fire 2
+/fire-number/pittsburgh 2
+/fire-number/stamford 2
+/fire-number/states/ky 2
+/fire-number/durham 2
+/fire-number/columbia_mo 2
+/fire-number/paloalto 2
+/fire-number/states/maine 2
+/fire-number/fortworth 2
+/fire-number/countries/philippines 2
+/fire-type 2
+/fire-number/newport_ri 2
+/fire-number/greenbay 1
+/fire-number/lakeland 1
+/fire-number/charlottesville 1
+/fire-number/countries/austria 1
+/fire-number/countries/ireland 1
+/fire-number/boulder 1
+/fire-number/countries/greece 1
+/fire-number/countries/portugal 1
+/fire-number/everett 1
+/fire-number/countries/colombia 1
+/fire-number/sarasota 1
+/fire-number/newark 1
+/fire-number/countries/new-zealand 1
+/fire-number/cambridge 1
+/fire-number/bellingham 1
+/fire-number/stockton 1
+/fire-number/bismarck 1
+/fire-number/portland_me 1
+/fire-number/princeton 1
+/fire-number/iowacity 1
+/fire-number/bend 1
+/fire-number/manchester_nh 1
+/fire-number/greenville_sc 1
+/fire-number/wichita 1
+/fire-number/dallas 1
+/fire-number/countries/mexico 1
+/learn/how-fire-assumptions-change-your-retirement-date 1
+/fire-number/states/utah 1
+/learn/barista-fire 1
+/fire-number/capecoral 1
+/fire-number/states/kansas 1
+/fire-number/santarosa 1
+/fire-number/states/nevada 1
+/fire-number/henderson 1
+/fire-number/charleston_wv 1
+/fire-number/countries/south-africa 1
+/fire-number/countries/australia 1
+/fire-number/worcester 1
+/fire-number/alpharetta 1
+/fire-number/dayton 1
+/fire-number/regions/southeast 1
+/fire-number/baltimore 1
+/learn/stages/approaching-fire 1
+/fire-number/oakland 1
+/fire-number/bakersfield 1
+/fire-number/austin 1
+/fire-number/countries/qatar 1
+/fire-number/charlotte 1

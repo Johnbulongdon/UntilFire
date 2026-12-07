@@ -9,6 +9,7 @@ import { learnArticles, learnStages } from '@/lib/learn'
 import { VS_PAGES } from '@/lib/vs/pages'
 import { siteUrl } from '@/lib/site'
 import { retireAtPages } from '@/lib/retire-at'
+import { isSeoNoindex } from '@/lib/seo-noindex'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseRoutes: MetadataRoute.Sitemap = [
@@ -162,5 +163,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  return [...baseRoutes, ...retireAtRoutes, ...vsRoutes, ...articleRoutes, ...stageRoutes, ...curatedCityRoutes, ...usCityRoutes, ...countryRoutes, ...stateRoutes, ...rankingRoutes, ...regionRoutes]
+  // Pages with zero impressions in 5+ months are noindex (D-158, lib/seo-noindex.ts);
+  // a sitemap entry would ask Google to index what the page says not to.
+  const entries = [...baseRoutes, ...retireAtRoutes, ...vsRoutes, ...articleRoutes, ...stageRoutes, ...curatedCityRoutes, ...usCityRoutes, ...countryRoutes, ...stateRoutes, ...rankingRoutes, ...regionRoutes]
+  return entries.filter((entry) => !isSeoNoindex(new URL(entry.url).pathname))
 }
