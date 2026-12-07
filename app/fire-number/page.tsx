@@ -9,6 +9,10 @@ import { cityPagePath } from "@/lib/city-pages";
 import { STATE_NAMES } from "@/lib/state-pages";
 import Flag from "@/app/components/Flag";
 import { DEFAULT_OG_IMAGE } from "@/lib/site"
+import { Sources } from "@/app/components/Byline";
+import { FOUR_PERCENT_RULE_SOURCES, type SourceKey } from "@/lib/sources";
+
+const HUB_SOURCES: SourceKey[] = [...FOUR_PERCENT_RULE_SOURCES, "censusRent"];
 
 
 const US_CITIES = CITIES.filter((c) => isUS(c.state));
@@ -328,6 +332,7 @@ export default function FireNumberHubPage() {
             Start free — no credit card
           </Link>
         </div>
+        <Sources keys={HUB_SOURCES} />
       </div>
 
       <script

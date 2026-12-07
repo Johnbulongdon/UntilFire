@@ -20,6 +20,14 @@ export const SOURCES = {
     label: 'US Census Bureau, American Community Survey: gross rent for recent movers (B25113)',
     href: 'https://api.census.gov/data/2024/acs/acs5/groups/B25113.html',
   },
+  irsEarlyWithdrawal: {
+    label: 'IRS, Topic no. 557: Additional tax on early distributions from traditional and Roth IRAs',
+    href: 'https://www.irs.gov/taxtopics/tc557',
+  },
+  ssaClaimingAge: {
+    label: 'US Social Security Administration, Effects of early or delayed retirement on benefits',
+    href: 'https://www.ssa.gov/benefits/retirement/planner/agereduction.html',
+  },
 } as const
 
 export type SourceKey = keyof typeof SOURCES

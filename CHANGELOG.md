@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — AEO groundwork: llms.txt, test prompts, source citations (website)
+
+- New `public/llms.txt` (llmstxt.org format) listing the calculators, FIRE-number hubs, retire-at pages, comparisons, Learn and company pages; only routes that exist in the sitemap.
+- New `docs/seo/aeo-prompts.md`: 20 fixed questions (buyer, compare, task, edge) and a results table for ChatGPT, Perplexity, Claude and Google AI. Rerun monthly with the same list.
+- Sources added in `lib/sources.ts`: IRS Topic 557 (10% additional tax before 59½) and SSA early/delayed retirement (claiming at 62, full retirement age 67 for births in 1960 or later). `/retire-at/*` cite them in the Medicare/Social Security FAQ and Sources list, and state Bengen's 1994 finding (4%, inflation-adjusted, lasted 30+ years from every start year since 1926). `/fire-calculator` FAQ gets the same Bengen sentence; `/fire-number` gets a Sources list (Bengen, Trinity, Census ACS rent). `/vs` pages unchanged: they deliberately link off-site nowhere.
+- Checked: eslint on touched files, tsc, test:seo, test:retire-at, test:seo-report; screenshots at 390 and 1280 in `untilfire/aeo-2026-12-07/`.
+
 ## 2026-12-07 — SEO audit fixes: FIRE calculator page, answer-in-title, hidden thin pages, trust signals (website)
 
 - `/fire-calculator` opens with a short heading and a working calculator (spending, invested, monthly), with the explainers below it. New title and description; the homepage title now says "FIRE planner" so it stops competing for "FIRE calculator". Links to `/fire-calculator` added to the header, landing footer, Learn, city pages and the FIRE number hub.

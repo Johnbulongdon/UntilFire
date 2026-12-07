@@ -1,0 +1,48 @@
+# UntilFire
+
+> See beyond your balance. Open up your life. UntilFire is a financial freedom planner: a free FIRE calculator that works without login, then a dashboard that turns your real money into a freedom date and useful next moves.
+
+UntilFire estimates your FIRE number (25x yearly spending, the 4% rule) and how many years until work becomes optional. Estimates are not financial advice.
+
+## Calculators
+
+- [FIRE calculator](https://www.untilfire.com/fire-calculator): Free, no login. Enter spending, savings and monthly contributions to get a FIRE number and a timeline.
+- [All calculators](https://www.untilfire.com/calculators): Index of the focused tools.
+- [4% rule calculator](https://www.untilfire.com/calculators/4-percent-rule): FIRE number from yearly spending, with withdrawal-rate, tax and other-income adjustments.
+- [Coast FIRE calculator](https://www.untilfire.com/calculators/coast-fire): The amount to invest today so growth alone can reach your target by retirement.
+- [Savings rate calculator](https://www.untilfire.com/calculators/savings-rate): Your savings rate and what it means for your timeline.
+
+## FIRE number by place
+
+- [FIRE number by city](https://www.untilfire.com/fire-number): US city FIRE baselines from local cost-of-living data.
+- [Best states for FIRE](https://www.untilfire.com/fire-number/best-states): States ranked for early retirement.
+- [Cheapest cities for FIRE](https://www.untilfire.com/fire-number/cheapest-cities): Lowest cost of living.
+- [Most expensive cities for FIRE](https://www.untilfire.com/fire-number/most-expensive-cities): Highest FIRE targets.
+- [FIRE by state](https://www.untilfire.com/fire-number/fire-by-state): All 50 states compared.
+
+## How much to retire at a given age
+
+- [Retire at 40](https://www.untilfire.com/retire-at/40)
+- [Retire at 45](https://www.untilfire.com/retire-at/45)
+- [Retire at 50](https://www.untilfire.com/retire-at/50)
+- [Retire at 55](https://www.untilfire.com/retire-at/55)
+
+## Comparisons
+
+- [All comparisons](https://www.untilfire.com/vs): UntilFire against other planners.
+- [ProjectionLab vs Boldin vs UntilFire](https://www.untilfire.com/vs/projectionlab-vs-boldin)
+- [FI Calc alternative](https://www.untilfire.com/vs/ficalc-alternative)
+- [FIRECalc alternative](https://www.untilfire.com/vs/firecalc-alternative)
+- [Monarch Money alternative for FIRE](https://www.untilfire.com/vs/monarch-money-alternative)
+
+## Learn
+
+- [Learn hub](https://www.untilfire.com/learn): Guides on financial independence.
+- [What is FIRE?](https://www.untilfire.com/learn/what-is-fire-financial-independence-retire-early)
+- [How much money do I need to retire?](https://www.untilfire.com/learn/how-much-money-do-i-need-to-retire)
+
+## Company
+
+- [Pricing](https://www.untilfire.com/pricing): The calculator is free; Pro adds more.
+- [Privacy](https://www.untilfire.com/privacy)
+- [Terms](https://www.untilfire.com/terms)
