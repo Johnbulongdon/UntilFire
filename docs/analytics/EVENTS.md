@@ -585,6 +585,12 @@ tools get used. Counts and enums only; no amounts, merchants or dates.
 - **Properties**: `share_method` (`native` | `clipboard`). Never the year.
 - Visitors arriving from a shared link carry `landing_source=share-freedom-year`.
 
+### `funnel_sky_card_shared` (D-157)
+
+- **Where**: `app/components/SkyShareCard.tsx`, on the calculator's Your sky page, after the picture is shared with the share sheet (`native`) or downloaded (`download`). Closing the share sheet sends nothing.
+- **Properties**: `share_method` (`native` | `download`). Never the number of free days, or any amount.
+- The picture's link is `https://www.untilfire.com/?source=share-sky`; visitors arriving from it carry `landing_source=share-sky` (the landing page stores any `?source=` value).
+
 ### `funnel_cancel_flow` (D-99)
 
 - **Where**: `app/dashboard/CancelProSheet.tsx` and Profile's Keep Pro button

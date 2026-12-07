@@ -5,6 +5,7 @@ import { DAYS_IN_YEAR } from "@/lib/freedom-progress";
 import { SKY_H, SKY_W, starSky } from "@/lib/star-sky";
 import { Button } from "@/components/ui";
 import SignInCard from "@/app/components/auth/SignInCard";
+import SkyShareCard from "@/app/components/SkyShareCard";
 
 /**
  * The calculator's last two pages: your sky (free days as gold stars), then
@@ -108,6 +109,8 @@ export function StarsScreen({ days, reduce, onPeek, onSave, onBack }: { days: nu
         </p>
         <div style={{ height: 8 }} />
         <Button variant="primary" size="lg" fullWidth onClick={onPeek} style={goldPill}>See my Home</Button>
+        {/* Only with a real count of one day or more; the card itself decides. */}
+        <SkyShareCard days={days} />
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
           <button type="button" onClick={onSave} style={linkQuiet}>Save my plan</button>
           <button type="button" onClick={onBack} style={linkQuiet}>← Back to results</button>

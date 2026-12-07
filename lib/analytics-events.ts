@@ -75,6 +75,8 @@ export const FunnelEvents = {
   // The one-page plan saved as a PDF (D-60), with or without the UntilFire name.
   FREEDOM_REPORT_EXPORTED: 'funnel_freedom_report_exported',
   FREEDOM_YEAR_SHARED: 'funnel_freedom_year_shared',
+  // The free-days sky picture (D-157): how it left the page, never the day count.
+  SKY_CARD_SHARED: 'funnel_sky_card_shared',
   // Plan → Compare (D-69): what was done with life changes. Never ages, years, amounts or names.
   PLAN_COMPARE: 'funnel_plan_compare',
   // Profile → Cancel Pro (D-99): each step, and the one reason picked. Never the free-text note.
@@ -333,6 +335,8 @@ export interface ExploreStarredProperties extends BaseFunnelProperties { starred
 export interface FreedomReportExportedProperties extends BaseFunnelProperties { format: 'page' | 'poster' | 'timeline' | 'reddit'; branded: boolean }
 /** D-98: the year itself is never sent, only how it was shared. */
 export interface FreedomYearSharedProperties extends BaseFunnelProperties { share_method: 'native' | 'clipboard' }
+/** D-157: the day count is never sent, only how the picture was shared. */
+export interface SkyCardSharedProperties extends BaseFunnelProperties { share_method: 'native' | 'download' }
 /** D-99: `reason` is a key from lib/cancel-reasons, only once one is picked. */
 export interface CancelFlowProperties extends BaseFunnelProperties {
   step: 'opened' | 'reason' | 'kept' | 'cancelled' | 'resumed';

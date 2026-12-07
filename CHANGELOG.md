@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 — Save my sky: share the free days as a picture (website)
+
+- Your sky has a "Save my sky" button (only with 1 to 365 free days). It makes a 1080 x 1350 picture: gold star per free day, galaxy band, Bean, "My money already pays for N days of every year." and "Find yours at untilfire.com". On phones it opens the share sheet with the picture; elsewhere it downloads. Link: `/?source=share-sky`. The picture shows days only, never money.
+- New event `funnel_sky_card_shared` (`share_method` native or download; never the day count). Decision D-157. Phone app unchanged.
+- Checked: types, lint, sky-card checks, browser at 390 (light, dark) and 1280 with sample numbers; not tested on a real phone share sheet.
+
 ## 2026-12-06 — New look, inside the cards: Freedom age, Budget, Transactions, Calendar, Net worth, Contributions, Insights, Profile (website)
 
 - Lists on these pages are now one white 28px card each (`.uf-money-list`), with line icons in soft rounded wells instead of emoji (`components/ui/EmojiIcon.tsx` draws the line icon for a stored emoji; an emoji a person picked themselves with no icon is shown as typed), thicker gradient bars and larger tabular figures. This replaces "rows sit on the page, not in a card" (D-41) for the new look. Card radius token `--uf-r-card` is 28px.

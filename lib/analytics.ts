@@ -33,6 +33,7 @@ import {
   type FireTypeCompletedProperties,
   type FireTypeSharedProperties,
   type FreedomYearSharedProperties,
+  type SkyCardSharedProperties,
   type FireTypeCtaClickedProperties,
   type HysaEmptyStateCtaClickedProperties,
   type NextMoveViewedProperties,
@@ -320,6 +321,11 @@ export function trackFireTypeShared(input: { fireTypeCode: string; shareMethod: 
 export function trackFreedomYearShared(input: { shareMethod: 'native' | 'clipboard' }) {
   const props: FreedomYearSharedProperties = withVersion({ share_method: input.shareMethod });
   capture(FunnelEvents.FREEDOM_YEAR_SHARED, props);
+}
+
+export function trackSkyCardShared(input: { shareMethod: 'native' | 'download' }) {
+  const props: SkyCardSharedProperties = withVersion({ share_method: input.shareMethod });
+  capture(FunnelEvents.SKY_CARD_SHARED, props);
 }
 
 export function trackFireTypeCtaClicked(input: { fireTypeCode: string; source?: string }) {
