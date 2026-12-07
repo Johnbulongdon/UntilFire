@@ -12,6 +12,8 @@ import {
 import { getStatePageSlug } from '@/lib/state-pages'
 import { formatMoney } from "@/lib/money";
 import { cityPagePath } from "@/lib/city-pages";
+import { fireNumberTitle } from '@/lib/seo'
+import { seoRobots } from '@/lib/seo-noindex'
 
 type Props = {
   params: Promise<{ region: string }>
@@ -30,13 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cities = getRegionCities(region.stateKeys)
   const stats = getRegionStats(cities)
 
-  const title = `FIRE Number in the ${region.name} | Cost of Living & Retirement Guide | UntilFire`
-  const description = `Compare FIRE targets across ${cities.length} cities in the ${region.name}. Average annual cost ${formatMoney(stats.avgCost)}, FIRE target ${formatMoney(stats.avgFire)}. State tax context and retirement timelines for every city.`
+  // Answer in the title (D-158): the average FIRE target the page shows.
+  const title = fireNumberTitle(region.name, stats.avgFire)
+  const description = `${formatMoney(stats.avgFire, { style: 'compact' })} is the average FIRE number across ${cities.length} cities in the ${region.name}: 25× an average cost of ${formatMoney(stats.avgCost)} a year. State tax context and retirement timelines for every city.`
 
   return {
     title,
     description,
-    robots: { index: true, follow: true },
+    robots: seoRobots(`/fire-number/regions/${slug}`),
     alternates: { canonical: region.canonicalUrl },
     openGraph: {
       title: `FIRE in the ${region.name} | UntilFire`,

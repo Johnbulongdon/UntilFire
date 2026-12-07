@@ -6,6 +6,10 @@ import { calcFIRE } from '@/lib/fire'
 import { fireNumber, DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
 import { formatMoney } from '@/lib/money'
+import Byline, { Sources } from '@/app/components/Byline'
+import QuickFireStart from './QuickFireStart'
+import { authorSchema } from '@/lib/author'
+import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
 
 // Worked example. Every number comes from the same helpers the calculators use,
 // so the text cannot drift from the maths. All figures are in today's money.
@@ -19,18 +23,23 @@ const exSavingsRate = Math.round((EX.monthly * 12) / (EX.spend + EX.monthly * 12
 
 const pageUrl = siteUrl('/fire-calculator')
 
+/** When the page's content was last reviewed. Update with substantive edits. */
+const UPDATED_AT = '2026-12-07'
+
+const TITLE = 'FIRE Calculator: Free Early Retirement Calculator | UntilFire'
+const DESCRIPTION =
+  'Free FIRE calculator: enter your spending and savings to get your FIRE number and how many years until financial independence. No sign-up. Includes Coast FIRE and savings rate.'
+
 export const metadata: Metadata = {
-  title: 'FIRE Calculator - Find When Work Becomes Optional | UntilFire',
-  description:
-    'Free FIRE calculator for financial independence and early retirement. Estimate your FIRE number, savings rate, Coast FIRE milestone, and monthly moves to retire earlier.',
+  title: TITLE,
+  description: DESCRIPTION,
   keywords:
     'FIRE calculator, financial independence calculator, retire early calculator, FIRE number calculator, how much money do I need to retire, Coast FIRE calculator, savings rate calculator',
   alternates: { canonical: siteUrl('/fire-calculator') },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: 'FIRE Calculator - Find When Work Becomes Optional | UntilFire',
-    description:
-      'Estimate your FIRE number, retirement timeline, savings rate, Coast FIRE milestone, and the monthly moves that can make work optional sooner.',
+    title: TITLE,
+    description: DESCRIPTION,
     url: pageUrl,
     siteName: 'UntilFire',
     type: 'website',
@@ -136,6 +145,8 @@ const softwareSchema = {
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Any',
   url: pageUrl,
+  author: authorSchema(SITE_URL),
+  dateModified: UPDATED_AT,
   description:
     'A free FIRE calculator for estimating financial independence, early retirement, FIRE number, savings rate, Coast FIRE milestones, and monthly progress moves.',
   offers: {
@@ -165,16 +176,25 @@ export default function FireCalculatorLandingPage() {
             <span style={{ color: 'var(--uf-green-900)', fontWeight: 800 }}>FIRE Calculator</span>
           </nav>
 
-          <style>{`@media (max-width: 720px) { .uf-fc-hero { grid-template-columns: minmax(0, 1fr) !important; } .uf-fc-hero > section { padding: 26px 20px !important; } }`}</style>
-          <header className="uf-fc-hero" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(280px, 0.65fr)', gap: 28, alignItems: 'stretch', marginBottom: 34 }}>
-            <section style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 24, padding: '34px 30px' }}>
-              <p style={{ margin: '0 0 12px', color: 'var(--uf-green)', fontSize: 12, fontWeight: 800, letterSpacing: '2px', textTransform: 'uppercase' }}>
-                FIRE calculator
-              </p>
-              <h1 style={{ margin: '0 0 18px', fontSize: 'clamp(36px, 5vw, 64px)', lineHeight: 0.98, letterSpacing: '-0.055em', color: 'var(--uf-green-900)' }}>
-                FIRE Calculator: Find When Work Becomes Optional
-              </h1>
-              <p style={{ margin: '0 0 24px', maxWidth: 720, color: 'var(--uf-ink-2)', fontSize: 18, lineHeight: 1.75 }}>
+          <header style={{ marginBottom: 'var(--uf-s5)', maxWidth: 760 }}>
+            <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)', lineHeight: 1.1, color: 'var(--uf-green-900)' }}>
+              FIRE Calculator
+            </h1>
+            <p className="uf-t-lead" style={{ margin: 0, color: 'var(--uf-ink-2)' }}>
+              Free, no login: enter your spending and savings to see your FIRE number and how many years away it is.
+            </p>
+            <Byline updatedAt={UPDATED_AT} />
+          </header>
+
+          <QuickFireStart initial={{ spending: EX.spend, saved: EX.saved, monthly: EX.monthly }} />
+
+          <section style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(280px, 0.65fr)', gap: 28, alignItems: 'stretch', marginBottom: 34 }} className="uf-fc-hero">
+            <style>{`@media (max-width: 720px) { .uf-fc-hero { grid-template-columns: minmax(0, 1fr) !important; } .uf-fc-hero > div { padding: 26px 20px !important; } }`}</style>
+            <div style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 24, padding: '34px 30px' }}>
+              <h2 className="uf-t-h2" style={{ margin: '0 0 14px', color: 'var(--uf-green-900)' }}>
+                Find when work becomes optional
+              </h2>
+              <p style={{ margin: '0 0 24px', maxWidth: 720, color: 'var(--uf-ink-2)', fontSize: 16, lineHeight: 1.75 }}>
                 UntilFire is a free FIRE calculator for people who want more than a retirement number. Estimate your FIRE number, your retire early timeline, your Coast FIRE milestone, and the monthly moves that can pull freedom closer.
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
@@ -185,9 +205,9 @@ export default function FireCalculatorLandingPage() {
                   Find my FIRE number
                 </Link>
               </div>
-            </section>
+            </div>
 
-            <aside style={{ background: 'linear-gradient(160deg, var(--uf-green-900), var(--uf-green-700))', borderRadius: 24, padding: 26, color: 'var(--uf-card)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 320 }}>
+            <aside style={{ background: 'linear-gradient(160deg, var(--uf-green-900), var(--uf-green-700))', borderRadius: 24, padding: 26, color: 'var(--uf-card)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 280 }}>
               <div>
                 <p style={{ margin: '0 0 10px', opacity: 0.75, fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1.3px' }}>
                   What you’ll get
@@ -203,7 +223,7 @@ export default function FireCalculatorLandingPage() {
                 Free, no login required to start. Use the full calculator for the emotional “freedom date,” or the focused tools below for specific FIRE math.
               </p>
             </aside>
-          </header>
+          </section>
 
           <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 16, marginBottom: 34 }}>
             {calculators.map((calculator) => (
@@ -306,6 +326,7 @@ export default function FireCalculatorLandingPage() {
               Start free
             </Link>
           </section>
+          <Sources keys={FOUR_PERCENT_RULE_SOURCES} />
         </div>
       </main>
 

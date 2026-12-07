@@ -287,7 +287,7 @@ export default function FireNumberHubPage() {
             </article>
             <article style={{ borderTop: "1px solid var(--uf-border)", paddingTop: 16 }}>
               <h3 style={{ margin: "0 0 8px", color: "var(--uf-ink)", fontSize: 18 }}>Do I have to use the median cost of living for my city?</h3>
-              <p style={{ margin: 0, color: "var(--uf-ink-2)", fontSize: 15, lineHeight: 1.75 }}>No. These pages show the baseline using each city&apos;s median cost of living, but your actual FIRE number depends on your desired retirement spending — which may be higher or lower than the median. Use the full FIRE calculator to input your specific number.</p>
+              <p style={{ margin: 0, color: "var(--uf-ink-2)", fontSize: 15, lineHeight: 1.75 }}>No. These pages show the baseline using each city&apos;s median cost of living, but your actual FIRE number depends on your desired retirement spending — which may be higher or lower than the median. Use the full <Link href="/fire-calculator" style={{ color: "var(--uf-green)", fontWeight: 700, textDecoration: "none" }}>FIRE calculator</Link> to input your specific number.</p>
             </article>
             <article style={{ borderTop: "1px solid var(--uf-border)", paddingTop: 16 }}>
               <h3 style={{ margin: "0 0 8px", color: "var(--uf-ink)", fontSize: 18 }}>What about state taxes — are they included?</h3>
@@ -299,7 +299,7 @@ export default function FireNumberHubPage() {
             </article>
             <article style={{ borderTop: "1px solid var(--uf-border)", paddingTop: 16 }}>
               <h3 style={{ margin: "0 0 8px", color: "var(--uf-ink)", fontSize: 18 }}>How accurate is this for my exact situation?</h3>
-              <p style={{ margin: 0, color: "var(--uf-ink-2)", fontSize: 15, lineHeight: 1.75 }}>These pages provide a realistic baseline, but your actual FIRE number depends on your specific spending, taxes, healthcare, Social Security timing, and withdrawal strategy. Use the full FIRE calculator and pressure-test your number with different assumptions before making major life decisions.</p>
+              <p style={{ margin: 0, color: "var(--uf-ink-2)", fontSize: 15, lineHeight: 1.75 }}>These pages provide a realistic baseline, but your actual FIRE number depends on your specific spending, taxes, healthcare, Social Security timing, and withdrawal strategy. Use the full <Link href="/fire-calculator" style={{ color: "var(--uf-green)", fontWeight: 700, textDecoration: "none" }}>FIRE calculator</Link> and pressure-test your number with different assumptions before making major life decisions.</p>
             </article>
           </div>
         </section>

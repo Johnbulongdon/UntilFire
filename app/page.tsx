@@ -1,23 +1,25 @@
 import HomeClient from "./HomeClient";
 
+// The homepage is the planner; /fire-calculator is the one page that targets
+// "FIRE calculator" (D-158), so the two do not compete for the same query.
 export const metadata = {
-  title: "Free FIRE Calculator — Find Your Freedom Date | UntilFire",
+  title: "UntilFire: Free FIRE Planner to Find Your Freedom Date",
   description:
-    "Free FIRE calculator: find your FIRE date and FIRE number from your income, spending and savings. No login required.",
+    "See your whole financial picture and the date work can become optional, from your income, spending and savings. Free, no login required to start.",
   alternates: { canonical: "https://www.untilfire.com/" },
   openGraph: {
-    title: "Free FIRE Calculator — Find Your Freedom Date | UntilFire",
+    title: "UntilFire: Free FIRE Planner to Find Your Freedom Date",
     description:
-      "Estimate your FIRE number and freedom date free with UntilFire. Explore when work could become optional, no login required.",
+      "Find your freedom date and your next move free with UntilFire. Explore when work could become optional, no login required.",
     siteName: "UntilFire",
     url: "https://www.untilfire.com/",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free FIRE Calculator — Find Your Freedom Date | UntilFire",
+    title: "UntilFire: Free FIRE Planner to Find Your Freedom Date",
     description:
-      "Estimate your FIRE number and freedom date free with UntilFire. Explore when work could become optional, no login required.",
+      "Find your freedom date and your next move free with UntilFire. Explore when work could become optional, no login required.",
     images: ["https://www.untilfire.com/opengraph-image"],
   },
 };

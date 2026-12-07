@@ -2,7 +2,13 @@ import { Metadata } from 'next'
 import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import Link from 'next/link'
 import CoastFireCalculator from './CoastFireCalculator'
-import Byline from '@/app/components/Byline'
+import Byline, { Sources } from '@/app/components/Byline'
+import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
+import { authorSchema } from '@/lib/author'
+import { SITE_URL as SEO_SITE_URL } from '@/lib/site'
+
+/** When this page's content last changed (YYYY-MM-DD). Update with substantive edits. */
+const UPDATED_AT = '2026-12-07'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
 import { formatMoney } from '@/lib/money'
@@ -107,7 +113,7 @@ export const metadata: Metadata = {
 export default function CoastFirePage() {
   return (
     <>
-      <CoastFireCalculator byline={<Byline />} />
+      <CoastFireCalculator byline={<Byline updatedAt={UPDATED_AT} />} />
       {/* One h1 per page. The calculator owns it — this section used to open
           with a second one, and its intro paragraph repeated what the
           calculator now says above the fold. The FAQ stays because it is the
@@ -273,6 +279,7 @@ export default function CoastFirePage() {
               . Coast FIRE is the milestone between where you are and either of those.
             </p>
           </article>
+          <Sources keys={FOUR_PERCENT_RULE_SOURCES} />
         </div>
       </section>
       <script
@@ -281,6 +288,8 @@ export default function CoastFirePage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'SoftwareApplication',
+            author: authorSchema(SEO_SITE_URL),
+            dateModified: UPDATED_AT,
             name: 'Coast FIRE Calculator',
             description: 'Estimate your Coast FIRE number and when retirement contributions could become optional under your assumptions.',
             url: 'https://www.untilfire.com/calculators/coast-fire',

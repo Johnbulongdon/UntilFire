@@ -27,3 +27,17 @@ export function authorReady() {
 export function showAuthorPlaceholder() {
   return process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development'
 }
+
+/** What a byline says until the founder's name is set: honest, not invented. */
+export const AUTHOR_FALLBACK_LABEL = 'the UntilFire founder'
+
+/**
+ * schema.org author for Article / WebPage / SoftwareApplication JSON-LD.
+ * A Person linking to the founder page once the name is set; until then the
+ * organisation, because a nameless Person is not valid markup.
+ */
+export function authorSchema(siteUrl: string) {
+  return authorReady()
+    ? { '@type': 'Person', name: AUTHOR.name, jobTitle: 'Founder', url: `${siteUrl}${AUTHOR_PAGE}` }
+    : { '@type': 'Organization', name: 'UntilFire', url: siteUrl }
+}

@@ -48,6 +48,7 @@ export default function SiteHeader({
   const links = [
     { href: home ? "#how" : "/#how", label: "How it works" },
     { href: "/explore", label: "Explore" },
+    { href: "/fire-calculator", label: "FIRE calculator" },
     { href: "/calculators", label: "Calculators" },
     { href: "/learn", label: "Learn" },
     { href: home ? "#pricing" : "/pricing", label: "Pricing" },

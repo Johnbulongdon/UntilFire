@@ -2,6 +2,11 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import SavingsRateCalculator from './SavingsRateCalculator'
 import Byline from '@/app/components/Byline'
+import { authorSchema } from '@/lib/author'
+import { SITE_URL as SEO_SITE_URL } from '@/lib/site'
+
+/** When this page's content last changed (YYYY-MM-DD). Update with substantive edits. */
+const UPDATED_AT = '2026-12-02'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 
 // The description leads with the query and keeps the two timeline figures
@@ -63,7 +68,7 @@ const faqs = [
 export default function SavingsRatePage() {
   return (
     <>
-      <SavingsRateCalculator byline={<Byline />} />
+      <SavingsRateCalculator byline={<Byline updatedAt={UPDATED_AT} />} />
 
       <section style={{ background: 'var(--uf-surface)', padding: '0 24px 72px', fontFamily: "'Inter', sans-serif" }}>
         <div style={{ maxWidth: 960, margin: '0 auto', display: 'grid', gap: 18 }}>
@@ -101,6 +106,8 @@ export default function SavingsRatePage() {
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'SoftwareApplication',
+            author: authorSchema(SEO_SITE_URL),
+            dateModified: UPDATED_AT,
             name: 'Savings Rate Calculator',
             description: 'Calculate your savings rate and see how it impacts your FIRE retirement date.',
             url: 'https://www.untilfire.com/calculators/savings-rate',

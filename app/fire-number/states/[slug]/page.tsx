@@ -6,6 +6,7 @@ import { formatMoney } from "@/lib/money";
 import { cityPagePath } from "@/lib/city-pages";
 import { getRegionForState } from '@/lib/regions'
 import Flag from '@/app/components/Flag'
+import { seoRobots } from '@/lib/seo-noindex'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -26,10 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: page.title,
     description: page.description,
     keywords: `${page.stateName} FIRE number, ${page.stateName} cost of living, FIRE in ${page.stateName}, retirement calculator ${page.stateName}`,
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots: seoRobots(`/fire-number/states/${page.slug}`),
     alternates: { canonical: page.canonicalUrl },
     twitter: { card: 'summary_large_image', images: [`/api/og/state/${slug}`] },
     openGraph: {

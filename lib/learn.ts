@@ -913,7 +913,7 @@ const articleMetaBySlug: Record<string, LearnArticleMeta> = {
     primaryStage: 'building-momentum',
     secondaryStages: ['starting-out'],
     relatedCalculators: [
-      { href: '/?source=learn-index-funds', label: 'FIRE Calculator' },
+      { href: '/fire-calculator?source=learn-index-funds', label: 'FIRE Calculator' },
       { href: '/calculators/compound-interest', label: 'Compound Interest Calculator' },
     ],
   },
@@ -930,7 +930,7 @@ const articleMetaBySlug: Record<string, LearnArticleMeta> = {
     secondaryStages: ['building-momentum'],
     relatedCalculators: [
       { href: '/dashboard', label: 'Dashboard' },
-      { href: '/?source=learn-tax-loss', label: 'FIRE Calculator' },
+      { href: '/fire-calculator?source=learn-tax-loss', label: 'FIRE Calculator' },
     ],
   },
   'rebalancing-your-portfolio-annually': {
@@ -938,14 +938,14 @@ const articleMetaBySlug: Record<string, LearnArticleMeta> = {
     secondaryStages: ['approaching-fire', 'living-in-fire'],
     relatedCalculators: [
       { href: '/dashboard', label: 'Dashboard' },
-      { href: '/calculators/4-percent-rule', label: 'FIRE Calculator' },
+      { href: '/calculators/4-percent-rule', label: 'FIRE Number Calculator' },
     ],
   },
   'diversification-why-eggs-in-many-baskets': {
     primaryStage: 'starting-out',
     secondaryStages: ['building-momentum'],
     relatedCalculators: [
-      { href: '/?source=learn-diversification', label: 'FIRE Calculator' },
+      { href: '/fire-calculator?source=learn-diversification', label: 'FIRE Calculator' },
       { href: '/calculators/compound-interest', label: 'Compound Interest Calculator' },
     ],
   },

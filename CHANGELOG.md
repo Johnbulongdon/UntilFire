@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — SEO audit fixes: FIRE calculator page, answer-in-title, hidden thin pages, trust signals (website)
+
+- `/fire-calculator` opens with a short heading and a working calculator (spending, invested, monthly), with the explainers below it. New title and description; the homepage title now says "FIRE planner" so it stops competing for "FIRE calculator". Links to `/fire-calculator` added to the header, landing footer, Learn, city pages and the FIRE number hub.
+- City, state, country and region pages put their FIRE number in the title: "Seattle, WA FIRE Number: $1.5M to Retire Early (2026)".
+- 156 pages with no Search Console impressions in 5+ months are `noindex, follow` and out of the sitemap (D-158). List: `lib/seo-noindex.ts`, regenerate with `npm run seo:noindex`.
+- Calculators, Learn articles and Retire-at pages show "By the UntilFire founder", "Last updated" and, for the 4% rule, a Sources list. Author and `dateModified` added to their structured data.
+
 ## 2026-12-07 — SEO: "How much do I need to retire at 40 / 45 / 50 / 55" pages (website)
 
 - New `/retire-at/40`, `/45`, `/50`, `/55` (one dynamic route, other ages 404), config in `lib/retire-at.ts`. Each page: one H1, direct answer with $40k / $60k / $80k examples at 4% and 3.5% (from `fireNumber`), a monthly-saving table from 15 years earlier with $0 and $50,000 saved, a live mini calculator, a no-login CTA, 4 FAQs with matching FAQPage markup, and links to the other ages, Coast FIRE and the 4% rule.

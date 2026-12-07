@@ -13,6 +13,8 @@ import { calcFIRE, calcTakeHome, REAL_RETURN } from '@/lib/fire'
 import CityGuideStart from '../CityGuideStart'
 import CityLocationExplorer from '@/app/components/CityLocationExplorer'
 import { formatMoney } from "@/lib/money";
+import { fireNumberTitle } from '@/lib/seo'
+import { seoRobots } from '@/lib/seo-noindex'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -101,10 +103,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: page.title,
       description: page.description,
       keywords: `${page.keyword}, FIRE calculator, retirement calculator, financial independence calculator, ${page.city.name}`,
-      robots: {
-        index: true,
-        follow: true,
-      },
+      robots: seoRobots(`/fire-number/${page.slug}`),
       alternates: {
         canonical: page.canonicalUrl,
       },
@@ -130,19 +129,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const rank = getNationalCostRank(data)
 
-  // City first, the same template as the curated guides. The description
-  // still carries the dollar estimate.
+  // Answer in the title, the same template as the curated guides (D-158).
+  // Title and description lead with the same 25x figure the page shows.
   const target = formatMoney(data.col * 25, { style: "compact" })
-  const title = `How Much to Retire in ${data.name}? FIRE Number Estimate | UntilFire`
+  const title = fireNumberTitle(data.name, data.col * 25)
 
   return {
     title,
     description: `${target} is the FIRE number for ${data.name} — 25× a local cost of living of ${formatMoney(data.col)}/year. See how many years that is at your savings rate, and what a move would change.`,
     keywords: `${data.name} FIRE number, ${data.name} FIRE calculator, retire in ${data.name}, ${data.name} cost of living, financial independence ${data.name}`,
-    robots: {
-      index: true,
-      follow: true,
-    },
+    robots: seoRobots(`/fire-number/${data.key}`),
     alternates: { canonical: `https://www.untilfire.com/fire-number/${data.key}` },
     openGraph: {
       title,
@@ -274,7 +270,7 @@ function CuratedCityFireNumberPage({ page }: { page: CityLandingPage }) {
                   Go from city estimate to your actual timeline.
                 </h2>
                 <p style={{ margin: '0 0 14px', fontSize: 14, lineHeight: 1.8, color: 'var(--uf-ink-2)' }}>
-                  Start with {page.calculatorLabel} if you want one specific answer, or use the full UntilFire calculator if you want your retirement date adjusted for income, savings, and taxes.
+                  Start with {page.calculatorLabel} if you want one specific answer, or use the <Link href="/fire-calculator" style={{ color: 'var(--uf-green)', fontWeight: 700, textDecoration: 'none' }}>FIRE calculator</Link> if you want your retirement date adjusted for income, savings, and taxes.
                 </p>
                 <div style={{ display: 'grid', gap: 10 }}>
                   <Link href={`/?source=${source}`} style={{ textDecoration: 'none', background: 'var(--uf-green-900)', color: 'var(--uf-card)', borderRadius: 999, padding: '12px 18px', fontWeight: 700, fontSize: 14 }}>
@@ -794,6 +790,9 @@ function GenericCityFireNumberPage({ data }: { data: City }) {
             <Link href={suggestedCalculator.href} style={{ color: "var(--uf-green)", fontWeight: 700, textDecoration: "none", fontSize: 14 }}>
               Open {suggestedCalculator.label}
             </Link>
+            <p style={{ margin: "12px 0 0", fontSize: 14, color: "var(--uf-ink-2)", lineHeight: 1.8 }}>
+              Or use the <Link href="/fire-calculator" style={{ color: "var(--uf-green)", fontWeight: 700, textDecoration: "none" }}>FIRE calculator</Link> for your own timeline.
+            </p>
           </div>
 
           {relatedArticle ? (

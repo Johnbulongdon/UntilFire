@@ -1,4 +1,6 @@
 import { CITIES, STATE_TAX, isUS } from '@/lib/fire-data'
+import { fireNumberInTitle } from '@/lib/seo'
+import { formatMoney } from '@/lib/money'
 
 /**
  * Country-level FIRE pages.
@@ -163,11 +165,12 @@ export const countryPages: CountryPage[] = qualifying
       dearerNeighbour: null,
       countryCount: qualifying.length,
       vsUsPct: usAvgCol ? Math.round(((avgCol - usAvgCol) / usAvgCol) * 100) : 0,
-      title: `FIRE Number in ${shortName} — Cost of Living & Tax Guide | UntilFire`,
+      // Answer in the title (D-158): the FIRE target the page shows.
+      title: fireNumberInTitle(shortName, fireTarget),
       description:
-        `What financial independence costs in ${shortName}: about $${avgCol.toLocaleString('en-US')} a year ` +
-        `across ${cities.length} ${cities.length === 1 ? 'city' : 'cities'}, a FIRE target near ` +
-        `$${fireTarget.toLocaleString('en-US')}, and ${noIncomeTax ? 'no personal income tax' : `roughly ${Math.round(tax.rate * 100)}% effective tax`}.`,
+        `${formatMoney(fireTarget, { style: 'compact' })} is the FIRE number for ${shortName}: 25× about ` +
+        `${formatMoney(avgCol)} a year of living costs across ${cities.length} ${cities.length === 1 ? 'city' : 'cities'}, ` +
+        `with ${noIncomeTax ? 'no personal income tax' : `roughly ${Math.round(tax.rate * 100)}% effective tax`}.`,
       canonicalUrl: `https://www.untilfire.com/fire-number/countries/${slugFor(countryKey)}`,
       heroTitle: `FIRE Number in ${shortName}`,
     }

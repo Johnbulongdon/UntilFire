@@ -73,7 +73,9 @@ assert.match(heroSource, /Find my freedom age/i, 'Landing closing action should 
 assert.doesNotMatch(heroSource, /Find my FIRE number/i, 'Homepage primary action should use freedom wording');
 assert.doesNotMatch(heroSource, /role="tab"/, 'The landing must not pretend to navigate between product pages');
 const homepageSource = fs.readFileSync(path.join(repoRoot, 'app/page.tsx'), 'utf8');
-assert.match(homepageSource, /title:\s*["'][^"']*FIRE Calculator[^"']*UntilFire/, 'Homepage needs a descriptive title');
+assert.match(homepageSource, /title:\s*["'][^"']*FIRE Planner[^"']*/, 'Homepage needs a descriptive title');
+assert.doesNotMatch(homepageSource, /title:\s*["'][^"']*calculator/i, 'Homepage title must not use "calculator"; /fire-calculator owns that query (D-158)');
+assert.match(fs.readFileSync(path.join(repoRoot, 'app/fire-calculator/page.tsx'), 'utf8'), /const TITLE = 'FIRE Calculator/, '/fire-calculator title must lead with "FIRE Calculator"');
 assert.match(homepageSource, /description:\s*\n?\s*["'][^"']{60,}/, 'Homepage needs a descriptive meta description');
 assert.match(homepageSource, /canonical:\s*["']https:\/\/www\.untilfire\.com\/["']/, 'Homepage needs its canonical');
 // The decision-impact cards were removed on purpose (97ea213, "remove decision
@@ -215,7 +217,8 @@ for (const calculator of ['4-percent-rule', 'coast-fire', 'savings-rate', 'net-w
   const metadataBlock = source.split('export const metadata')[1]?.split(/\r?\n\}\r?\n/)[0] ?? '';
   const titles = [...metadataBlock.matchAll(/^\s*title:\s*([^,\r\n]+),?\r?$/gm)].map((m) => m[1].trim());
   assert.ok(titles.length >= 3 && titles.every((t) => t === 'TITLE'), `${calculator}: title, openGraph.title and twitter.title must all use TITLE`);
-  assert.match(source, /byline=\{<Byline \/>\}/, `${calculator}: calculator should carry the founder byline`);
+  assert.match(source, /byline=\{<Byline updatedAt=\{UPDATED_AT\}[^>]*\/>\}/, `${calculator}: calculator should carry the founder byline and last-updated date`);
+  assert.match(source, /author: authorSchema\(/, `${calculator}: structured data should name the author and dateModified`);
 }
 const learnArticleSource = read('app/learn/[slug]/page.tsx');
 assert.match(learnArticleSource, /Last updated <time dateTime=\{article\.updatedAt\}>/, 'Guides should show a Last updated date from updatedAt');

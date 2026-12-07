@@ -4,8 +4,9 @@ import { cityLandingPages } from '@/lib/city-pages'
 import styles from './Article.module.css'
 import FireNumberQuick from './FireNumberQuick'
 import { SITE_URL } from '@/lib/site'
-import Byline from '@/app/components/Byline'
-import { AUTHOR, AUTHOR_PAGE, authorReady } from '@/lib/author'
+import Byline, { Sources } from '@/app/components/Byline'
+import { authorSchema } from '@/lib/author'
+import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
 import {
   getLearnArticle,
   getLearnArticleMeta,
@@ -77,6 +78,8 @@ export default async function LearnArticlePage({ params }: Props) {
   const primaryStage = getLearnStage(articleMeta.primaryStage)
   const relatedArticles = getRelatedArticles(article.slug, 3)
   const articleUrl = `${SITE_URL}/learn/${article.slug}`
+  // Cite the research behind the 4% rule when the article leans on it.
+  const usesFourPercentRule = article.body.some((node) => 'text' in node && /4% rule|Trinity|Bengen/i.test(node.text))
   const breadcrumbs = [
     { name: 'Home', href: '/' },
     { name: 'Learn', href: '/learn' },
@@ -100,9 +103,7 @@ export default async function LearnArticlePage({ params }: Props) {
                 description: article.description,
                 datePublished: article.publishedAt,
                 dateModified: article.updatedAt ?? article.publishedAt,
-                author: authorReady()
-                  ? { '@type': 'Person', name: AUTHOR.name, url: `${SITE_URL}${AUTHOR_PAGE}` }
-                  : { '@type': 'Organization', name: 'UntilFire', url: SITE_URL },
+                author: authorSchema(SITE_URL),
                 publisher: { '@type': 'Organization', name: 'UntilFire', url: SITE_URL },
                 url: articleUrl,
                 mainEntityOfPage: { '@id': articleUrl },
@@ -113,6 +114,7 @@ export default async function LearnArticlePage({ params }: Props) {
                 '@id': articleUrl,
                 url: articleUrl,
                 name: article.title,
+                dateModified: article.updatedAt ?? article.publishedAt,
                 breadcrumb: { '@id': `${articleUrl}#breadcrumb` },
                 mainEntity: { '@id': `${articleUrl}#article` },
               },
@@ -355,6 +357,7 @@ export default async function LearnArticlePage({ params }: Props) {
             </Link>
           ))}
         </div>
+        {usesFourPercentRule && <Sources keys={FOUR_PERCENT_RULE_SOURCES} />}
       </article>
     </main>
     </>
