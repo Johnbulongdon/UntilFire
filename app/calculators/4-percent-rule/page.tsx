@@ -4,6 +4,7 @@ import FourPercentRuleCalculator from './FourPercentRuleCalculator'
 import Byline from '@/app/components/Byline'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 import { formatMoney } from '@/lib/money'
+import { fireNumber } from '@/lib/fire-number'
 
 /**
  * Sequence risk, worked from one set of returns: three bad years (−10% after
@@ -39,8 +40,10 @@ const EXAMPLE_SPENDING = 60_000
 const RATE_ROWS = [5, 4, 3.5, 3].map((rate) => ({
   rate,
   multiple: 100 / rate,
-  target: EXAMPLE_SPENDING / (rate / 100),
+  target: fireNumber({ annualSpending: EXAMPLE_SPENDING, withdrawalRatePct: rate }).fireNumber,
 }))
+// 12,000 of other income and 10% tax on withdrawals, from the same helper as the calculator.
+const EXAMPLE_ADJUSTED = fireNumber({ annualSpending: EXAMPLE_SPENDING, otherIncome: 12_000, taxRatePct: 10, withdrawalRatePct: 4 })
 const yearTwo = EXAMPLE_SPENDING * 1.03
 const yearThree = yearTwo * 1.03
 
@@ -214,7 +217,7 @@ export default function FourPercentRulePage() {
               <li>It starts at the plain rule (4%, no tax, no other income) so the first number matches the familiar 25×. Each factor shows our recommendation and what it changes.</li>
               <li>The recommended withdrawal rate follows how long the money has to last, planning to age 95: 4% for up to 30 years (what the <a href={TRINITY_URL} target="_blank" rel="noopener" style={{ color: 'var(--uf-green)', fontWeight: 800 }}>Trinity Study</a> tested), 3.5% for up to 45 and 3% beyond.</li>
               <li>Other income only counts if it starts when you stop working. Income that starts later, like Social Security, needs a projection over time, which the <Link href="/?source=calculator-4-percent-rule" style={{ color: 'var(--uf-green)', fontWeight: 800 }}>freedom date calculator</Link> does.</li>
-              <li>Worked example: $60,000 a year at 4% is $1,500,000. With $12,000 of other income and 10% tax, it is $48,000 ÷ 0.9 ÷ 4% = $1,333,333.</li>
+              <li>Worked example: {formatMoney(EXAMPLE_SPENDING)} a year at 4% is {formatMoney(RATE_ROWS[1].target)}. With $12,000 of other income and 10% tax, it is {formatMoney(EXAMPLE_ADJUSTED.portfolioSpending)} ÷ 0.9 ÷ 4% = {formatMoney(Math.round(EXAMPLE_ADJUSTED.fireNumber))}.</li>
             </ul>
             <p style={{ ...body, margin: '12px 0 0', fontSize: 14 }}>
               Sources: William P. Bengen, <a href={BENGEN_URL} target="_blank" rel="noopener" style={{ color: 'var(--uf-green)', fontWeight: 800 }}>&ldquo;Determining Withdrawal Rates Using Historical Data&rdquo;</a>, Journal of Financial Planning, October 1994.

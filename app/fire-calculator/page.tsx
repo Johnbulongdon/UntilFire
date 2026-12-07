@@ -1,6 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SITE_URL, siteUrl, DEFAULT_OG_IMAGE } from '@/lib/site'
+import { calcFIRE } from '@/lib/fire'
+import { fireNumber, DEFAULT_RETURN_PCT } from '@/lib/fire-number'
+import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
+import { formatMoney } from '@/lib/money'
+
+// Worked example. Every number comes from the same helpers the calculators use,
+// so the text cannot drift from the maths. All figures are in today's money.
+const EX = { age: 35, spend: 60_000, saved: 100_000, monthly: 2_000 }
+const exTarget = fireNumber({ annualSpending: EX.spend, withdrawalRatePct: 4 }).fireNumber
+const exProjection = calcFIRE(EX.monthly, EX.spend, EX.age, EX.saved)
+const exYears = exProjection.years === null ? null : Math.round(exProjection.years)
+const exRate = DEFAULT_RETURN_PCT / 100
+const exCoast = Math.round(coastNumberAt(coastTarget(EX.spend, 0.04, exRate, 65), exRate, EX.age, 65) / 1000) * 1000
+const exSavingsRate = Math.round((EX.monthly * 12) / (EX.spend + EX.monthly * 12) * 100)
 
 const pageUrl = siteUrl('/fire-calculator')
 
@@ -78,27 +92,26 @@ const faqs = [
   {
     question: 'What is a FIRE calculator?',
     answer:
-      'A FIRE calculator estimates when you can reach financial independence and potentially retire early. It usually combines your spending, income, savings rate, investments, expected return, and withdrawal-rate assumptions to estimate your FIRE number and timeline.',
+      'A FIRE calculator estimates when your savings could pay for your spending, so work becomes optional. It uses your spending, savings, investments and an assumed return.',
   },
   {
-    question: 'How do I calculate my FIRE number?',
-    answer:
-      'A common shortcut is annual retirement spending multiplied by 25, based on the 4% rule. For example, $60,000 of yearly spending implies a FIRE number near $1.5 million. A more complete calculator should also consider taxes, healthcare, location, inflation, and withdrawal-rate flexibility.',
+    question: 'How do I find my FIRE number?',
+    answer: `Multiply the yearly spending you want in retirement by 25. For ${formatMoney(EX.spend)} a year, that is about ${formatMoney(exTarget)}. It is an estimate: taxes, healthcare and where you live can change it.`,
   },
   {
-    question: 'What is the difference between FIRE number and FIRE date?',
+    question: 'What is the difference between a FIRE number and a FIRE date?',
     answer:
-      'Your FIRE number is the invested amount you are aiming for. Your FIRE date is when your current savings, investment growth, and monthly contributions are projected to reach that number.',
+      'Your FIRE number is the amount you are aiming for. Your FIRE date is when your savings, growth and monthly contributions are projected to reach it.',
   },
   {
     question: 'Is the 4% rule safe for early retirement?',
     answer:
-      'The 4% rule is a helpful starting point, not a guarantee. Early retirees often model lower withdrawal rates such as 3% to 3.5%, flexible spending, taxes, healthcare, market sequence risk, and part-time income before making a decision.',
+      'No rule is guaranteed. The 4% rule is a starting estimate based on past markets over 30 years. Early retirees often test 3% to 3.5% because their money has to last longer.',
   },
   {
     question: 'What is Coast FIRE?',
     answer:
-      'Coast FIRE is the point where your current investments may grow enough over time to fund traditional retirement later, even if you stop adding new retirement contributions. It can make work feel more optional before full FIRE.',
+      'Coast FIRE is the amount invested today that could grow into your retirement number without new contributions. You still need income to live on until then.',
   },
 ] as const
 
@@ -200,6 +213,30 @@ export default function FireCalculatorLandingPage() {
                 <div style={{ marginTop: 'auto', color: 'var(--uf-green)', fontSize: 13, fontWeight: 800 }}>Open tool →</div>
               </Link>
             ))}
+          </section>
+
+          <section style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 22, padding: '30px 26px', marginBottom: 24 }}>
+            <h2 className="uf-t-h2" style={{ margin: '0 0 12px', color: 'var(--uf-green-900)' }}>Worked example</h2>
+            <p className="uf-t-lead" style={{ margin: '0 0 18px', color: 'var(--uf-ink-2)', maxWidth: 760 }}>
+              Sam is {EX.age}. Sam wants to spend {formatMoney(EX.spend)} a year, has {formatMoney(EX.saved)} invested, and adds {formatMoney(EX.monthly)} a month. Here is what the numbers say.
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14, marginBottom: 16 }}>
+              {[
+                { label: 'FIRE number', value: formatMoney(exTarget), note: `${formatMoney(EX.spend)} × 25 (the 4% rule)` },
+                { label: 'Time to get there', value: exYears === null ? 'Over 65 years' : `About ${exYears} years`, note: `${DEFAULT_RETURN_PCT}% yearly growth after inflation` },
+                { label: 'Coast FIRE number', value: formatMoney(exCoast), note: 'Invested now, it could reach the target by 65 with no new savings' },
+                { label: 'Savings rate', value: `${exSavingsRate}%`, note: 'Saved ÷ (saved + spent), before tax' },
+              ].map((item) => (
+                <article key={item.label} style={{ background: 'var(--uf-surface)', border: '1px solid var(--uf-border)', borderRadius: 16, padding: 18 }}>
+                  <div className="uf-t-label" style={{ color: 'var(--uf-ink-3)', marginBottom: 6 }}>{item.label}</div>
+                  <div className="uf-t-h2 uf-t-data" style={{ color: 'var(--uf-ink)', marginBottom: 6 }}>{item.value}</div>
+                  <p className="uf-t-small" style={{ margin: 0, color: 'var(--uf-ink-2)' }}>{item.note}</p>
+                </article>
+              ))}
+            </div>
+            <p className="uf-t-small" style={{ margin: 0, color: 'var(--uf-ink-3)' }}>
+              An example with round numbers, in today&apos;s money, not advice. Returns are not guaranteed, and taxes, healthcare and fees are not included. Change any input in the <Link href="/?source=fire-calculator-example" style={{ color: 'var(--uf-green)', fontWeight: 700, textDecoration: 'none' }}>full calculator</Link>.
+            </p>
           </section>
 
           <section style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 22, padding: '30px 26px', marginBottom: 24 }}>

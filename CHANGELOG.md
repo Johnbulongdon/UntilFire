@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — SEO pass: landing check fixed, worked examples computed (website)
+
+- `npm run test:seo` now checks the night-sky landing (one H1, start action, title, description, canonical) instead of the retired Next Horizon one. The homepage still has no FAQ and no FAQPage markup, as the check requires.
+- Share images: every page already gets the default `app/opengraph-image` (checked live on pricing, calculators, invite, vs, fire-calculator, fire-number); the `/api/og/*` files are correctly named `route.tsx`. No change needed.
+- `/fire-calculator` gains a "Worked example" (35-year-old, $60,000 a year, $100,000 saved, $2,000 a month) and a shorter 5-question FAQ with matching FAQPage markup. `/calculators/coast-fire` and `/calculators/4-percent-rule` now compute their worked-example numbers from `lib/coast-fire` and `lib/fire-number` instead of typed-in figures; their existing FAQs are unchanged.
+- Checked: test:seo, test:city-page-seo, test:seo-report, types, lint, build; screenshots at 390 and 1280, light and dark.
+
 ## 2026-12-07 — Admin: Growth tab (website)
 
 - Growth tab now has simple graphs above each table: funnel bars (this vs previous period, biggest drop labelled), a by-day line chart plus a separate sign-ups chart, visitors per source with sign-up rate, and an MRR progress bar toward $3,000. Plain SVG, light and dark.
