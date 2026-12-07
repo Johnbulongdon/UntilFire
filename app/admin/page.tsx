@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import styles from "./Admin.module.css";
 import Logo from "@/app/components/Logo";
 import OverviewTab from "./OverviewTab";
+import GrowthTab, { type AdminOverview } from "./GrowthTab";
 import UsersTab from "./UsersTab";
 import EmailsTab from "./EmailsTab";
 import ColdEmailTab from "./ColdEmailTab";
@@ -17,6 +18,7 @@ import SeoTab from "./SeoTab";
 import JourneysTab from "./JourneysTab";
 
 type AdminTab =
+  | "growth"
   | "cold-email"
   | "overview"
   | "users"
@@ -29,12 +31,47 @@ type AdminTab =
   | "support"
   | "journeys";
 
+const MAIN_TABS: { key: AdminTab; label: string }[] = [
+  { key: "growth", label: "Growth" },
+  { key: "users", label: "Users" },
+  { key: "retention", label: "Retention" },
+  { key: "seo", label: "SEO" },
+  { key: "emails", label: "Emails" },
+  { key: "journeys", label: "Journeys" },
+];
+const MORE_TABS: { key: AdminTab; label: string }[] = [
+  { key: "overview", label: "Overview" },
+  { key: "cold-email", label: "Cold outreach" },
+  { key: "cities", label: "Cities" },
+  { key: "referrals", label: "Referrals" },
+  { key: "offers", label: "Offers" },
+  { key: "support", label: "Support" },
+];
+
+function pillStyle(active: boolean): React.CSSProperties {
+  return {
+    padding: "10px 16px",
+    background: active ? "var(--uf-green)" : "var(--uf-card)",
+    border: "none",
+    borderRadius: "var(--uf-r-pill)",
+    minHeight: 44,
+    color: active ? "var(--uf-card)" : "var(--uf-ink-2)",
+    fontWeight: 700,
+    fontSize: 14,
+    cursor: "pointer",
+    fontFamily: "inherit",
+  };
+}
+
 export default function AdminPage() {
   const [status, setStatus] = useState<"checking" | "denied" | "ok">(
     "checking",
   );
   const [token, setToken] = useState<string | null>(null);
-  const [tab, setTab] = useState<AdminTab>("overview");
+  // The access check already loads the overview numbers; pass them down
+  // instead of fetching the same route again in each tab.
+  const [overview, setOverview] = useState<AdminOverview | null>(null);
+  const [tab, setTab] = useState<AdminTab>("growth");
 
   // The session/email check here is UX only — every /api/admin/* route
   // independently re-verifies the caller against ADMIN_EMAILS server-side
@@ -51,6 +88,7 @@ export default function AdminPage() {
         const res = await fetch("/api/admin/overview", {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
+        if (res.ok) setOverview(await res.json());
         setStatus(res.ok ? "ok" : "denied");
       } catch {
         setStatus("denied");
@@ -107,43 +145,43 @@ export default function AdminPage() {
             flexWrap: "wrap",
           }}
         >
-          {[
-            { key: "overview" as const, label: "Overview" },
-            { key: "users" as const, label: "Users" },
-            { key: "retention" as const, label: "Retention" },
-            { key: "seo" as const, label: "SEO" },
-            { key: "emails" as const, label: "Emails" },
-            { key: "cold-email" as const, label: "Cold outreach" },
-            { key: "cities" as const, label: "Cities" },
-            { key: "referrals" as const, label: "Referrals" },
-            { key: "offers" as const, label: "Offers" },
-            { key: "support" as const, label: "Support" },
-            { key: "journeys" as const, label: "Journeys" },
-          ].map((t) => (
+          {MAIN_TABS.map((t) => (
             <button
               key={t.key}
               aria-current={tab === t.key ? "page" : undefined}
               onClick={() => setTab(t.key)}
-              style={{
-                padding: "10px 16px",
-                background:
-                  tab === t.key ? "var(--uf-green)" : "var(--uf-card)",
-                border: "none",
-                borderRadius: "var(--uf-r-pill)",
-                minHeight: 44,
-                color: tab === t.key ? "var(--uf-card)" : "var(--uf-ink-2)",
-                fontWeight: 700,
-                fontSize: 14,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
+              style={pillStyle(tab === t.key)}
             >
               {t.label}
             </button>
           ))}
+          <select
+            aria-label="More tabs"
+            value={MORE_TABS.some((t) => t.key === tab) ? tab : ""}
+            onChange={(e) => e.target.value && setTab(e.target.value as AdminTab)}
+            style={{
+              ...pillStyle(MORE_TABS.some((t) => t.key === tab)),
+              appearance: "auto",
+              paddingRight: 12,
+            }}
+          >
+            <option value="" disabled>
+              More &#9662;
+            </option>
+            {MORE_TABS.map((t) => (
+              <option key={t.key} value={t.key}>
+                {t.label}
+              </option>
+            ))}
+          </select>
         </nav>
 
-        {token && tab === "overview" && <OverviewTab token={token} />}
+        {token && tab === "growth" && (
+          <GrowthTab token={token} overview={overview} />
+        )}
+        {token && tab === "overview" && (
+          <OverviewTab token={token} initial={overview} />
+        )}
         {token && tab === "users" && <UsersTab token={token} />}
         {token && tab === "retention" && <RetentionTab token={token} />}
         {token && tab === "seo" && <SeoTab token={token} />}

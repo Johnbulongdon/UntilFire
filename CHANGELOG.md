@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07 — Admin: Growth tab (website)
+
+- New default admin tab "Growth": plain tables of unique people per funnel step (this period vs the previous one, 7/30/90 days), by day, by source, and money/users with the $3,000 MRR goal. Team (PostHog cohort 582135) and bots are removed. Needs `POSTHOG_PERSONAL_API_KEY` and `POSTHOG_PROJECT_ID` (optional `POSTHOG_HOST`); without them the tab says so. Admin tabs: Growth, Users, Retention, SEO, Emails, Journeys, and a "More" menu for the rest; the access check no longer makes Overview load twice.
+
 ## 2026-12-07 — Save my sky: share the free days as a picture (website)
 
 - Your sky has a "Save my sky" button (only with 1 to 365 free days). It makes a 1080 x 1350 picture: gold star per free day, galaxy band, Bean, "My money already pays for N days of every year." and "Find yours at untilfire.com". On phones it opens the share sheet with the picture; elsewhere it downloads. Link: `/?source=share-sky`. The picture shows days only, never money.

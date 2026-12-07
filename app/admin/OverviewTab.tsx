@@ -12,16 +12,23 @@ interface Overview {
   feedbackCount: number;
 }
 
-export default function OverviewTab({ token }: { token: string }) {
-  const [data, setData] = useState<Overview | null>(null);
+export default function OverviewTab({
+  token,
+  initial,
+}: {
+  token: string;
+  initial?: Overview | null;
+}) {
+  const [data, setData] = useState<Overview | null>(initial ?? null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initial) return;
     fetch("/api/admin/overview", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((d) => (d.error ? setError(d.error) : setData(d)))
       .catch(() => setError("Failed to load"));
-  }, [token]);
+  }, [token, initial]);
 
   if (error) return <p style={{ color: "#DC2626" }}>{error}</p>;
   if (!data) return <p style={{ color: "var(--uf-ink-2)" }}>Loading&hellip;</p>;
