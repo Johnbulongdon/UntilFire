@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FunnelChart, LineChart, MrrBar, SERIES_COLORS, SourceChart } from "./GrowthCharts";
 
 export interface AdminOverview {
   totalUsers: number;
@@ -183,6 +184,20 @@ export default function GrowthTab({
       {data?.configured && !data.error && !loading && (
         <>
           <H2>1. Funnel</H2>
+          <FunnelChart
+            worstKey={worstKey}
+            rows={funnel.map((s, i) => {
+              const prev =
+                i === 0 ? null : funnel.slice(0, i).reverse().find((p) => p.key !== "guest") ?? null;
+              return {
+                key: s.key,
+                label: s.label,
+                current: s.current,
+                previous: s.previous,
+                rateText: i === 0 || s.key === "guest" || !prev ? null : pct(s.current, prev.current),
+              };
+            })}
+          />
           <Table
             head={[
               "Step",
@@ -224,6 +239,24 @@ export default function GrowthTab({
           </p>
 
           <H2>2. By day</H2>
+          <LineChart
+            title="Visitors, calculator starts and results per day"
+            days={(data.byDay ?? []).map((r) => r.day)}
+            series={[
+              { name: "Visitors", ...SERIES_COLORS.visitors, values: (data.byDay ?? []).map((r) => r.visited) },
+              { name: "Calc starts", ...SERIES_COLORS.calc, values: (data.byDay ?? []).map((r) => r.calc) },
+              { name: "Results", ...SERIES_COLORS.result, values: (data.byDay ?? []).map((r) => r.result) },
+            ]}
+          />
+          <LineChart
+            title="Sign-ups per day (own scale, small numbers)"
+            height={110}
+            labelPoints
+            days={(data.byDay ?? []).map((r) => r.day)}
+            series={[
+              { name: "Sign-ups", color: "var(--uf-chart-1)", marker: "circle", values: (data.byDay ?? []).map((r) => r.signup) },
+            ]}
+          />
           <Table
             head={["Day", "Visitors", "Calc starts", "Results", "Sign-ups", "Sky shares"]}
           >
@@ -240,6 +273,7 @@ export default function GrowthTab({
           </Table>
 
           <H2>3. By source</H2>
+          <SourceChart rows={data.bySource ?? []} />
           <Table
             head={["Source", "Visitors", "Results", "Sign-ups", "Sign-up rate"]}
           >
@@ -261,6 +295,7 @@ export default function GrowthTab({
       )}
 
       <H2>4. Money and users</H2>
+      {overview && <MrrBar mrr={overview.mrr} goal={MRR_GOAL} />}
       {overview ? (
         <Table
           head={[
