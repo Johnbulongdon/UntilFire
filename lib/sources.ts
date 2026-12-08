@@ -24,6 +24,10 @@ export const SOURCES = {
     label: 'IRS, Topic no. 557: Additional tax on early distributions from traditional and Roth IRAs',
     href: 'https://www.irs.gov/taxtopics/tc557',
   },
+  irsBrackets: {
+    label: 'IRS, Federal income tax rates and brackets',
+    href: 'https://www.irs.gov/filing/federal-income-tax-rates-and-brackets',
+  },
   ssaClaimingAge: {
     label: 'US Social Security Administration, Effects of early or delayed retirement on benefits',
     href: 'https://www.ssa.gov/benefits/retirement/planner/agereduction.html',

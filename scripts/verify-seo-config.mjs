@@ -18,6 +18,7 @@ const filesToCheck = [
   'app/calculators/coast-fire/page.tsx',
   'app/calculators/4-percent-rule/page.tsx',
   'app/retire-at/[age]/page.tsx',
+  'app/fire-calculator/salary/[amount]/page.tsx',
   'app/learn/page.tsx',
   'app/learn/articles/page.tsx',
   'app/learn/topics/page.tsx',
