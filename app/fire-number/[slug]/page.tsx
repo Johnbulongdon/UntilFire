@@ -15,6 +15,8 @@ import CityLocationExplorer from '@/app/components/CityLocationExplorer'
 import { formatMoney } from "@/lib/money";
 import { fireNumberTitle } from '@/lib/seo'
 import { seoRobots } from '@/lib/seo-noindex'
+import PlanByLinks from '@/app/components/PlanByLinks'
+import { planLinksForPlace } from '@/lib/plan-links'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -398,6 +400,9 @@ function CuratedCityFireNumberPage({ page }: { page: CityLandingPage }) {
           </section>
             </div>
           </details>
+          <div style={{ marginTop: 40 }}>
+            <PlanByLinks groups={planLinksForPlace(page.city.col)} />
+          </div>
         </div>
       </main>
 
@@ -538,7 +543,6 @@ function GenericCityFireNumberPage({ data }: { data: City }) {
     <>
       <div className="city-guide-root">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         .city-guide-root *, .city-guide-root *::before, .city-guide-root *::after { box-sizing: border-box; }
 
         .city-guide-root a { color: inherit; }
@@ -864,6 +868,10 @@ function GenericCityFireNumberPage({ data }: { data: City }) {
 
           </div>
         </details>
+
+        <div style={{ marginTop: 40 }}>
+          <PlanByLinks groups={planLinksForPlace(data.col)} />
+        </div>
       </div>
 
       </div>

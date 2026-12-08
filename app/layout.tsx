@@ -56,6 +56,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={interThin.variable} suppressHydrationWarning>
       <head>
+        {/* The two weights nearly every page paints first (body 400, headings 700): fetched with the HTML instead of after the CSS, so text is not painted in a fallback font first. */}
+        <link rel="preload" href="/fonts/inter/Inter_400Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/inter/Inter_700Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* Theme, decided before first paint so there is no flash.
 
             Warm cream is the default for everyone, including visitors whose

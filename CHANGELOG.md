@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08 — SEO clean-up: Plan-by links, share images, faster fonts (website)
+
+- One shared "Plan by age, salary or place" block (`app/components/PlanByLinks.tsx`, link sets in `lib/plan-links.ts`) on `/retire-at/*` (two salaries + top cities), salary pages (all four retire-at pages + top cities) and city and state pages (nearest salary page + `/retire-at/45` and `/50`). Nearest salary = the salary page whose spending at 30% saved is closest to the place's yearly cost. Top cities are Seattle, Philadelphia, Cincinnati, Tucson, NYC (GSC impressions) and drop out automatically if hidden by `lib/seo-noindex.ts`. `npm run test:plan-links`.
+- `/fire-number` hub no longer links to hidden (noindex) cities, countries or regions; they stay reachable from state pages.
+- Own share images: `/api/og/retire-at/{age}` ("Retire at 45: $1.5M") and `/api/og/salary/{amount}` ("$60k salary, FIRE in ~15 years"), set as og:image and twitter:image.
+- Sitemap `lastModified` for retire-at and salary pages (`RETIRE_AT_UPDATED_AT`, `SALARY_UPDATED_AT`).
+- Speed: removed the render-blocking Google Fonts `@import` from the eight `/fire-number` page types (Inter is already self-hosted); Inter now ships as Latin WOFF2 (about 60 KB a weight instead of 340 KB TTF, TTF kept as fallback) and the 400 and 700 weights are preloaded.
+
 ## 2026-12-08 — FIRE number by salary pages and a plain embeddable calculator (website)
 
 - New `/fire-calculator/salary/{40k,50k,60k,75k,80k,100k,120k,150k}`: "How much do I need to retire early on a $60,000 salary?" with a table by savings rate (10/20/30/50%) of spending, FIRE number and years to FIRE from $0, a live calculator, 4 FAQs with FAQPage JSON-LD, byline, Sources (adds IRS tax brackets) and links to neighbouring salaries, `/retire-at`, Coast FIRE and the 4% rule. Titles are "FIRE Number on a $60k Salary: $628k–$1.1M & Years to FIRE (2026)". Take-home uses `calcTakeHome` (2025 US federal brackets, single, standard deduction, FICA, no state tax). Years depend only on the savings rate, and the page says so. Logic in `lib/salary-fire.ts`; `npm run test:salary`.

@@ -7,6 +7,8 @@ import { cityPagePath } from "@/lib/city-pages";
 import { getRegionForState } from '@/lib/regions'
 import Flag from '@/app/components/Flag'
 import { seoRobots } from '@/lib/seo-noindex'
+import PlanByLinks from '@/app/components/PlanByLinks'
+import { planLinksForPlace } from '@/lib/plan-links'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -60,7 +62,6 @@ export default async function StateFireNumberPage({ params }: Props) {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; }
         body { background: var(--uf-surface); color: var(--uf-ink); font-family: 'Inter', sans-serif; margin: 0; }
         a { color: inherit; }
@@ -153,6 +154,8 @@ export default async function StateFireNumberPage({ params }: Props) {
             ))}
           </div>
         </section>
+
+        <PlanByLinks groups={planLinksForPlace(page.avgCityColAccross)} />
 
         {/* Bottom CTA */}
         <div style={{ background: 'linear-gradient(135deg, var(--uf-green-900) 0%, var(--uf-green-700) 100%)', borderRadius: 16, padding: '32px 36px', textAlign: 'center' }}>

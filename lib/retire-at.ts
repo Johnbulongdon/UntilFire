@@ -11,6 +11,9 @@
 import { fireNumber } from './fire-number.ts'
 import { REAL_RETURN } from './fire/strategies/traditional.ts'
 
+/** When these pages' content last changed (YYYY-MM-DD). Byline, JSON-LD and the sitemap read it; update with substantive edits. */
+export const RETIRE_AT_UPDATED_AT = '2026-12-08'
+
 export const RETIRE_AT_AGES = [40, 45, 50, 55] as const
 export type RetireAtAge = (typeof RETIRE_AT_AGES)[number]
 

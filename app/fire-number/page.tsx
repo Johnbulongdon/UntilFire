@@ -6,6 +6,7 @@ import { CITIES, STATE_TAX, isUS, US_CITY_COST_DATA_UPDATED } from "@/lib/fire-d
 import { formatMoney } from "@/lib/money";
 import { countriesByCost } from "@/lib/country-pages";
 import { cityPagePath } from "@/lib/city-pages";
+import { isSeoNoindex } from "@/lib/seo-noindex";
 import { STATE_NAMES } from "@/lib/state-pages";
 import Flag from "@/app/components/Flag";
 import { DEFAULT_OG_IMAGE } from "@/lib/site"
@@ -50,7 +51,9 @@ export const metadata: Metadata = {
   },
 };
 
-const byState = US_CITIES.reduce<Record<string, typeof US_CITIES>>((acc, city) => {
+// Hidden (noindex) cities stay reachable from their state page; the hub only
+// links to pages that are in the index (D-158).
+const byState = US_CITIES.filter((city) => !isSeoNoindex(cityPagePath(city.key))).reduce<Record<string, typeof US_CITIES>>((acc, city) => {
   const stateName = STATE_NAMES[city.state] ?? city.state.toUpperCase();
   if (!acc[stateName]) acc[stateName] = [];
   acc[stateName].push(city);
@@ -63,7 +66,6 @@ export default function FireNumberHubPage() {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; }
         body { background: var(--uf-surface); color: var(--uf-ink); font-family: 'Inter', sans-serif; margin: 0; }
         a { color: inherit; }
@@ -144,7 +146,7 @@ export default function FireNumberHubPage() {
             which is why it can move a freedom date by years.
           </p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
-            {countriesByCost().map((c) => (
+            {countriesByCost().filter((c) => !isSeoNoindex(`/fire-number/countries/${c.slug}`)).map((c) => (
               <Link
                 key={c.slug}
                 href={`/fire-number/countries/${c.slug}`}
@@ -181,7 +183,7 @@ export default function FireNumberHubPage() {
               { slug: "southwest", name: "Southwest", desc: "TX, OK, NM, AZ" },
               { slug: "mountain-west", name: "Mountain West", desc: "CO, WY, MT, ID, UT, NV" },
               { slug: "west-coast", name: "West Coast", desc: "CA, OR, WA, AK, HI" },
-            ].map((r) => (
+            ].filter((r) => !isSeoNoindex(`/fire-number/regions/${r.slug}`)).map((r) => (
               <Link
                 key={r.slug}
                 href={`/fire-number/regions/${r.slug}`}
