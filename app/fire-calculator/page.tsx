@@ -8,6 +8,8 @@ import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
 import { formatMoney } from '@/lib/money'
 import Byline, { Sources } from '@/app/components/Byline'
 import QuickFireStart from './QuickFireStart'
+import EmbedSnippet from './EmbedSnippet'
+import { salaryPages } from '@/lib/salary-fire'
 import { authorSchema } from '@/lib/author'
 import { FOUR_PERCENT_RULE_SOURCES } from '@/lib/sources'
 
@@ -305,6 +307,16 @@ export default function FireCalculatorLandingPage() {
             ))}
           </section>
 
+          <section style={{ margin: '0 0 24px', textAlign: 'center', color: 'var(--uf-ink-2)', fontSize: 15, lineHeight: 1.8 }}>
+            <strong style={{ color: 'var(--uf-ink)' }}>FIRE number by salary:</strong>{' '}
+            {salaryPages.map((p, i) => (
+              <span key={p.slug}>
+                {i > 0 && ' · '}
+                <Link href={`/fire-calculator/salary/${p.slug}`} style={{ color: 'var(--uf-green)', textDecoration: 'none', fontWeight: 800 }}>{p.label}</Link>
+              </span>
+            ))}
+          </section>
+
           <section style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 22, padding: '30px 26px' }}>
             <h2 style={{ margin: '0 0 18px', fontSize: 30, color: 'var(--uf-green-900)', letterSpacing: '-0.03em' }}>FIRE calculator FAQ</h2>
             <div style={{ display: 'grid', gap: 16 }}>
@@ -326,6 +338,7 @@ export default function FireCalculatorLandingPage() {
               Start free
             </Link>
           </section>
+          <div style={{ marginTop: 24 }}><EmbedSnippet /></div>
           <Sources keys={FOUR_PERCENT_RULE_SOURCES} />
         </div>
       </main>

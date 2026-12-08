@@ -6,6 +6,9 @@ import { formatMoney } from "@/lib/money";
 import { REFERRED_TRIAL_LABEL } from "@/lib/pricing";
 import { Slider } from "@/components/ui";
 
+/** A normal, followed link to the calculator's home page: the credit for hosting it. */
+const POWERED_BY_URL = "https://www.untilfire.com/fire-calculator";
+
 const compact = (v: number) => formatMoney(v, { style: "compact" });
 
 /**
@@ -53,7 +56,7 @@ export default function EmbedCalculator({ code }: { code: string | null }) {
         <div className="uf-t-small" style={{ display: "flex", justifyContent: "space-between", gap: "var(--uf-s2)", marginTop: "var(--uf-s2)", color: "var(--uf-ink-3)" }}>
           <span style={{ fontWeight: 700, color: "var(--uf-ink-2)" }}>{code ? `Pro ${REFERRED_TRIAL_LABEL}` : "Free, no sign-up"}</span>
           <span>
-            <a href={out} target="_blank" rel="noopener" style={{ color: "var(--uf-ink-3)" }}>by UntilFire</a>
+            <a href={POWERED_BY_URL} target="_blank" rel="noopener" style={{ color: "var(--uf-ink-3)" }}>Powered by UntilFire FIRE calculator</a>
             {" · "}
             <abbr title="Estimate, not advice: 25× yearly spending, grown at the long-run US stock return after inflation." style={{ textDecoration: "none", cursor: "help" }}>estimate</abbr>
           </span>

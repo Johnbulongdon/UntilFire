@@ -6,9 +6,10 @@ export function middleware(request: NextRequest) {
   // to the host in NEXT_PUBLIC_SENTRY_DSN. A fetch allow-list that named only
   // that host would block PostHog, Supabase and Stripe.
   response.headers.set("X-Content-Type-Options", "nosniff");
-  // The creator calculator (/embed/<code>, D-27) is made to sit inside other
+  // The calculator (/embed and /embed/<code>, D-27) is made to sit inside other
   // people's pages; everything else stays unframeable.
-  if (request.nextUrl.pathname.startsWith("/embed/")) {
+  const { pathname } = request.nextUrl;
+  if (pathname === "/embed" || pathname.startsWith("/embed/")) {
     response.headers.set("Content-Security-Policy", "frame-ancestors *");
   } else {
     response.headers.set("X-Frame-Options", "DENY");

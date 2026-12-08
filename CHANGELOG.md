@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08 — FIRE number by salary pages and a plain embeddable calculator (website)
+
+- New `/fire-calculator/salary/{40k,50k,60k,75k,80k,100k,120k,150k}`: "How much do I need to retire early on a $60,000 salary?" with a table by savings rate (10/20/30/50%) of spending, FIRE number and years to FIRE from $0, a live calculator, 4 FAQs with FAQPage JSON-LD, byline, Sources (adds IRS tax brackets) and links to neighbouring salaries, `/retire-at`, Coast FIRE and the 4% rule. Titles are "FIRE Number on a $60k Salary: $628k–$1.1M & Years to FIRE (2026)". Take-home uses `calcTakeHome` (2025 US federal brackets, single, standard deduction, FICA, no state tax). Years depend only on the savings rate, and the page says so. Logic in `lib/salary-fire.ts`; `npm run test:salary`.
+- Pages are in the sitemap and linked from `/fire-calculator` and `/calculators`.
+- `/embed` (no creator code) is a noindex, iframe-able copy of the calculator; `middleware.ts` allows framing for `/embed` and `/embed/*` only. The embed shows a followed "Powered by UntilFire FIRE calculator" link to `/fire-calculator`. `/fire-calculator` ends with "Add this calculator to your site" (iframe snippet and copy button). `verify-referrals` updated for the new path and link.
+
 ## 2026-12-07 — AEO groundwork: llms.txt, test prompts, source citations (website)
 
 - New `public/llms.txt` (llmstxt.org format) listing the calculators, FIRE-number hubs, retire-at pages, comparisons, Learn and company pages; only routes that exist in the sitemap.

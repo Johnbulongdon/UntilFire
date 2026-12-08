@@ -220,9 +220,9 @@ const mw = read('middleware.ts');
   const holdsSql = read('supabase/migrations/0045_referral_removal_and_holds.sql');
   check('code holds are service-role only', holdsSql.includes('ALTER TABLE referral_code_holds ENABLE ROW LEVEL SECURITY;') && !/CREATE POLICY/i.test(holdsSql));
 }
-check('only /embed/ can be framed; everything else stays DENY', mw.includes('pathname.startsWith("/embed/")') && mw.includes('"frame-ancestors *"') && mw.includes('"X-Frame-Options", "DENY"'));
+check('only /embed/ can be framed; everything else stays DENY', mw.includes('pathname === "/embed" || pathname.startsWith("/embed/")') && mw.includes('"frame-ancestors *"') && mw.includes('"X-Frame-Options", "DENY"'));
 const embed = read('app/embed/[code]/EmbedCalculator.tsx');
-check('every link out of the embed goes through the creator link', embed.includes('`https://www.untilfire.com/r/${code}`') && !/href="https:\/\/www\.untilfire\.com\/(?!r\/)/.test(embed));
+check('every link out of the embed goes through the creator link', embed.includes('`https://www.untilfire.com/r/${code}`') && !/href="https:\/\/www\.untilfire\.com\/(?!r\/)/.test(embed) && embed.includes('POWERED_BY_URL = "https://www.untilfire.com/fire-calculator"'));
 const invite = read('app/invite/CreatorArea.tsx');
 check('the snippet links back through /r/ in plain HTML', invite.includes('<a href="https://www.untilfire.com/r/${code}">'));
 
