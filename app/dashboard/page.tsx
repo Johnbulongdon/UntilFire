@@ -67,6 +67,7 @@ import BudgetSetupModal from "./BudgetSetupModal";
 import StarterBudgetCard from "./StarterBudgetCard";
 import { starterBudget, usualByCategory } from "@/lib/starter-budget";
 import ReportsTab from "./ReportsTab";
+import CardAdvice from "./CardAdvice";
 import OffersTab from "./OffersTab";
 import AccountSetupTab, { PendingAccountSetup } from "./AccountSetupTab";
 import ProfileTab from "./ProfileTab";
@@ -1777,6 +1778,7 @@ function DashTab({ userId, income, expenses, k401, rothIRA, taxable, cashSavings
           onOpenPlan={() => onTabChange?.("contributions")}
           story={story}
           onOpenStory={() => setStoryOpen(true)}
+          onOpenCards={() => onTabChange?.("reports")}
         />
         {storyOpen && story && (
           <MonthStory story={story} free={free} fmt={(n) => fmtMoney(n)} onClose={() => setStoryOpen(false)}
@@ -6919,6 +6921,13 @@ export default function Dashboard() {
             )}
             {tab === "citizenship" && (TAX_ESTIMATES_AVAILABLE ? <CitizenshipTab onOpenExpat={() => openDashboardTab("expat-fire")} /> : <div className="uf-card" style={{ padding: 24 }}>Passport tax comparisons are unavailable while we test them.</div>)}
             {tab === "reports" && <PageSky overlap={false} label="Insights" eyebrow="Spent this month" big={fmt(actualExpenses, defaultCurrency, rates)} sub="How your spending is changing" />}
+            {tab === "reports" && userId && (
+              <div style={{ marginBottom: 24 }}>
+                <CardAdvice userId={userId} toUsd={(n, c) => toUSD(n, c, rates)}
+                  money={(n) => formatUSDInCurrency(n, defaultCurrency, rates, n < 10 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : undefined)}
+                  onOpenCards={() => openDashboardTab("profile")} onOpenTransactions={openTransactions} />
+              </div>
+            )}
             {tab === "reports" && <ReportsTab onOpenTransactions={openTransactions} displayCurrency={defaultCurrency} displayRates={rates} targetMultiple={planFacts.targetPerDollar}
               freedomShift={freedomShift} budgets={Object.fromEntries(Object.entries(expenses as Record<string, number>).map(([k, v]) => [k, defaultCurrency === "USD" ? v : v / (rates[defaultCurrency] || 1)]))} />}
             {tab === "offers" && <OffersTab check={moneyCheck} money={(n) => fmt(n, defaultCurrency, rates, true)} retirementWord={usTaxHome ? "Retirement accounts" : "Pension"} onLinkBank={() => openDashboardTab("assets")} />}

@@ -555,6 +555,15 @@ tools get used. Counts and enums only; no amounts, merchants or dates.
   save, the on/off switch or the delete succeeds. No properties beyond the version.
 - Never card names, rates or linked accounts.
 
+### `funnel_card_advice_viewed`, `funnel_card_tip_opened`
+
+- **Where**: `app/dashboard/CardAdvice.tsx` (Money > Insights, "Use the right
+  card") and the Today item in `app/dashboard/TodayStrip.tsx`.
+- `funnel_card_advice_viewed`: once per Insights visit when the section loads.
+  `state` (`ready`, `no_cards`, `no_data`), `missed_any` (more than $0.50 missed).
+- `funnel_card_tip_opened`: "Show me" on the Today item. No properties beyond the version.
+- Never card names, rates, categories or amounts.
+
 ### Explore (D-58)
 
 - **Where**: `app/explore/ExploreClient.tsx`, one call site each.

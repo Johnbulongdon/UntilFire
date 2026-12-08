@@ -71,6 +71,9 @@ export const FunnelEvents = {
   CARD_ADDED: 'funnel_card_added',
   CARD_TOGGLED: 'funnel_card_toggled',
   CARD_DELETED: 'funnel_card_deleted',
+  // Money > Insights > Use the right card, and its Today item (card helper step 3). A state or a tap, never names or amounts.
+  CARD_ADVICE_VIEWED: 'funnel_card_advice_viewed',
+  CARD_TIP_OPENED: 'funnel_card_tip_opened',
   EXPLORE_VIEWED: 'funnel_explore_viewed',
   EXPLORE_CITY_OPENED: 'funnel_explore_city_opened',
   EXPLORE_MODE_CHANGED: 'funnel_explore_mode_changed',
@@ -327,6 +330,8 @@ export interface DataExportedProperties extends BaseFunnelProperties {
   file: 'transactions_csv' | 'everything_json';
   ok: boolean;
 }
+
+export interface CardAdviceViewedProperties extends BaseFunnelProperties { state: 'ready' | 'no_cards' | 'no_data'; missed_any: boolean }
 
 /** Explore (D-58). No city names or amounts: what was used, not what was looked at. */
 export interface ExploreViewedProperties extends BaseFunnelProperties { has_plan: boolean }

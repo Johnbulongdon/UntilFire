@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 
+import { biggestMiss, cardTipText, hasEnoughHistory, monthKey, monthlyMissed, toRewardCards } from "../lib/card-advice.ts";
+import { webTodayItems } from "../lib/today-web.ts";
 import { bestCardFor, monthSummary, rateFor, rewardCategory, yearlyMissed, type RewardCard, type RewardTx } from "../lib/card-rewards.ts";
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
@@ -87,5 +89,56 @@ near(monthSummary([], [flat]).totalMissed, 0);
 near(yearlyMissed([10, 20, 30]), 240);
 near(yearlyMissed([30]), 360);
 near(yearlyMissed([]), 0);
+
+// ── Step 3: Insights and Today helpers ──
+const now = new Date(2026, 11, 8); // 8 Dec 2026
+assert.equal(monthKey(now, 1), "2026-11");
+assert.equal(monthKey(new Date(2026, 0, 15), 1), "2025-12");
+
+// The account uuid resolves to the plaid account id; an unlinked card has none.
+const resolved = toRewardCards(
+  [
+    { id: "u1", nickname: "Flat", custom_base_rate: 2, custom_category_rates: null, account_id: "uuid-1", is_on: true },
+    { id: "u2", nickname: null, custom_base_rate: 1, custom_category_rates: { gas: 3 }, account_id: null, is_on: true },
+  ],
+  [{ id: "uuid-1", plaid_account_id: "plaid-1" }],
+);
+assert.equal(resolved[0].accountId, "plaid-1");
+assert.equal(resolved[1].accountId, null);
+assert.equal(resolved[1].name, "Your card");
+
+const gtx = (date: string, amount: number, sub: string, acct: string): RewardTx =>
+  ({ date, amount, refund_amount: 0, transaction_type: "expense", category: "food", sub_category: sub, plaid_account_id: acct });
+const hist = [
+  gtx("2026-11-05", 400, "Groceries", "acc-flat"), // flat earns 8, food would earn 16: missed 8
+  gtx("2026-10-05", 100, "Groceries", "acc-food"), // used the best: missed 0
+  gtx("2026-12-02", 999, "Groceries", "acc-flat"), // this month is not a full month
+];
+const months = monthlyMissed(hist, [flat, food], now, 3);
+assert.deepEqual(months.map((m) => m.month), ["2026-11", "2026-10", "2026-09"]);
+near(months[0].missed, 8);
+near(months[1].missed, 0);
+near(months[2].missed, 0);
+
+// Today: only above 5 dollars, naming the card and the category with the biggest miss.
+const tip = biggestMiss(monthSummary(hist.slice(0, 1), [flat, food]), [flat, food]);
+assert.equal(tip?.category, "groceries");
+assert.equal(tip?.cardName, "Food");
+assert.equal(biggestMiss(monthSummary([gtx("2026-11-05", 100, "Groceries", "acc-flat")], [flat, food]), [flat, food]), null); // missed 2
+assert.equal(biggestMiss(monthSummary([], [flat, food]), [flat, food]), null);
+assert.equal(cardTipText(tip!, (n) => `$${Math.round(n)}`).title, "Use Food for groceries");
+assert.equal(cardTipText(tip!, (n) => `$${Math.round(n)}`).body, "You missed $8 last month.");
+
+// Enough history: 30 days of expenses or more.
+assert.equal(hasEnoughHistory("2026-11-08", now), true);
+assert.equal(hasEnoughHistory("2026-11-09", now), false);
+assert.equal(hasEnoughHistory(null, now), false);
+
+// The Today item shows once a month: an ack for that month removes it.
+const at = new Date(2026, 11, 8, 12);
+const todayCard = { month: "2026-11", tip: tip! };
+const todayWith = (acks: string[]) => webTodayItems({ rows: [], bills: [], progress: { done: [], acks }, card: todayCard, now: at }).items;
+assert.equal(todayWith([]).filter((i) => i.kind === "card").length, 1);
+assert.equal(todayWith(["card:2026-11"]).filter((i) => i.kind === "card").length, 0);
 
 console.log("card rewards ok");

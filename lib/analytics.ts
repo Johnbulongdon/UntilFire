@@ -44,6 +44,7 @@ import {
   type TxViewChangedProperties,
   type TxReviewOpenedProperties,
   type TxFlagResolvedProperties,
+  type CardAdviceViewedProperties,
   type DataExportedProperties,
   type ExploreViewedProperties,
   type FreedomReportExportedProperties,
@@ -454,6 +455,17 @@ export function trackDataExported(input: { file: 'transactions_csv' | 'everythin
 export function trackCardAction(action: 'added' | 'toggled' | 'deleted') {
   const event = action === 'added' ? FunnelEvents.CARD_ADDED : action === 'toggled' ? FunnelEvents.CARD_TOGGLED : FunnelEvents.CARD_DELETED;
   capture(event, withVersion({}));
+}
+
+/** Insights > Use the right card was shown: which state, and whether any money was missed. */
+export function trackCardAdviceViewed(input: { state: CardAdviceViewedProperties['state']; missedAny: boolean }) {
+  const props: CardAdviceViewedProperties = withVersion({ state: input.state, missed_any: input.missedAny });
+  capture(FunnelEvents.CARD_ADVICE_VIEWED, props);
+}
+
+/** The Today card was tapped through to Insights. */
+export function trackCardTipOpened() {
+  capture(FunnelEvents.CARD_TIP_OPENED, withVersion({}));
 }
 
 /** The one-page plan saved as a PDF (D-60). Never the plan's numbers. */
