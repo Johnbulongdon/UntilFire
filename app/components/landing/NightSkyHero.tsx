@@ -196,7 +196,7 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
           {!onGoal && <div className="ns-cta"><button type="button" className="ns-pill ns-big" onClick={onStart}>Light up my real sky →</button><small>2 minutes</small></div>}
         </div>
       </div>
-      <div className="ns-hint" ref={hintRef} aria-hidden="true">Move Bean over the sky</div>
+      <div className="ns-hint" ref={hintRef} aria-hidden="true">Move your firefly over the sky</div>
     </header>
   );
 }
