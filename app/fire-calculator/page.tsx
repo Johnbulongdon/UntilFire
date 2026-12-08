@@ -221,7 +221,7 @@ export default function FireCalculatorLandingPage() {
                   <li>Coast FIRE and next-move context</li>
                 </ul>
               </div>
-              <p style={{ margin: '26px 0 0', color: 'rgba(255,255,255,0.76)', fontSize: 14, lineHeight: 1.7 }}>
+              <p style={{ margin: '26px 0 0', color: 'inherit', opacity: 0.8, fontSize: 14, lineHeight: 1.7 }}>
                 Free, no login required to start. Use the full calculator for the emotional “freedom date,” or the focused tools below for specific FIRE math.
               </p>
             </aside>
