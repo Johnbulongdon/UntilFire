@@ -50,7 +50,10 @@ const q = (events: readonly string[]) =>
 const REAL_PEOPLE = `
   person_id NOT IN COHORT ${INTERNAL_COHORT_ID}
   AND NOT match(coalesce(properties.$raw_user_agent, ''), '(?i)bot|crawl|spider|headless|lighthouse|preview|monitor')
-  AND NOT match(coalesce(properties.$browser, ''), '(?i)bot|crawl|spider|headless')`;
+  AND NOT match(coalesce(properties.$browser, ''), '(?i)bot|crawl|spider|headless')
+  AND coalesce(properties.$os, '') != 'Linux'
+  AND properties.$geoip_city_name IS NOT NULL
+  AND properties.$geoip_city_name NOT IN ('Council Bluffs', 'The Dalles', 'Boardman', 'Ashburn', 'Santa Clara')`;
 
 async function hogql(query: string, name: string): Promise<unknown[][]> {
   const res = await fetch(
