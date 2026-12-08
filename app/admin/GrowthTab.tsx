@@ -199,7 +199,7 @@ export default function GrowthTab({
           ))}
         </div>
         <span style={note}>
-          Unique people. Team (PostHog cohort 582135) and bots removed. Funnel compares the last {days} days with the {days} days before.
+          Unique people. Team (PostHog cohort 582135), bots and data-centre visits (Linux, unknown city, Google cloud cities) removed. Funnel compares the last {days} days with the {days} days before.
         </span>
       </div>
 
