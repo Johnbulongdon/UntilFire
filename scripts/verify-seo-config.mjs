@@ -225,5 +225,20 @@ const learnArticleSource = read('app/learn/[slug]/page.tsx');
 assert.match(learnArticleSource, /Last updated <time dateTime=\{article\.updatedAt\}>/, 'Guides should show a Last updated date from updatedAt');
 assert.doesNotMatch(learnArticleSource, /updatedAt\s*\?\?\s*new Date|lastUpdated:\s*new Date/, 'Guide dates must not move at build or request time');
 
+const og = (f) => fs.readFileSync(f, 'utf8');
+for (const [route, page] of [['app/api/og/retire-at/[age]/route.tsx', 'app/retire-at/[age]/page.tsx'], ['app/api/og/salary/[amount]/route.tsx', 'app/fire-calculator/salary/[amount]/page.tsx']]) {
+  assert.ok(fs.existsSync(route), `${route} should exist`);
+  assert.match(og(route), /width: 1200, height: 630/, `${route} should render a 1200x630 card`);
+  assert.match(og(page), /images: \[\{ url: ogImage, width: 1200, height: 630/, `${page} should list its own og:image`);
+  assert.match(og(page), /twitter: \{ images: \[ogImage\]/, `${page} should list its own twitter:image`);
+  assert.match(og(page), /<PlanByLinks /, `${page} should render the shared Plan by link block`);
+}
+for (const page of ['app/fire-number/[slug]/page.tsx', 'app/fire-number/states/[slug]/page.tsx']) {
+  assert.match(og(page), /<PlanByLinks /, `${page} should render the shared Plan by link block`);
+}
+assert.match(sitemapSource, /lastModified: new Date\(RETIRE_AT_UPDATED_AT\)/, 'retire-at sitemap entries should carry lastModified');
+assert.match(sitemapSource, /lastModified: new Date\(SALARY_UPDATED_AT\)/, 'salary sitemap entries should carry lastModified');
+assert.match(og('app/fire-number/page.tsx'), /isSeoNoindex\(cityPagePath\(city\.key\)\)/, 'the /fire-number hub should not link to hidden city pages');
+
 console.log('SEO config checks passed');
 

@@ -4,17 +4,17 @@ import { notFound } from 'next/navigation'
 import Byline, { Sources } from '@/app/components/Byline'
 import { authorSchema } from '@/lib/author'
 import { FOUR_PERCENT_RULE_SOURCES, type SourceKey } from '@/lib/sources'
-import { DEFAULT_OG_IMAGE, siteUrl } from '@/lib/site'
+import PlanByLinks from '@/app/components/PlanByLinks'
+import { planLinksForSalary } from '@/lib/plan-links'
+import { siteUrl } from '@/lib/site'
 import { formatDuration, formatMoney } from '@/lib/money'
 import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
-import { retireAtPages } from '@/lib/retire-at'
-import { SAVINGS_RATES, TAX_YEAR, getSalaryPage, salaryPages } from '@/lib/salary-fire'
+import { SALARY_UPDATED_AT, SAVINGS_RATES, TAX_YEAR, getSalaryPage, salaryPages } from '@/lib/salary-fire'
 import SalaryCalculator from './SalaryCalculator'
 
 const SALARY_SOURCES: SourceKey[] = [...FOUR_PERCENT_RULE_SOURCES, 'irsBrackets']
 
-/** When these pages' content last changed (YYYY-MM-DD). Update with substantive edits. */
-const UPDATED_AT = '2026-12-08'
+const UPDATED_AT = SALARY_UPDATED_AT
 
 export const dynamicParams = false
 
@@ -26,20 +26,21 @@ export async function generateMetadata({ params }: { params: Promise<{ amount: s
   const page = getSalaryPage((await params).amount)
   if (!page) return {}
   const url = siteUrl(`/fire-calculator/salary/${page.slug}`)
+  const ogImage = siteUrl(`/api/og/salary/${page.slug}`)
   const shortDescription = `The FIRE number and years to retire early on a ${page.label} salary, by savings rate.`
   return {
     title: page.title,
     description: page.description,
     alternates: { canonical: url },
     openGraph: {
-      images: [DEFAULT_OG_IMAGE],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `FIRE number and years to FIRE on a ${page.label} salary` }],
       title: page.title,
       description: shortDescription,
       url,
       siteName: 'UntilFire',
       type: 'website',
     },
-    twitter: { images: [DEFAULT_OG_IMAGE.url], card: 'summary_large_image', title: page.title, description: shortDescription },
+    twitter: { images: [ogImage], card: 'summary_large_image', title: page.title, description: shortDescription },
   }
 }
 
@@ -170,6 +171,8 @@ export default async function SalaryFirePage({ params }: { params: Promise<{ amo
             ))}
           </article>
 
+          <PlanByLinks groups={planLinksForSalary()} />
+
           <nav aria-label="Related pages" className="uf-t-body" style={{ color: 'var(--uf-ink-2)', lineHeight: 1.9 }}>
             <strong style={{ color: 'var(--uf-ink)' }}>Nearby salaries:</strong>{' '}
             {neighbours.map((p, i) => (
@@ -184,14 +187,6 @@ export default async function SalaryFirePage({ params }: { params: Promise<{ amo
               <span key={p.slug}>
                 {i > 0 && ' · '}
                 <Link href={`/fire-calculator/salary/${p.slug}`} style={link}>{p.label}</Link>
-              </span>
-            ))}
-            <br />
-            <strong style={{ color: 'var(--uf-ink)' }}>Retire at a set age:</strong>{' '}
-            {retireAtPages.map((p, i) => (
-              <span key={p.slug}>
-                {i > 0 && ' · '}
-                <Link href={`/retire-at/${p.slug}`} style={link}>Retire at {p.age}</Link>
               </span>
             ))}
             <br />

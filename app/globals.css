@@ -1,10 +1,10 @@
 @import "tailwindcss";
-@font-face{font-family:Inter;src:url('/fonts/inter/Inter_200ExtraLight.ttf') format('truetype');font-style:normal;font-weight:200;font-display:swap}
-@font-face{font-family:Inter;src:url('/fonts/inter/Inter_400Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Inter;src:url('/fonts/inter/Inter_500Medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:swap}
-@font-face{font-family:Inter;src:url('/fonts/inter/Inter_600SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
-@font-face{font-family:Inter;src:url('/fonts/inter/Inter_700Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:Inter;src:url('/fonts/inter/Inter_800ExtraBold.ttf') format('truetype');font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter/Inter_200ExtraLight.woff2') format('woff2'),url('/fonts/inter/Inter_200ExtraLight.ttf') format('truetype');font-style:normal;font-weight:200;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter/Inter_400Regular.woff2') format('woff2'),url('/fonts/inter/Inter_400Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter/Inter_500Medium.woff2') format('woff2'),url('/fonts/inter/Inter_500Medium.ttf') format('truetype');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter/Inter_600SemiBold.woff2') format('woff2'),url('/fonts/inter/Inter_600SemiBold.ttf') format('truetype');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter/Inter_700Bold.woff2') format('woff2'),url('/fonts/inter/Inter_700Bold.ttf') format('truetype');font-style:normal;font-weight:700;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter/Inter_800ExtraBold.woff2') format('woff2'),url('/fonts/inter/Inter_800ExtraBold.ttf') format('truetype');font-style:normal;font-weight:800;font-display:swap}
 
 /* ══════════════════════════════════════════════════════════════════════
    UntilFire design system — the single source of truth.

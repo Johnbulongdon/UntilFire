@@ -14,6 +14,9 @@ import { fireNumber } from './fire-number.ts'
 import { calcFIRE } from './fire/strategies/traditional.ts'
 import { SEO_YEAR } from './seo.ts'
 
+/** When these pages' content last changed (YYYY-MM-DD). Byline, JSON-LD and the sitemap read it; update with substantive edits. */
+export const SALARY_UPDATED_AT = '2026-12-08'
+
 export const SALARIES = [40_000, 50_000, 60_000, 75_000, 80_000, 100_000, 120_000, 150_000] as const
 export const SAVINGS_RATES = [10, 20, 30, 50] as const
 /** The jurisdiction used for take-home: no state income tax, so only federal and FICA apply. */

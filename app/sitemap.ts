@@ -8,8 +8,8 @@ import { regionSlugs } from '@/lib/regions'
 import { learnArticles, learnStages } from '@/lib/learn'
 import { VS_PAGES } from '@/lib/vs/pages'
 import { siteUrl } from '@/lib/site'
-import { retireAtPages } from '@/lib/retire-at'
-import { salaryPages } from '@/lib/salary-fire'
+import { RETIRE_AT_UPDATED_AT, retireAtPages } from '@/lib/retire-at'
+import { SALARY_UPDATED_AT, salaryPages } from '@/lib/salary-fire'
 import { isSeoNoindex } from '@/lib/seo-noindex'
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -160,12 +160,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const retireAtRoutes: MetadataRoute.Sitemap = retireAtPages.map((page) => ({
     url: siteUrl(`/retire-at/${page.slug}`),
+    lastModified: new Date(RETIRE_AT_UPDATED_AT),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }))
 
   const salaryRoutes: MetadataRoute.Sitemap = salaryPages.map((page) => ({
     url: siteUrl(`/fire-calculator/salary/${page.slug}`),
+    lastModified: new Date(SALARY_UPDATED_AT),
     changeFrequency: 'monthly' as const,
     priority: 0.7,
   }))

@@ -7,12 +7,13 @@ import { FOUR_PERCENT_RULE_SOURCES, type SourceKey } from '@/lib/sources'
 
 const RETIRE_AT_SOURCES: SourceKey[] = [...FOUR_PERCENT_RULE_SOURCES, 'ssaClaimingAge', 'irsEarlyWithdrawal']
 
-/** When these pages' content last changed (YYYY-MM-DD). Update with substantive edits. */
-const UPDATED_AT = '2026-12-07'
-import { DEFAULT_OG_IMAGE, siteUrl } from '@/lib/site'
+const UPDATED_AT = RETIRE_AT_UPDATED_AT
+import PlanByLinks from '@/app/components/PlanByLinks'
+import { planLinksForRetireAt } from '@/lib/plan-links'
+import { siteUrl } from '@/lib/site'
 import { formatMoney } from '@/lib/money'
 import {
-  EARLY_RATE, LAST_AGE, SAVED_EXAMPLES, SPENDING_EXAMPLES, STANDARD_RATE,
+  EARLY_RATE, LAST_AGE, RETIRE_AT_UPDATED_AT, SAVED_EXAMPLES, SPENDING_EXAMPLES, STANDARD_RATE,
   getRetireAtPage, monthlySavingToReach, numberNeeded, retireAtPages, roundMonthly, roundNeeded,
 } from '@/lib/retire-at'
 import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
@@ -28,20 +29,21 @@ export async function generateMetadata({ params }: { params: Promise<{ age: stri
   const page = getRetireAtPage((await params).age)
   if (!page) return {}
   const url = siteUrl(`/retire-at/${page.slug}`)
+  const ogImage = siteUrl(`/api/og/retire-at/${page.slug}`)
   const shortDescription = `A plain estimate of the money needed to retire at ${page.age}, and the monthly saving to get there.`
   return {
     title: page.title,
     description: page.description,
     alternates: { canonical: url },
     openGraph: {
-      images: [DEFAULT_OG_IMAGE],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: `How much you need to retire at ${page.age}` }],
       title: page.title,
       description: shortDescription,
       url,
       siteName: 'UntilFire',
       type: 'website',
     },
-    twitter: { images: [DEFAULT_OG_IMAGE.url], card: 'summary_large_image', title: page.title, description: shortDescription },
+    twitter: { images: [ogImage], card: 'summary_large_image', title: page.title, description: shortDescription },
   }
 }
 
@@ -209,6 +211,8 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
               </div>
             ))}
           </article>
+
+          <PlanByLinks groups={planLinksForRetireAt()} />
 
           <nav aria-label="Related pages" className="uf-t-body" style={{ color: 'var(--uf-ink-2)', lineHeight: 1.9 }}>
             <strong style={{ color: 'var(--uf-ink)' }}>Other ages:</strong>{' '}
