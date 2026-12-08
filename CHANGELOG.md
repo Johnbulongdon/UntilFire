@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08 — Card CSV exports import again (website)
+
+- Bank file import now reads card exports with a `timestamp` column and " UTC" times (e.g. ether.fi card). Declined and cancelled rows are skipped, `card_refund` counts as money back, repeated transaction ids are added once, and the original foreign amount goes in the note ("AED 60.49") so wallet copies are still flagged as duplicates. Modal now uses `parseDate`/`autoDetectColumns` from `lib/csv-import.ts`. `npm run test:csv-import`.
+
 ## 2026-12-08 — SEO clean-up: Plan-by links, share images, faster fonts (website)
 
 - One shared "Plan by age, salary or place" block (`app/components/PlanByLinks.tsx`, link sets in `lib/plan-links.ts`) on `/retire-at/*` (two salaries + top cities), salary pages (all four retire-at pages + top cities) and city and state pages (nearest salary page + `/retire-at/45` and `/50`). Nearest salary = the salary page whose spending at 30% saved is closest to the place's yearly cost. Top cities are Seattle, Philadelphia, Cincinnati, Tucson, NYC (GSC impressions) and drop out automatically if hidden by `lib/seo-noindex.ts`. `npm run test:plan-links`.

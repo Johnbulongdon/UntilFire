@@ -12,6 +12,7 @@ import { formatMoney } from "@/lib/money";
 import { combineDateAndTime, timeFromCell } from "@/lib/transaction-time";
 import { PDF_STOP_MARKERS, parseStatementLines } from "@/lib/pdf-statement";
 import { walletTwinScore } from "@/lib/transaction-flags";
+import { autoDetectColumns, classifyTypeValue, foreignAmountNote, parseDate, SKIPPED_STATUS_PATTERN } from "@/lib/csv-import";
 
 // One idea per screen: pick a file, check it (with side screens for
 // currency, duplicates and columns), then the saving progress and the result.
@@ -159,21 +160,6 @@ async function parsePDF(file: File): Promise<{ headers: string[]; rows: string[]
   return parseStatementLines(await pdfExtractLines(file));
 }
 
-function parseDate(s: string): string | null {
-  s = s.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  const mdy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (mdy) return `${mdy[3]}-${mdy[1].padStart(2, "0")}-${mdy[2].padStart(2, "0")}`;
-  const dmy = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
-  if (dmy) return `${dmy[3]}-${dmy[1].padStart(2, "0")}-${dmy[2].padStart(2, "0")}`;
-  // WeChat Pay and other banks export datetime strings like "2026-05-29 15:14:49"
-  const dt = s.match(/^(\d{4}-\d{2}-\d{2})\s\d{2}:\d{2}:\d{2}$/);
-  if (dt) return dt[1];
-  const d = new Date(s);
-  if (!isNaN(d.getTime())) return d.toISOString().split("T")[0];
-  return null;
-}
-
 function parseAmount(s: string): number | null {
   s = s.trim().replace(/[^0-9().,-]/g, "").replace(/,/g, "");
   const paren = s.match(/^\((.+)\)$/);
@@ -262,20 +248,6 @@ function detectCurrencyFromValue(value: string, fallbackCurrency: string): strin
   if (raw.includes("$") && normalizeCurrencyCode(fallbackCurrency)) return fallbackCurrency;
 
   return null;
-}
-
-function autoDetectColumns(headers: string[]): { date: string; description: string; notes: string; amount: string; currency: string; type: string } {
-  // Test against original header (not lowercased) so Chinese chars are matched
-  const find = (patterns: RegExp[]) =>
-    headers.find((h) => patterns.some((p) => p.test(h))) ?? "";
-  return {
-    date: find([/交易时间/, /^date$/i, /date/i, /posted/i, /transaction.?date/i]),
-    description: find([/交易对方/, /description/i, /memo/i, /details/i, /narrative/i, /payee/i, /name/i]),
-    notes: find([/商品/, /备注/, /^notes?$/i, /note/i, /remark/i, /comment/i]),
-    amount: find([/金额/, /^amount$/i, /amount/i, /debit/i, /credit/i, /transaction.?amount/i]),
-    currency: find([/^currency$/i, /currency.?code/i, /currency/i, /^ccy$/i, /curr/i]),
-    type: find([/收.支/, /^type$/i, /transaction.?type/i, /income/i]),
-  };
 }
 
 function inferImportCurrency({
@@ -381,7 +353,7 @@ async function findDuplicates(parsed: ParsedImportTransaction[], rates: Record<s
   const claimed = new Set<string>();
   for (let i = 0; i < parsed.length; i++) {
     const row = parsed[i];
-    const rowForeign = extractEmbeddedForeignAmount(row.description);
+    const rowForeign = extractEmbeddedForeignAmount(`${row.description} ${row.notes ?? ""}`);
     const match = (existing as DupeExisting[] | null)?.find((raw) => {
       if (claimed.has(raw.id)) return false;
       const e = { ...raw, amount: Number(raw.amount) };
@@ -488,6 +460,8 @@ export default function CsvImportModal({
   const [colAmount, setColAmount] = useState("");
   const [colCurrency, setColCurrency] = useState("");
   const [colType, setColType] = useState("");
+  // Found by name only (card exports): status, transaction id, amount in the shop's own currency.
+  const [extraCols, setExtraCols] = useState<{ status?: string; id?: string; originalAmount?: string; originalCurrency?: string }>({});
   const [importCurrency, setImportCurrency] = useState(defaultCurrency);
   const [flipSigns, setFlipSigns] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -558,6 +532,7 @@ export default function CsvImportModal({
       setColAmount(auto.amount);
       setColCurrency(auto.currency);
       setColType(auto.type);
+      setExtraCols({ status: auto.status, id: auto.id, originalAmount: auto.originalAmount, originalCurrency: auto.originalCurrency });
       setImportCurrency(detectedCurrency);
       setFlipSigns(false);
       setError(null);
@@ -582,9 +557,16 @@ export default function CsvImportModal({
     const amtIdx = headers.indexOf(colAmount);
     const currencyIdx = colCurrency ? headers.indexOf(colCurrency) : -1;
     const typeIdx = colType ? headers.indexOf(colType) : -1;
+    const statusIdx = extraCols.status ? headers.indexOf(extraCols.status) : -1;
+    const idIdx = extraCols.id ? headers.indexOf(extraCols.id) : -1;
+    const origAmtIdx = extraCols.originalAmount ? headers.indexOf(extraCols.originalAmount) : -1;
+    const origCurIdx = extraCols.originalCurrency ? headers.indexOf(extraCols.originalCurrency) : -1;
 
     const parsed: ParsedImportTransaction[] = [];
+    const seenIds = new Set<string>();
     for (const row of rows) {
+      // Declined or cancelled card rows never moved money.
+      if (statusIdx >= 0 && SKIPPED_STATUS_PATTERN.test(row[statusIdx] ?? "")) continue;
       const rawDate = row[dateIdx] ?? "";
       const rawDesc = row[descIdx] ?? "";
       const rawNotes = notesIdx >= 0 ? row[notesIdx] ?? "" : "";
@@ -595,12 +577,19 @@ export default function CsvImportModal({
       const date = parseDate(rawDate);
       const rawAmt = parseAmount(rawAmount);
       if (!date || rawAmt === null || !rawDesc.trim()) continue;
+      // The same transaction id twice in one file is one transaction.
+      const rawId = idIdx >= 0 ? (row[idIdx] ?? "").trim() : "";
+      if (rawId) {
+        if (seenIds.has(rawId)) continue;
+        seenIds.add(rawId);
+      }
 
       let type: "expense" | "income" | "transfer";
       let amount: number;
-      if (rawTypeVal) {
-        // WeChat Pay: 收入 = income, 支出 = expense; amounts always positive
-        type = /收入|income|credit/i.test(rawTypeVal) ? "income" : "expense";
+      const typed = rawTypeVal ? classifyTypeValue(rawTypeVal) : null;
+      if (typed) {
+        // WeChat Pay: 收入 = income, 支出 = expense; card_refund = income. Amounts always positive
+        type = typed;
         amount = Math.abs(rawAmt);
       } else {
         const amt = flipSigns ? -rawAmt : rawAmt;
@@ -612,6 +601,7 @@ export default function CsvImportModal({
       // because of which direction the balance happened to move.
       if (TRANSFER_PATTERN.test(rawDesc)) type = "transfer";
       const currency = normalizeCurrencyCode(rawCurrency) || detectCurrencyFromValue(rawAmount, importCurrency) || importCurrency;
+      const notes = rawNotes.trim() || (origAmtIdx >= 0 && origCurIdx >= 0 ? foreignAmountNote(row[origAmtIdx] ?? "", row[origCurIdx] ?? "", currency) : "");
       parsed.push({
         date,
         // Statement exports put the whole timestamp in the column mapped as
@@ -619,7 +609,7 @@ export default function CsvImportModal({
         // parseDate throws the time away. Recover it from the same cell.
         occurred_at: combineDateAndTime(date, timeFromCell(rawDate)),
         description: rawDesc.trim(),
-        notes: rawNotes.trim(),
+        notes,
         amount,
         currency,
         transaction_type: type,
@@ -627,7 +617,7 @@ export default function CsvImportModal({
       });
     }
     return parsed;
-  }, [colAmount, colCurrency, colDate, colDesc, colNotes, colType, flipSigns, headers, importCurrency, rows]);
+  }, [colAmount, colCurrency, colDate, colDesc, colNotes, colType, extraCols, flipSigns, headers, importCurrency, rows]);
 
   // Read through a ref: the default `{}` is a new object every render.
   const ratesRef = useRef(rates);
