@@ -41,13 +41,13 @@ export default function SalaryCalculator({ gross }: { gross: number }) {
         Change the three boxes. Figures are in today&apos;s money.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--uf-s3)', margin: '0 0 var(--uf-s4)' }}>
-        <Field label="Yearly salary (before tax)" htmlFor="sal-gross">
+        <Field plain label="Yearly salary (before tax)" htmlFor="sal-gross">
           <Input id="sal-gross" numeric inputMode="numeric" value={salary} onChange={(e) => setSalary(e.target.value)} />
         </Field>
-        <Field label="Share you save (%)" htmlFor="sal-rate">
+        <Field plain label="Share you save (%)" htmlFor="sal-rate">
           <Input id="sal-rate" numeric inputMode="numeric" value={rate} onChange={(e) => setRate(e.target.value)} />
         </Field>
-        <Field label="Invested today" htmlFor="sal-saved">
+        <Field plain label="Invested today" htmlFor="sal-saved">
           <Input id="sal-saved" numeric inputMode="numeric" value={saved} onChange={(e) => setSaved(e.target.value)} />
         </Field>
       </div>

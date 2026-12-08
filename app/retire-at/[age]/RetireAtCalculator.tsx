@@ -38,13 +38,14 @@ export default function RetireAtCalculator({ retireAge }: { retireAge: number })
         Change the three boxes. Figures are in today&apos;s money.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--uf-s3)', margin: '0 0 var(--uf-s4)' }}>
-        <Field label="Yearly spending" htmlFor="ra-spend">
+        <Field plain label="Yearly spending" htmlFor="ra-spend">
           <Input id="ra-spend" numeric inputMode="numeric" value={spending} onChange={(e) => setSpending(e.target.value)} />
         </Field>
-        <Field label="Saved so far" htmlFor="ra-saved">
+        <Field plain label="Saved so far" htmlFor="ra-saved">
           <Input id="ra-saved" numeric inputMode="numeric" value={saved} onChange={(e) => setSaved(e.target.value)} />
         </Field>
         <Field
+          plain
           label="Your age now"
           htmlFor="ra-age"
           error={age !== '' && !validAge ? `Enter an age from 18 to ${retireAge - 1}.` : undefined}

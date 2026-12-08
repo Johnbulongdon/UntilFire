@@ -94,3 +94,7 @@ Web tick boxes use `Checkbox` (components/ui), never a bare `<input type="checkb
 ## Native supporting surfaces
 
 31 October refinement: Money shortcuts and Plan tools use multiple approved pastel fills, with fixed dark ink in either theme. Profile uses pastel settings/FIRE-type icon wells. Summary chips use yellow freedom, blue budget and mint safety. Black primary actions and existing semantic financial status colours remain distinct. Contribution rungs retain numbers and labels alongside decorative pastel bars; unfilled steps use theme ink. See mobile-pastels/README.md for implementation checks and device limitations.
+
+## Yellow means freedom; public pages share the night sky (8 Dec 2026)
+
+Taste audit, approved by John. `PageSky` is yellow only with `tone="freedom"` (the Freedom Date). Every other page header is the plain card (`.uf-sky--plain`, `--uf-card`, charcoal in dark mode). Public calculator pages (`/fire-calculator`, salary and retire-at pages) open with `PublicSkyBand`: night sky, Bean, the page H1 and one main number in `#FFE58A`, in both themes. Public input labels use `Field plain` (sentence case, 14px/600), not the small all-caps label. One main button per screen; repeats are text links. No emoji in the UI: add new glyphs to `EmojiIcon`.

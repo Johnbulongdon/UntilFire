@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { suggestPayByRank } from "@/lib/fire";
 import GrowthSetting from "@/app/components/GrowthSetting";
 import { MoneyList, MoneyRow } from "./MoneyCards";
+import { EmojiIcon } from "@/components/ui";
 import Flag from "@/app/components/Flag";
 
 /**
@@ -319,7 +320,7 @@ export default function FireAssumptionsCard({
                   <button key={tier.label} type="button" role="radio" aria-checked={on} onClick={() => { onLifestyleChange(tier.multiplier); flash(); }}
                     style={{ border: "none", borderRadius: 999, padding: "6px 14px", font: "inherit", fontSize: 13, fontWeight: 700, cursor: "pointer",
                       background: on ? "var(--uf-ink)" : "var(--uf-surface-2)", color: on ? "var(--uf-card)" : "var(--uf-ink-2)" }}>
-                    {tier.icon} {tier.label} · {Math.round(tier.multiplier * 100)}%
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><EmojiIcon emoji={tier.icon} size={14} /> {tier.label} · {Math.round(tier.multiplier * 100)}%</span>
                   </button>
                 );
               })}

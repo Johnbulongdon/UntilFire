@@ -4803,7 +4803,7 @@ function PlanFreedomDate({ date, fireAge, years, growthPct, deltaYears, invested
   const compact = fmtCompact ?? ((n: number) => n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1000)}k`);
   // The calm headline (D-42): self-contained, because a test renders it alone.
   return (
-    <PageSky overlap={false} label="Your freedom date" center={age !== null}
+    <PageSky tone="freedom" overlap={false} label="Your freedom date" center={age !== null}
       eyebrow={label ? (age !== null ? "You could stop working at" : "Your freedom date") : "Your freedom date"}
       big={label ? (age !== null ? age : label) : "Not yet"}
       sub={label ? (
@@ -6660,11 +6660,11 @@ export default function Dashboard() {
             )}
             {tab === "cashflow" && !profileLoading && (
               <div>
-                {/* New look: the page's sky holds its one number and the sub-page pills (D-40). */}
+                {/* New look: the page's card holds its one number and the sub-page pills (D-40). Budget shows "left to spend" once, in its own card below, not here too. */}
                 <PageSky overlap={false} label={cashflowSubTab === "budgets" ? "Budget" : cashflowSubTab === "expected" ? "Calendar" : "Cashflow"}
-                  eyebrow={cashflowSubTab === "budgets" && homeLeft ? "Left to spend" : cashflowSubTab === "expected" && homeLeft ? "Left before payday" : "Spent this month"}
-                  big={fmt((cashflowSubTab === "budgets" || cashflowSubTab === "expected") && homeLeft ? Math.max(0, homeLeft.amount) : actualExpenses, defaultCurrency, rates)}
-                  sub={actualIncome > 0 ? `${fmt(actualIncome, defaultCurrency, rates)} in so far this month` : undefined}>
+                  eyebrow={cashflowSubTab === "budgets" ? undefined : cashflowSubTab === "expected" && homeLeft ? "Left before payday" : "Spent this month"}
+                  big={cashflowSubTab === "budgets" ? undefined : fmt(cashflowSubTab === "expected" && homeLeft ? Math.max(0, homeLeft.amount) : actualExpenses, defaultCurrency, rates)}
+                  sub={cashflowSubTab !== "budgets" && actualIncome > 0 ? `${fmt(actualIncome, defaultCurrency, rates)} in so far this month` : undefined}>
                   <div className="uf-cashflow-subtab-switch">
                     <PillTabs label="Cashflow" options={CASHFLOW_SUB_TABS} value={cashflowSubTab} onChange={setCashflowSubTab} />
                   </div>

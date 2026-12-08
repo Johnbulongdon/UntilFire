@@ -22,7 +22,7 @@
 .ns-hero h1{font-weight:200;font-size:clamp(40px,6.4vw,84px);line-height:1.02;letter-spacing:-.045em;color:#FFF3D6;margin-top:clamp(28px,9vh,110px);max-width:12ch}
 .ns-hero h1 b{font-weight:600;color:#FFE58A}
 .ns-lead{font-weight:300;color:rgba(255,255,255,.66);font-size:clamp(16px,1.5vw,19px);margin-top:16px;max-width:30em}
-.ns-foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.ns-foot{margin-top:14px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .ns-count{display:flex;align-items:flex-end;gap:12px}
 .ns-count b{font-weight:200;font-size:clamp(56px,8vw,104px);letter-spacing:-.05em;line-height:.9;color:#FFF3D6;display:inline-block;transform-origin:left bottom}
 .ns-count span{white-space:nowrap;font-weight:300;color:rgba(255,255,255,.6);font-size:15px;line-height:1.35}
@@ -36,14 +36,14 @@
 .ns-ask-opt:focus-visible{outline:3px solid #FFE58A;outline-offset:3px}
 .ns-ask-opt:active{transform:scale(.97)}
 .ns-ask small{display:block;margin-top:10px;color:rgba(255,255,255,.55);font-size:13px}
-.ns-hint{position:absolute;z-index:4;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);transform:translateX(-50%);color:rgba(255,255,255,.55);font-size:14px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.ns-hint{margin-top:auto;padding-top:12px;text-align:center;color:rgba(255,255,255,.6);font-size:14px;pointer-events:none;transition:opacity .6s}
 .ns-done{color:#7FF0C4!important}
 .ns-wl{transform-origin:40px 30px;animation:ns-fl .16s ease-in-out infinite alternate}.ns-wr{transform-origin:60px 30px;animation:ns-fr .16s ease-in-out infinite alternate}
 @keyframes ns-fl{to{transform:rotate(-22deg)}}@keyframes ns-fr{to{transform:rotate(22deg)}}
 .ns-eyes{transform-origin:50px 52px;animation:ns-bl 4.2s infinite}@keyframes ns-bl{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 .ns-toast{position:absolute;z-index:5;left:50%;top:34%;transform:translate(-50%,8px);padding:12px 20px;border-radius:99px;background:rgba(21,23,25,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,229,138,.35);color:#FFF3D6;font-weight:600;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
 .ns-toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:600px){.ns-hint{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}.ns-ask{margin-top:16px}.ns-ask-opt{flex:1 1 auto}.ns-links{display:none}.ns-foot{flex-direction:column;align-items:stretch}.ns-cta{align-items:stretch}.ns-cta .ns-pill{justify-content:center}.ns-bean{width:72px;height:72px}.ns-halo{width:360px;height:360px}}
+@media(max-width:600px){.ns-ask{margin-top:16px}.ns-ask-opt{flex:1 1 auto}.ns-links{display:none}.ns-foot{flex-direction:column;align-items:stretch}.ns-cta{align-items:stretch}.ns-cta .ns-pill{justify-content:center}.ns-bean{width:72px;height:72px}.ns-halo{width:360px;height:360px}}
 /* sections */
 .ns-w{max-width:1160px;margin:0 auto;padding:0 max(5vw,16px)}
 .ns-sec{padding:120px 0;position:relative}
@@ -106,4 +106,6 @@
 .ns-fl{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px;font-size:14px;color:rgba(21,23,25,.7)}
 .ns-fl nav{display:flex;gap:18px;flex-wrap:wrap}.ns-fl a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:800px){.ns-sec{padding:80px 0}.ns-grid3,.ns-trust{grid-template-columns:1fr}.ns-split{grid-template-columns:1fr;gap:40px}.ns-phone{width:270px;height:560px}.ns-flt{display:none}.ns-disc{padding:44px 0 72px;aspect-ratio:auto;border-radius:50% 50% 0 0/220px 220px 0 0}.ns-toast{top:46%}}
+/* Phones: no scroll-reveal, so a full-page capture or a slow observer never shows an empty black gap under the hero. */
+@media(max-width:800px){.ns-js .ns-rv{opacity:1;transform:none;transition:none}}
 @media(prefers-reduced-motion:reduce){.ns-wl,.ns-wr,.ns-eyes,.ns-flt{animation:none}.ns-js .ns-rv{opacity:1;transform:none;transition:none}.ns-draw{stroke-dashoffset:0;transition:none}.ns-disc{transform:translate(-50%,0);transition:none}}
