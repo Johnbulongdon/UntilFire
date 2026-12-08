@@ -67,6 +67,10 @@ export const FunnelEvents = {
   TX_FLAG_RESOLVED: 'funnel_tx_flag_resolved',
   // Profile → Export your data (D-56): which file, and whether it worked. Never contents.
   DATA_EXPORTED: 'funnel_data_exported',
+  // Profile → My cards (card helper): a card added, switched on or off, or deleted. No names or rates.
+  CARD_ADDED: 'funnel_card_added',
+  CARD_TOGGLED: 'funnel_card_toggled',
+  CARD_DELETED: 'funnel_card_deleted',
   EXPLORE_VIEWED: 'funnel_explore_viewed',
   EXPLORE_CITY_OPENED: 'funnel_explore_city_opened',
   EXPLORE_MODE_CHANGED: 'funnel_explore_mode_changed',

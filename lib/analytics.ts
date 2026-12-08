@@ -450,6 +450,12 @@ export function trackDataExported(input: { file: 'transactions_csv' | 'everythin
   capture(FunnelEvents.DATA_EXPORTED, props);
 }
 
+/** Profile > My cards. Which action only; never a card name, rate or account. */
+export function trackCardAction(action: 'added' | 'toggled' | 'deleted') {
+  const event = action === 'added' ? FunnelEvents.CARD_ADDED : action === 'toggled' ? FunnelEvents.CARD_TOGGLED : FunnelEvents.CARD_DELETED;
+  capture(event, withVersion({}));
+}
+
 /** The one-page plan saved as a PDF (D-60). Never the plan's numbers. */
 export function trackFreedomReportExported(input: { format: FreedomReportExportedProperties['format']; branded: boolean }) {
   const props: FreedomReportExportedProperties = withVersion({ format: input.format, branded: input.branded });
