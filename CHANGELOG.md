@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08 — Taste audit fixes: one sky, yellow means freedom, no emoji (website)
+
+Built from the approved mock in `untilfire/taste-audit-2026-12-08/`. No money maths changed.
+
+- **Landing hero:** on touch devices the hint reads "Tap the sky" (and the line under the title says "Tap the sky to send Bean"). The hint moved out of the sky into the flow just above the day count, so it no longer sits on Bean's path. On phones the scroll-reveal is off, so a full-page capture or slow observer never shows an empty black gap under the hero (the sections were hidden, not missing).
+- **Public calculator pages** (`/fire-calculator`, `/fire-calculator/salary/*`, `/retire-at/*`): new `PublicSkyBand` (night sky, Bean, the page's own H1 and the main number in logo yellow; always night in both themes). On `/fire-calculator` the number is live. Input labels are sentence case ("Yearly spending", "Invested today", "Added each month") through a new `plain` prop on `Field`. One main button per screen: "Calculate my FIRE date", "Find my FIRE number" and "Start free" are now text links. The "What you'll get" card has a fixed night background and light text, so it no longer turns white with faded text in dark mode.
+- **Signed-in pages:** `PageSky` takes `tone`; only `tone="freedom"` (Freedom Date) is yellow. Budget, Cashflow, Calendar, Net worth, Contributions, Insights and Profile use the plain card (charcoal in dark mode). Budget shows "left to spend" once, in its own card, not also in the page header.
+- **Line icons, not emoji:** scissors and water drop added to `EmojiIcon`; the Freedom Date "What moves it most" row, the "Park your emergency fund" card and the lifestyle chips now draw line icons.
 ## 2026-12-08 — Card CSV exports import again (website)
 
 - Bank file import now reads card exports with a `timestamp` column and " UTC" times (e.g. ether.fi card). Declined and cancelled rows are skipped, `card_refund` counts as money back, repeated transaction ids are added once, and the original foreign amount goes in the note ("AED 60.49") so wallet copies are still flagged as duplicates. Modal now uses `parseDate`/`autoDetectColumns` from `lib/csv-import.ts`. `npm run test:csv-import`.

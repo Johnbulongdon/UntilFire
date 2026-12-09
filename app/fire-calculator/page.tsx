@@ -178,17 +178,11 @@ export default function FireCalculatorLandingPage() {
             <span style={{ color: 'var(--uf-green-900)', fontWeight: 800 }}>FIRE Calculator</span>
           </nav>
 
-          <header style={{ marginBottom: 'var(--uf-s5)', maxWidth: 760 }}>
-            <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)', lineHeight: 1.1, color: 'var(--uf-green-900)' }}>
-              FIRE Calculator
-            </h1>
-            <p className="uf-t-lead" style={{ margin: 0, color: 'var(--uf-ink-2)' }}>
-              Free, no login: enter your spending and savings to see your FIRE number and how many years away it is.
-            </p>
-            <Byline updatedAt={UPDATED_AT} />
-          </header>
-
-          <QuickFireStart initial={{ spending: EX.spend, saved: EX.saved, monthly: EX.monthly }} />
+          <QuickFireStart
+            initial={{ spending: EX.spend, saved: EX.saved, monthly: EX.monthly }}
+            title={<h1 className="uf-t-h1">FIRE Calculator</h1>}
+            intro={<Byline updatedAt={UPDATED_AT} />}
+          />
 
           <section style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(280px, 0.65fr)', gap: 28, alignItems: 'stretch', marginBottom: 34 }} className="uf-fc-hero">
             <style>{`@media (max-width: 720px) { .uf-fc-hero { grid-template-columns: minmax(0, 1fr) !important; } .uf-fc-hero > div { padding: 26px 20px !important; } }`}</style>
@@ -199,19 +193,16 @@ export default function FireCalculatorLandingPage() {
               <p style={{ margin: '0 0 24px', maxWidth: 720, color: 'var(--uf-ink-2)', fontSize: 16, lineHeight: 1.75 }}>
                 UntilFire is a free FIRE calculator for people who want more than a retirement number. Estimate your FIRE number, your retire early timeline, your Coast FIRE milestone, and the monthly moves that can pull freedom closer.
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-                <Link href="/?source=fire-calculator" style={{ textDecoration: 'none', background: 'linear-gradient(135deg, var(--uf-green), var(--uf-green-900))', color: 'var(--uf-card)', padding: '14px 20px', borderRadius: 12, fontWeight: 800, fontSize: 15 }}>
-                  Calculate my FIRE date
-                </Link>
-                <Link href="/calculators/4-percent-rule" style={{ textDecoration: 'none', background: 'var(--uf-green-50)', color: 'var(--uf-green-900)', padding: '14px 20px', borderRadius: 12, fontWeight: 800, fontSize: 15, border: '1px solid var(--uf-green-100)' }}>
-                  Find my FIRE number
-                </Link>
-              </div>
+              <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>
+                <Link href="/?source=fire-calculator" style={{ color: 'var(--uf-green)', textDecoration: 'underline', textUnderlineOffset: 3 }}>Calculate my FIRE date</Link>
+                {' · '}
+                <Link href="/calculators/4-percent-rule" style={{ color: 'var(--uf-green)', textDecoration: 'underline', textUnderlineOffset: 3 }}>Find my FIRE number</Link>
+              </p>
             </div>
 
-            <aside style={{ background: 'linear-gradient(160deg, var(--uf-green-900), var(--uf-green-700))', borderRadius: 24, padding: 26, color: 'var(--uf-card)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 280 }}>
+            <aside style={{ background: 'linear-gradient(160deg, #0b0c10, #1d1b3a)', borderRadius: 24, padding: 26, color: '#F2F1EC', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 280 }}>
               <div>
-                <p style={{ margin: '0 0 10px', opacity: 0.75, fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1.3px' }}>
+                <p style={{ margin: '0 0 10px', color: '#FFE58A', fontSize: 16, fontWeight: 700 }}>
                   What you’ll get
                 </p>
                 <ul style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 12, fontSize: 15, lineHeight: 1.6 }}>
@@ -221,7 +212,7 @@ export default function FireCalculatorLandingPage() {
                   <li>Coast FIRE and next-move context</li>
                 </ul>
               </div>
-              <p style={{ margin: '26px 0 0', color: 'inherit', opacity: 0.8, fontSize: 14, lineHeight: 1.7 }}>
+              <p style={{ margin: '26px 0 0', color: 'rgba(242,241,236,.82)', fontSize: 14, lineHeight: 1.7 }}>
                 Free, no login required to start. Use the full calculator for the emotional “freedom date,” or the focused tools below for specific FIRE math.
               </p>
             </aside>
@@ -334,8 +325,8 @@ export default function FireCalculatorLandingPage() {
               <h2 style={{ margin: '0 0 6px', color: 'var(--uf-green-900)', fontSize: 24 }}>Ready to find your freedom date?</h2>
               <p style={{ margin: 0, color: 'var(--uf-green-700)', fontSize: 15 }}>Free, no login. Start with the full calculator, then use the focused tools when you want to pressure-test assumptions. New to the concept? Read <Link href="/learn/what-is-fire-financial-independence-retire-early" style={{ color: 'var(--uf-green-900)', fontWeight: 800, textDecoration: 'none' }}>what FIRE means</Link> first.</p>
             </div>
-            <Link href="/?source=fire-calculator-bottom" style={{ textDecoration: 'none', background: 'var(--uf-green-900)', color: 'var(--uf-card)', padding: '13px 18px', borderRadius: 12, fontWeight: 800 }}>
-              Start free
+            <Link href="/?source=fire-calculator-bottom" style={{ color: 'var(--uf-green-900)', fontWeight: 800, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+              Start free →
             </Link>
           </section>
           <div style={{ marginTop: 24 }}><EmbedSnippet /></div>

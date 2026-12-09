@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePlaidLink } from "react-plaid-link";
 import { trackHysaEmptyStateCtaClicked } from "@/lib/analytics";
 import { isPro, supabase } from "@/lib/supabase";
-import { Button, ConfirmDialog } from "@/components/ui";
+import { Button, ConfirmDialog, EmojiIcon } from "@/components/ui";
 import { BankLogo, MoneyList, MoneyRow } from "./MoneyCards";
 import BankWorking, { type BankFound } from "./BankWorking";
 
@@ -435,7 +435,7 @@ export default function PlaidConnect({ onTransactionsImported, onUpgradeClick, c
 
       {showEmptyStateCard && (
         <div style={{ marginTop: 12, padding: "16px 18px", borderRadius: 20, border: "1px solid var(--uf-border)", background: "var(--uf-card)", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
-          <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 12, background: "var(--uf-mint)", display: "grid", placeItems: "center", fontSize: 18, flexShrink: 0 }}>💧</span>
+          <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 12, background: "var(--uf-mint)", display: "grid", placeItems: "center", color: "var(--uf-ink)", flexShrink: 0 }}><EmojiIcon emoji="💧" size={18} /></span>
           <div style={{ flex: "1 1 260px", minWidth: 0 }}>
             <div className="uf-t-body" style={{ fontWeight: 700, color: "var(--uf-ink)" }}>
               Park your emergency fund where it can quietly earn more.

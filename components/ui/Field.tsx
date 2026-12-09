@@ -30,17 +30,19 @@ export interface FieldProps {
   hint?: string;
   error?: string;
   htmlFor?: string;
+  /** Short sentence-case label (14px, 600) instead of the small all-caps one. Public calculator pages. */
+  plain?: boolean;
   children: React.ReactNode;
   style?: React.CSSProperties;
 }
 
-export function Field({ label, hint, error, htmlFor, children, style }: FieldProps) {
+export function Field({ label, hint, error, htmlFor, plain, children, style }: FieldProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6, ...style }}>
       {label && (
         <label
           htmlFor={htmlFor}
-          style={{
+          style={plain ? { fontSize: 14, fontWeight: 600, color: "var(--uf-ink)" } : {
             fontSize: 11,
             fontWeight: 700,
             letterSpacing: "0.09em",
