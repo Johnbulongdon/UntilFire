@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import PublicSkyBand from '@/app/components/PublicSkyBand'
 import Byline, { Sources } from '@/app/components/Byline'
 import { authorSchema } from '@/lib/author'
 import { FOUR_PERCENT_RULE_SOURCES, type SourceKey } from '@/lib/sources'
@@ -97,7 +98,12 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
           <nav aria-label="Breadcrumb" className="uf-t-small" style={{ margin: '0 0 var(--uf-s3)', color: 'var(--uf-ink-3)' }}>
             <Link href="/calculators" style={{ color: 'inherit' }}>Calculators</Link> / Retire at {age}
           </nav>
-          <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)' }}>How much do I need to retire at {age}?</h1>
+          <PublicSkyBand
+            title={<h1 className="uf-t-h1">How much do I need to retire at {age}?</h1>}
+            eyebrow={`At ${formatMoney(mid)} a year of spending (4% rule)`}
+            big={m(numberNeeded(mid, STANDARD_RATE))}
+            sub={`${m(numberNeeded(mid, EARLY_RATE))} at the more careful ${EARLY_RATE}%`}
+          />
           <Byline updatedAt={UPDATED_AT} />
 
           <p className="uf-t-lead" style={{ margin: 'var(--uf-s4) 0 var(--uf-s3)', color: 'var(--uf-ink)' }}>

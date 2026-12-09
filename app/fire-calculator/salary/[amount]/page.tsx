@@ -11,6 +11,7 @@ import { formatDuration, formatMoney } from '@/lib/money'
 import { DEFAULT_RETURN_PCT } from '@/lib/fire-number'
 import { SALARY_UPDATED_AT, SAVINGS_RATES, TAX_YEAR, getSalaryPage, salaryPages } from '@/lib/salary-fire'
 import SalaryCalculator from './SalaryCalculator'
+import PublicSkyBand from '@/app/components/PublicSkyBand'
 
 const SALARY_SOURCES: SourceKey[] = [...FOUR_PERCENT_RULE_SOURCES, 'irsBrackets']
 
@@ -93,7 +94,12 @@ export default async function SalaryFirePage({ params }: { params: Promise<{ amo
           <nav aria-label="Breadcrumb" className="uf-t-small" style={{ margin: '0 0 var(--uf-s3)', color: 'var(--uf-ink-3)' }}>
             <Link href="/calculators" style={{ color: 'inherit' }}>Calculators</Link> / <Link href="/fire-calculator" style={{ color: 'inherit' }}>FIRE calculator</Link> / {label} salary
           </nav>
-          <h1 className="uf-t-h1" style={{ margin: '0 0 var(--uf-s3)' }}>{h1}</h1>
+          <PublicSkyBand
+            title={<h1 className="uf-t-h1">{h1}</h1>}
+            eyebrow="Your FIRE number if you save 30% of take-home"
+            big={m(r30.target)}
+            sub={`About ${formatDuration(r30.years ?? 0)} away, starting from zero`}
+          />
           <Byline updatedAt={UPDATED_AT} />
 
           <p className="uf-t-lead" style={{ margin: 'var(--uf-s4) 0 var(--uf-s3)', color: 'var(--uf-ink)' }}>

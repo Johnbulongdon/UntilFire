@@ -19,6 +19,7 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
   const nRef = useRef<HTMLElement>(null);
   const lblRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
+  const leadRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     const hero = heroRef.current!, cv = cvRef.current!, beanEl = beanRef.current!, halo = haloRef.current!,
@@ -85,7 +86,8 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
     const go = (e: PointerEvent) => { const b = hero.getBoundingClientRect(); px = e.clientX - b.left; py = e.clientY - b.top; if (!moved) { moved = true; hint.style.opacity = "0"; } idle = 0; };
     const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") go(e); };
     hero.addEventListener("pointermove", onMove); hero.addEventListener("pointerdown", go);
-    const touch = matchMedia("(pointer:coarse)").matches; if (touch) hint.textContent = "Tap the sky to send Bean";
+    const touch = matchMedia("(pointer:coarse), (hover:none)").matches || navigator.maxTouchPoints > 0;
+    if (touch) { hint.textContent = "Tap the sky"; if (leadRef.current) leadRef.current.textContent = "Tap the sky to send Bean. Every star it lights is a day your money could pay for."; }
     let vis = true; const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; }); io.observe(hero);
 
     function frame(t: number) {
@@ -181,7 +183,7 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
           </span>
         </nav>
         <h1>Find when work becomes <b>optional</b>.</h1>
-        <p className="ns-lead">Move Bean around. Every star it lights is a day your money could pay for.</p>
+        <p className="ns-lead" ref={leadRef}>Move Bean around. Every star it lights is a day your money could pay for.</p>
         {onGoal && (
           <div className="ns-ask" role="group" aria-labelledby="ns-ask-q">
             <p className="ns-ask-q" id="ns-ask-q">{GOAL_QUESTION}</p>
@@ -191,12 +193,13 @@ export default function NightSkyHero({ onStart, onGoal, signedIn }: { onStart: (
             <small>Question 1 of 10 · about 2 minutes · no sign-up</small>
           </div>
         )}
+        {/* In the flow, just above the count, so it never sits on Bean's path (taste audit, Dec 2026). */}
+        <div className="ns-hint" ref={hintRef} aria-hidden="true">Move your firefly over the sky</div>
         <div className="ns-foot">
           <div className="ns-count"><b ref={nRef} suppressHydrationWarning /><span ref={lblRef}>of 365 days<br />lit so far</span></div>
           {!onGoal && <div className="ns-cta"><button type="button" className="ns-pill ns-big" onClick={onStart}>Light up my real sky →</button><small>2 minutes</small></div>}
         </div>
       </div>
-      <div className="ns-hint" ref={hintRef} aria-hidden="true">Move your firefly over the sky</div>
     </header>
   );
 }
