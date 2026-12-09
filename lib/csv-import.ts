@@ -23,7 +23,12 @@ export type ParsedImportTransaction = {
   category: string;
 };
 
-export type ColumnMap = { date: string; description: string; notes: string; amount: string; currency: string; type: string };
+export type ColumnMap = {
+  date: string; description: string; notes: string; amount: string; currency: string; type: string;
+  // Optional, found by name only: card exports carry a status, a transaction id
+  // and the amount in the shop's own currency.
+  status?: string; id?: string; originalAmount?: string; originalCurrency?: string;
+};
 
 // Some banks (e.g. WeChat Pay) prepend title/metadata rows before the real header row.
 // A row counts as the header row once at least 2 of its cells match one of these patterns.
@@ -73,8 +78,9 @@ export function parseDate(s: string): string | null {
   if (mdy) return `${mdy[3]}-${mdy[1].padStart(2, "0")}-${mdy[2].padStart(2, "0")}`;
   const dmy = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
   if (dmy) return `${dmy[3]}-${dmy[1].padStart(2, "0")}-${dmy[2].padStart(2, "0")}`;
-  // WeChat Pay and other banks export datetime strings like "2026-05-29 15:14:49"
-  const dt = s.match(/^(\d{4}-\d{2}-\d{2})\s\d{2}:\d{2}:\d{2}$/);
+  // WeChat Pay and other banks export datetime strings like "2026-05-29 15:14:49",
+  // some with a timezone: "2026-11-30 19:50:49 UTC", "...T19:50:49Z", "... +00:00"
+  const dt = s.match(/^(\d{4}-\d{2}-\d{2})[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:[A-Za-z]{1,5}|[+-]\d{2}:?\d{2})?$/);
   if (dt) return dt[1];
   const d = new Date(s);
   if (!isNaN(d.getTime())) return d.toISOString().split("T")[0];
@@ -176,13 +182,37 @@ export function autoDetectColumns(headers: string[]): ColumnMap {
   const find = (patterns: RegExp[]) =>
     headers.find((h) => patterns.some((p) => p.test(h))) ?? "";
   return {
-    date: find([/交易时间/, /^date$/i, /date/i, /posted/i, /transaction.?date/i]),
+    date: find([/交易时间/, /^date$/i, /date/i, /posted/i, /transaction.?date/i, /timestamp/i, /^time$/i]),
     description: find([/交易对方/, /description/i, /memo/i, /details/i, /narrative/i, /payee/i, /name/i]),
     notes: find([/商品/, /备注/, /^notes?$/i, /note/i, /remark/i, /comment/i]),
     amount: find([/金额/, /^amount$/i, /amount/i, /debit/i, /credit/i, /transaction.?amount/i]),
     currency: find([/^currency$/i, /currency.?code/i, /currency/i, /^ccy$/i, /curr/i]),
     type: find([/收.支/, /^type$/i, /transaction.?type/i, /income/i]),
+    status: find([/^status$/i]) || undefined,
+    id: find([/transaction.?id/i, /^id$/i, /reference/i]) || undefined,
+    originalAmount: find([/original.?amount/i]) || undefined,
+    originalCurrency: find([/original.?currency/i]) || undefined,
   };
+}
+
+/** Declined, cancelled or reversed rows never moved money. */
+export const SKIPPED_STATUS_PATTERN = /declined|cancel+ed|failed|rejected|reversed|void/i;
+const INCOME_TYPE_PATTERN = /refund|reversal|cashback|credit|收入|income/i;
+const EXPENSE_TYPE_PATTERN = /spend|purchase|debit|payment|支出|expense|withdraw/i;
+
+/** What a type-column value says, or null when it says nothing (fall back to the sign). */
+export function classifyTypeValue(v: string): "income" | "expense" | null {
+  if (INCOME_TYPE_PATTERN.test(v)) return "income";
+  if (EXPENSE_TYPE_PATTERN.test(v)) return "expense";
+  return null;
+}
+
+/** "AED 60.49" when the shop charged in another supported currency than the row's. */
+export function foreignAmountNote(originalAmount: string, originalCurrency: string, rowCurrency: string): string {
+  const cur = normalizeCurrencyCode(originalCurrency);
+  const amt = parseAmount(originalAmount);
+  if (!cur || amt === null || cur === rowCurrency) return "";
+  return `${cur} ${Math.abs(amt).toFixed(2)}`;
 }
 
 export function inferImportCurrency({ headers, rows, colAmount, colCurrency, fallbackCurrency }: {
@@ -208,9 +238,13 @@ export function buildTransactions(headers: string[], rows: string[][], cols: Col
   const idx = (c: string) => (c ? headers.indexOf(c) : -1);
   const dateIdx = idx(cols.date), descIdx = idx(cols.description), notesIdx = idx(cols.notes);
   const amtIdx = idx(cols.amount), currencyIdx = idx(cols.currency), typeIdx = idx(cols.type);
+  const statusIdx = idx(cols.status ?? ""), idIdx = idx(cols.id ?? "");
+  const origAmtIdx = idx(cols.originalAmount ?? ""), origCurIdx = idx(cols.originalCurrency ?? "");
 
   const parsed: ParsedImportTransaction[] = [];
+  const seenIds = new Set<string>();
   for (const row of rows) {
+    if (statusIdx >= 0 && SKIPPED_STATUS_PATTERN.test(row[statusIdx] ?? "")) continue;
     const rawDate = row[dateIdx] ?? "";
     const rawDesc = row[descIdx] ?? "";
     const rawNotes = notesIdx >= 0 ? row[notesIdx] ?? "" : "";
@@ -221,12 +255,18 @@ export function buildTransactions(headers: string[], rows: string[][], cols: Col
     const date = parseDate(rawDate);
     const rawAmt = parseAmount(rawAmount);
     if (!date || rawAmt === null || !rawDesc.trim()) continue;
+    const rawId = idIdx >= 0 ? (row[idIdx] ?? "").trim() : "";
+    if (rawId) {
+      if (seenIds.has(rawId)) continue;
+      seenIds.add(rawId);
+    }
 
     let type: ImportType;
     let amount: number;
-    if (rawTypeVal) {
-      // WeChat Pay: 收入 = income, 支出 = expense; amounts always positive
-      type = /收入|income|credit/i.test(rawTypeVal) ? "income" : "expense";
+    const typed = rawTypeVal ? classifyTypeValue(rawTypeVal) : null;
+    if (typed) {
+      // WeChat Pay: 收入 = income, 支出 = expense; card_refund = income. Amounts always positive
+      type = typed;
       amount = Math.abs(rawAmt);
     } else {
       const amt = opts.flipSigns ? -rawAmt : rawAmt;
@@ -235,11 +275,12 @@ export function buildTransactions(headers: string[], rows: string[][], cols: Col
     }
     if (TRANSFER_PATTERN.test(rawDesc)) type = "transfer";
     const currency = normalizeCurrencyCode(rawCurrency) || detectCurrencyFromValue(rawAmount, opts.importCurrency) || opts.importCurrency;
+    const notes = rawNotes.trim() || (origAmtIdx >= 0 && origCurIdx >= 0 ? foreignAmountNote(row[origAmtIdx] ?? "", row[origCurIdx] ?? "", currency) : "");
     parsed.push({
       date,
       occurred_at: combineDateAndTime(date, timeFromCell(rawDate)),
       description: rawDesc.trim(),
-      notes: rawNotes.trim(),
+      notes,
       amount,
       currency,
       transaction_type: type,
