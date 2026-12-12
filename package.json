@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test:seo": "node scripts/verify-seo-config.mjs",
     "test:retire-at": "node --experimental-strip-types --no-warnings scripts/verify-retire-at.ts",
+    "test:fire-gap-pages": "node --experimental-strip-types --no-warnings scripts/verify-fire-gap-pages.ts",
     "test:salary": "node scripts/verify-salary-fire.mjs",
     "test:plan-links": "node scripts/verify-plan-links.mjs",
     "seo:noindex": "node --experimental-strip-types --no-warnings scripts/generate-seo-noindex.mjs",

@@ -303,7 +303,12 @@ export default function CoastFirePage() {
               <Link href="/calculators/4-percent-rule" style={{ color: 'var(--uf-green)', fontWeight: 700, textDecoration: 'none' }}>
                 pressure-test the withdrawal rate
               </Link>
-              . Coast FIRE is the milestone between where you are and either of those.
+              . Coast FIRE is the milestone between where you are and either of those. If you would
+              rather go part time and let your portfolio pay part of the bills, use the{' '}
+              <Link href="/calculators/barista-fire" style={{ color: 'var(--uf-green)', fontWeight: 700, textDecoration: 'none' }}>
+                Barista FIRE calculator
+              </Link>
+              .
             </p>
           </article>
           <Sources keys={FOUR_PERCENT_RULE_SOURCES} />

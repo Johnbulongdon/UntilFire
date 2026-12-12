@@ -447,6 +447,7 @@ UntilFire's active goal is to reach **$3k monthly recurring revenue**. Roadmap w
 - [x] `WebSite` + `SearchAction` schema in root layout (sitelinks searchbox eligibility)
 - [x] `CollectionPage` + `BreadcrumbList` JSON-LD on `/learn`, `/learn/articles`, `/learn/stages/[stage]`
 - [x] Sitemap, robots.txt, canonical tags, OG/Twitter fully covered across all public pages
+- [ ] Keyword-gap calculator pages (12 Dec 2026, Claude, from Semrush gap vs ProjectionLab/networthify/WalletBurst/ficalc): Barista FIRE and Fat FIRE (in review), 72(t) SEPP and Roth conversion ladder (next). Judge in Search Console after ~4 weeks.
 
 ### Growth
 

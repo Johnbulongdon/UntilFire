@@ -49,6 +49,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: siteUrl('/calculators/barista-fire'),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: siteUrl('/calculators/fat-fire'),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
       url: siteUrl('/calculators/net-worth-by-age'),
       changeFrequency: 'monthly',
       priority: 0.8,
