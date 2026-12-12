@@ -59,6 +59,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: siteUrl('/calculators/72t'),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: siteUrl('/calculators/roth-conversion-ladder'),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
       url: siteUrl('/calculators/net-worth-by-age'),
       changeFrequency: 'monthly',
       priority: 0.8,
