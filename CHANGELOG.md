@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Expected payments: edits scoped to the owner
+
+- **Upcoming payments:** saving an edit now also filters on the signed-in `user_id`, so it can only ever touch your own row once household sharing (0016) widens reads. The update and insert are written inline, so `npm run test:household-rls` sees them as writes and passes again (it failed on this file).
+
 ## 2026-12-12 — Paid back (phone)
 
 - **Transactions (phone):** Select now has **Mark paid back** / **Undo paid back**, saved 20 at a time and put back if a write fails. Rows say "Paid back by work"; the edit sheet shows "Paid back by work — not counted" with Undo. Same tags and maths as the website (D-159).
