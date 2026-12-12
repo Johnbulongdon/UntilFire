@@ -9,6 +9,7 @@ import { MoneyHead, MoneyList, MoneyRow } from "./MoneyCards";
 import GiveAMonthCard from "./GiveAMonthCard";
 import CreatorCard from "./CreatorCard";
 import HouseholdSection from "./HouseholdSection";
+import MyCardsSection from "./MyCardsSection";
 import { BuddyProfile } from "./BuddyCards";
 import CancelProSheet, { changePro, fmtEnds, type ProBilling } from "./CancelProSheet";
 import { trackCancelFlow } from "@/lib/analytics";
@@ -369,6 +370,9 @@ export default function ProfileTab({
             <MoneyRow key={item.id} well dot="#E8F3FF" icon="🏦" name={item.institution_name} meta={`Connected · synced ${fmtSynced(item.last_synced_at)}`} value="Manage ›" onClick={() => onTabChange("assets")} />
           ))}
       </MoneyList>
+
+      <Section t="My cards" />
+      <MyCardsSection userId={userId} />
 
       {/* FIRE type is a personality result, not a projection input (app-structure rule 2). */}
       <Section t="You and FIRE" />

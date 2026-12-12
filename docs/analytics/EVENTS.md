@@ -549,6 +549,21 @@ tools get used. Counts and enums only; no amounts, merchants or dates.
 - **Properties**: `file` (`transactions_csv`, `everything_json`), `ok`
   (false when a read failed). Never row counts, amounts or file contents.
 
+### `funnel_card_added`, `funnel_card_toggled`, `funnel_card_deleted`
+
+- **Where**: `app/dashboard/MyCardsSection.tsx` (Profile, My cards), after the
+  save, the on/off switch or the delete succeeds. No properties beyond the version.
+- Never card names, rates or linked accounts.
+
+### `funnel_card_advice_viewed`, `funnel_card_tip_opened`
+
+- **Where**: `app/dashboard/CardAdvice.tsx` (Money > Insights, "Use the right
+  card") and the Today item in `app/dashboard/TodayStrip.tsx`.
+- `funnel_card_advice_viewed`: once per Insights visit when the section loads.
+  `state` (`ready`, `no_cards`, `no_data`), `missed_any` (more than $0.50 missed).
+- `funnel_card_tip_opened`: "Show me" on the Today item. No properties beyond the version.
+- Never card names, rates, categories or amounts.
+
 ### Explore (D-58)
 
 - **Where**: `app/explore/ExploreClient.tsx`, one call site each.
