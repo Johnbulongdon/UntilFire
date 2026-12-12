@@ -25,6 +25,9 @@ export default function NightSkyEffects({ rootId }: { rootId: string }) {
       el.querySelectorAll<HTMLElement>(".ns-cu").forEach(count);
       io.unobserve(el);
     }), { threshold: .2 });
+    // The markup holds the real values, so crawlers, screen readers and
+    // no-script visitors never see 0; count up from 0 only once scripts run.
+    if (!still) root.querySelectorAll<HTMLElement>(".ns-cu").forEach(el => { el.textContent = "0"; });
     root.querySelectorAll(".ns-rv,.ns-disc").forEach(el => io.observe(el));
     return () => io.disconnect();
   }, [rootId]);
