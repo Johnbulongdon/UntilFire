@@ -53,7 +53,7 @@ const faqs = [
   },
   {
     question: 'Can I set up 72(t) from part of my IRA?',
-    answer: `Yes, and many people do. The schedule applies to the account it is taken from, so you can split off a separate IRA holding just enough for the payment you want and leave the rest alone. For ${formatMoney(40_000)} a year from 50 at ${SEPP_RATE_FLOOR_PCT}%, that is about ${m(need40at50)}. A 401(k) can also qualify, but most people roll it to an IRA first; check your plan.`,
+    answer: `Yes, and many people do. The schedule applies to the account it is taken from, so you can split off a separate IRA holding just enough for the payment you want and leave the rest alone. For ${formatMoney(40_000)} a year from 50 at ${SEPP_RATE_FLOOR_PCT}%, that is about ${m(need40at50)}. Payments from a 401(k) can also qualify once you have left that employer, but most people roll it to an IRA first; check your plan.`,
   },
   {
     question: '72(t) or a Roth conversion ladder?',
