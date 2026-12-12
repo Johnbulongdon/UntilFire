@@ -1,3 +1,4 @@
+import { decryptPlaidToken } from "@/lib/plaid-token";
 import { NextRequest, NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase-admin";
 import { getPlaidClient, PLAID_CATEGORY_MAP } from "@/lib/plaid";
@@ -57,7 +58,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     items.map(async (item) => {
       try {
         const resp = await plaid.transactionsRecurringGet({
-          access_token: item.plaid_access_token,
+          access_token: decryptPlaidToken(item.plaid_access_token),
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const isActive = (s: any) => s.is_active && s.status !== "TOMBSTONED";

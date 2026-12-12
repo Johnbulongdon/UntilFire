@@ -262,7 +262,7 @@ export default function RevealFlow(props: RevealFlowProps) {
   if (step === 10) return (
     <>
       <style dangerouslySetInnerHTML={{ __html: KEYFRAMES }} />
-      <StarsScreen days={freeDaysCount} reduce={reduce} onPeek={onPeek} onSave={() => setStep(7)} onBack={back} />
+      <StarsScreen days={freeDaysCount} reduce={reduce} onPeek={onPeek} onKeepResult={onKeepResult} onBack={back} />
     </>
   );
 

@@ -981,6 +981,7 @@ function RevealScreen({ city, income, savings, stateKey, currency = "USD", curre
   };
   /** "See my Home": keeps the answers in this browser and opens the read-only preview. */
   const onPeek = () => {
+    trackRevealCtaClicked({ placement: "see_home", landingSource });
     saveCalculatorPrefill({ ...prefill, generatedAt: new Date().toISOString() });
     router.push("/preview");
   };

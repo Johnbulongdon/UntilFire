@@ -2910,9 +2910,11 @@ function GoalsPageTab({ userId, monthlyExpenses }: { userId: string; monthlyExpe
     if (!card.description.trim()) return;
     updatePermaCard(p.id, { estimating: true });
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("not signed in");
       const res = await fetch("/api/estimate-goal-amount", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ category: p.id, description: card.description, monthlyExpenses }),
       });
       const data = await res.json() as { amount: number };

@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { callerKey, rateLimit } from "@/lib/rate-limit";
+import { rateLimit } from "@/lib/rate-limit";
+import { requireUser } from "@/lib/require-user";
 
 const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
 const MODEL = "mistralai/mistral-7b-instruct";
 
 export async function POST(req: NextRequest) {
-  const limited = rateLimit(callerKey(req, "classify-needs-wants"), 20);
+  const auth = await requireUser(req);
+  if (auth.response) return auth.response;
+  const limited = rateLimit(`classify-needs-wants:u:${auth.userId}`, 20);
   if (limited) return limited;
   if (!process.env.OPENROUTER_API_KEY) {
     return NextResponse.json({ error: "API key not configured" }, { status: 503 });

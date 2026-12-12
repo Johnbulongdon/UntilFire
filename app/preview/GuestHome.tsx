@@ -14,7 +14,7 @@ import { backdropMove, backdropMoveWords } from "@/lib/backdrop-sample";
 import { freeDays, freeDaysLabel, freeNextLabel, freePaceLabel, progressPercent } from "@/lib/freedom-progress";
 import { monthGain } from "@/lib/starfield";
 import { supabase } from "@/lib/supabase";
-import { isInternalTestSession, isInternalUser, trackGuestHomeViewed, trackGuestSaveClicked, trackRevealCtaClicked } from "@/lib/analytics";
+import { isInternalTestSession, isInternalUser, trackGuestHomeRedirected, trackGuestHomeViewed, trackGuestSaveClicked, trackRevealCtaClicked } from "@/lib/analytics";
 import type { GuestSavePlacement } from "@/lib/analytics-events";
 
 /**
@@ -33,7 +33,7 @@ export default function GuestHome() {
   useEffect(() => {
     const kept = peekCalculatorPrefill();
     // No answers in this browser: nothing to preview, so back to the calculator.
-    if (!kept?.fireTarget) { router.replace("/"); return; }
+    if (!kept?.fireTarget) { trackGuestHomeRedirected({ reason: "no_result" }); router.replace("/"); return; }
     setPrefill(kept);
   }, [router]);
 

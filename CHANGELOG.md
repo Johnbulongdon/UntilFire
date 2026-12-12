@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — Sign-up on Your sky, auth on AI routes, encrypted Plaid tokens (website)
+
+- **Your sky:** the sign-up actions (Google or email) now sit on the stars page itself; "See my Home" is the quiet link. The separate save page (step 7) still works. "See my Home" now sends `funnel_reveal_cta_clicked` with the new `placement=see_home`. `/preview` with no kept answers sends the new `funnel_guest_home_redirected` (`reason=no_result`) before going back to the calculator. Journeys map text updated.
+- **Security:** `/api/categorise`, `/api/classify-needs-wants` and `/api/estimate-goal-amount` now need a signed-in user (401 otherwise); the rate limit is per user id. The dashboard callers send the session token. New `lib/require-user.ts`.
+- **Security:** Plaid access tokens are encrypted at rest (AES-256-GCM, `enc:v1:` prefix) through `lib/plaid-token.ts`; every read decrypts, and existing plain tokens keep working. Needs `PLAID_TOKEN_KEY` (32+ characters) in Vercel; falls back to `COINBASE_KEY_ENC_SECRET`.
+
 ## 2026-12-08 — Taste audit fixes: one sky, yellow means freedom, no emoji (website)
 
 Built from the approved mock in `untilfire/taste-audit-2026-12-08/`. No money maths changed.

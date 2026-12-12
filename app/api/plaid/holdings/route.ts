@@ -1,3 +1,4 @@
+import { decryptPlaidToken } from "@/lib/plaid-token";
 import { NextRequest, NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase-admin";
 import { getPlaidClient } from "@/lib/plaid";
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   await Promise.all(
     items.map(async (item) => {
       try {
-        const res = await plaid.investmentsHoldingsGet({ access_token: item.plaid_access_token });
+        const res = await plaid.investmentsHoldingsGet({ access_token: decryptPlaidToken(item.plaid_access_token) });
         for (const h of res.data.holdings) {
           allHoldings.push({
             account_id: h.account_id,

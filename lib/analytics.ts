@@ -18,6 +18,8 @@ import {
   type CalculatorRevealedProperties,
   type RevealCtaClickedProperties,
   type GuestHomeViewedProperties,
+  type GuestHomeRedirectedProperties,
+  type GuestHomeRedirectReason,
   type GuestSaveClickedProperties,
   type GuestSavePlacement,
   type RevealCtaPlacement,
@@ -379,6 +381,13 @@ export function trackGuestHomeViewed(input: { hasAge: boolean; landingSource?: s
     ...(input.landingSource ? { landing_source: input.landingSource } : {}),
   });
   capture(FunnelEvents.GUEST_HOME_VIEWED, props);
+}
+
+/** /preview opened with no kept answers, just before the redirect to the calculator. */
+export function trackGuestHomeRedirected(input: { reason: GuestHomeRedirectReason }) {
+  const props: GuestHomeRedirectedProperties = withVersion({ reason: input.reason });
+  // sendInstantly: router.replace follows immediately.
+  capture(FunnelEvents.GUEST_HOME_REDIRECTED, props, { sendInstantly: true });
 }
 
 /** A tap on "Save your plan" (or a card button) inside the guest Home; the sign-up sheet opens. */

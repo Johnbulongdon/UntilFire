@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { DAYS_IN_YEAR } from "@/lib/freedom-progress";
 import { SKY_H, SKY_W, starSky } from "@/lib/star-sky";
-import { Button } from "@/components/ui";
 import SignInCard from "@/app/components/auth/SignInCard";
 import SkyShareCard from "@/app/components/SkyShareCard";
 
@@ -35,11 +34,6 @@ const eyebrow: React.CSSProperties = { fontSize: 13, color: "#C9C3A0", letterSpa
 const bigNumber: React.CSSProperties = {
   fontSize: "clamp(64px, 22vw, 84px)", fontWeight: 200, lineHeight: 1, color: GOLD,
   fontVariantNumeric: "tabular-nums", textShadow: "0 0 28px rgba(255,229,138,.35)",
-};
-const goldPill: React.CSSProperties = {
-  fontSize: 17, fontWeight: 800, minHeight: 54, padding: "14px 28px", color: "#151719", borderColor: "transparent",
-  background: "linear-gradient(180deg, #FFEDA8, #FFE58A)",
-  boxShadow: "0 8px 30px rgba(255,229,138,.25), inset 0 1px 0 rgba(255,255,255,.6)",
 };
 const linkQuiet: React.CSSProperties = { minHeight: 44, background: "none", border: 0, color: MUTED, font: `600 14px ${FONT}`, cursor: "pointer", padding: "0 8px" };
 
@@ -83,8 +77,8 @@ function Sky({ days }: { days: number }) {
   );
 }
 
-/** Screen 1: the free days as stars already unlocked. "See my Home" is the way on; saving stays one tap away. */
-export function StarsScreen({ days, reduce, onPeek, onSave, onBack }: { days: number; reduce: boolean; onPeek: () => void; onSave: () => void; onBack: () => void }) {
+/** Screen 1: the free days as stars already unlocked. The sign-up actions (SignInCard) are right here; "See my Home" is the quiet way on. */
+export function StarsScreen({ days, reduce, onPeek, onKeepResult, onBack }: { days: number; reduce: boolean; onPeek: () => void; onKeepResult: () => void; onBack: () => void }) {
   const shown = useCountUp(days, reduce);
   return (
     <div className="rf-root" data-sky="stars" style={page}>
@@ -105,14 +99,14 @@ export function StarsScreen({ days, reduce, onPeek, onSave, onBack }: { days: nu
         )}
         <Sky days={days} />
         <p style={{ margin: 0, fontSize: 15, color: MUTED, lineHeight: 1.5 }}>
-          Every gold star is a day each year your money already pays for. See how Home keeps lighting the rest.
+          Every gold star is a day each year your money already pays for. Save your plan to keep lighting the rest.
         </p>
         <div style={{ height: 8 }} />
-        <Button variant="primary" size="lg" fullWidth onClick={onPeek} style={goldPill}>See my Home</Button>
+        <SignInCard verb="Save" onStart={onKeepResult} tone="sky" />
         {/* Only with a real count of one day or more; the card itself decides. */}
         <SkyShareCard days={days} />
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 10 }}>
-          <button type="button" onClick={onSave} style={linkQuiet}>Save my plan</button>
+          <button type="button" onClick={onPeek} style={linkQuiet}>See my Home</button>
           <button type="button" onClick={onBack} style={linkQuiet}>← Back to results</button>
         </div>
       </main>

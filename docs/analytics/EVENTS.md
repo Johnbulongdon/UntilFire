@@ -173,7 +173,7 @@ querying history.
 
 ### `funnel_reveal_step_viewed`
 
-`savings_pace` (index 8) was retired on 8 November 2026 (D-144); the id stays for older data. `first_step` (Your first step, index 9) is the last results page. `stars` (Your sky, index 10, added 6 December 2026) comes after it and right before save (7): the free days as gold stars, then "See my Home" (the read-only Home preview, see `funnel_guest_home_viewed`) or, quieter, "Save my plan" to the save page. Order: `freedom_age`, `life_years`, `freedom_number`, then `first_step`; `stack_up` (5) shows before `first_step` only when the safety pot is already full, and is the last page when the answers give no monthly spending.
+`savings_pace` (index 8) was retired on 8 November 2026 (D-144); the id stays for older data. `first_step` (Your first step, index 9) is the last results page. `stars` (Your sky, index 10, added 6 December 2026) comes after it and right before save (7): the free days as gold stars, the sign-up actions (Google or email, as on the save page) sit on this page, with "See my Home" (the read-only Home preview, see `funnel_guest_home_viewed`) as the quieter link. Order: `freedom_age`, `life_years`, `freedom_number`, then `first_step`; `stack_up` (5) shows before `first_step` only when the safety pot is already full, and is the last page when the answers give no monthly spending.
 
 - **Where**: `app/components/RevealFlow.tsx` reports each step through its
   `onStepViewed` prop (an effect on the current step), and `app/HomeClient.tsx`
@@ -209,7 +209,8 @@ querying history.
 - **Properties**:
   - `placement` — `reveal_save_step` (step 7 of the reveal sequence),
     `guest_home` (sign-up started from the save sheet in the guest Home, see
-    below) or `unreachable` (the variant shown when the inputs never reach the freedom
+    below), `see_home` (the "See my Home" quiet link on Your sky, sent before
+    the push to `/preview`) or `unreachable` (the variant shown when the inputs never reach the freedom
     number within the 65-year projection). Worth separating: whether someone
     just told their plan does not get there still saves it is a different
     question from ordinary conversion.
@@ -220,13 +221,22 @@ querying history.
 - **Where**: `app/preview/GuestHome.tsx`, once per mount of `/preview`, the
   read-only Home built from the calculator answers kept in this browser
   (peek before sign-up, 6 December 2026). Reached from "See my Home" on
-  Your sky or the save page. Nothing is sent when there are no kept answers
-  (the page sends the visitor back to the calculator).
+  Your sky or the save page. With no kept answers it sends
+  `funnel_guest_home_redirected` instead and goes back to the calculator.
 - **Why it exists**: the save step lost every real visitor. This says how many
   take the peek, and with `funnel_guest_save_clicked` and
   `funnel_signup_started` whether seeing Home first moves anyone to sign up.
 - **Properties**: `has_age` (boolean, the freedom age was shown, not only the
   year); `landing_source` (optional).
+
+### `funnel_guest_home_redirected`
+
+- **Where**: `app/preview/GuestHome.tsx`, when `/preview` opens with no kept
+  answers (no calculator result in this browser), just before the redirect to
+  `/`. Sent instantly because the redirect follows at once.
+- **Why it exists**: the redirect was silent, so a broken "See my Home" hand-off
+  or a stale link looked like nothing. Compare with `funnel_guest_home_viewed`.
+- **Properties**: `reason` (`no_result`).
 
 ### `funnel_guest_save_clicked`
 

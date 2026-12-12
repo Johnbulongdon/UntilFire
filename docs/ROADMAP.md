@@ -339,6 +339,7 @@ UntilFire's active goal is to reach **$3k monthly recurring revenue**. Roadmap w
 - [x] Verify production Plaid credentials and environment mode — **Plaid works 100%**
 - [x] QA bank connection, sync, duplicate handling, disconnect, and account refresh
 - [x] **Plaid is a Product Hunt launch feature** — bank connection is live and promoted in the dashboard
+- [x] Plaid access tokens encrypted at rest (AES-256-GCM, `enc:v1:` prefix, `lib/plaid-token.ts`, key `PLAID_TOKEN_KEY`); older plain tokens still read and are encrypted when the bank is next connected
 - [x] Daily automatic refresh of every connection (`/api/cron/plaid-sync`, 09:00 UTC), logged in `job_runs`; holdings requested only from connections with an investment account (D-16)
 - [ ] Plaid webhooks (`SYNC_UPDATES_AVAILABLE`) if once a day proves too slow — see D-16
 - [x] Plaid billing leaks closed: account deletion and disconnect remove the connection at Plaid before our row; Investments only where an investment account is picked (D-17)

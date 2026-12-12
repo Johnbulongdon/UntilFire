@@ -33,6 +33,8 @@ export const FunnelEvents = {
   // built from the calculator answers, and the save click inside it.
   GUEST_HOME_VIEWED: 'funnel_guest_home_viewed',
   GUEST_SAVE_CLICKED: 'funnel_guest_save_clicked',
+  // /preview opened with no kept answers; the visitor is sent back to the calculator.
+  GUEST_HOME_REDIRECTED: 'funnel_guest_home_redirected',
   SIGNUP_STARTED: 'funnel_signup_started',
   // Every sign-in, including people coming back. Kept so existing insights
   // stay valid. New accounts are SIGNUP_NEW_USER.
@@ -143,7 +145,7 @@ export interface CalculatorRevealedProperties extends BaseFunnelProperties {
   landing_source?: string;
 }
 
-export type RevealCtaPlacement = 'reveal_save_step' | 'unreachable' | 'guest_home';
+export type RevealCtaPlacement = 'reveal_save_step' | 'unreachable' | 'guest_home' | 'see_home';
 
 /** The result steps in RevealFlow, in order. `unreachable` is the single
  *  screen shown instead when the inputs never reach the freedom number. */
@@ -180,6 +182,12 @@ export interface GuestHomeViewedProperties extends BaseFunnelProperties {
   /** True when the freedom age (not only the year) was shown. */
   has_age: boolean;
   landing_source?: string;
+}
+
+export type GuestHomeRedirectReason = 'no_result';
+
+export interface GuestHomeRedirectedProperties extends BaseFunnelProperties {
+  reason: GuestHomeRedirectReason;
 }
 
 export interface GuestSaveClickedProperties extends BaseFunnelProperties {
