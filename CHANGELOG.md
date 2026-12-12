@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — 72(t) and Roth conversion ladder calculators
+
+- **New `/calculators/72t`:** penalty-free IRA payments under IRS Notice 2022-6 by fixed amortization and the RMD method (Single Life Table from 2022, rate up to the greater of 5% or 120% of the federal mid-term rate), how long the schedule locks you in (later of five years or 59½), and the balance needed for a chosen income. Reproduces the IRS's own example ($400,000 at 50, 4%: $11,050 RMD, $21,102 amortization). Annuitization is described, not computed. Semrush (US): "72t calculator" 3,600 a month, KD 21; "substantially equal periodic payments" 1,600, KD 24.
+- **New `/calculators/roth-conversion-ladder`:** rung-by-rung schedule to 59½, 2026 federal tax on each conversion (standard deduction and brackets from the IRS 2026 inflation release, conversion as the only income), and the bridge money for the waiting years. Semrush: "roth conversion ladder" 2,400, KD 17; "roth ladder" 720, KD 20.
+- New calculators hub group "How do I reach my money before 59½?", sitemap entries, and links from the Roth IRA vs 401(k) guide. `npm run test:fire-gap-pages` now also pins the IRS 72(t) example and the 2026 tax maths.
+
 ## 2026-12-12 — Barista FIRE and Fat FIRE calculators
 
 - **New `/calculators/barista-fire`:** Barista number (spending − part-time income ÷ withdrawal rate), years of full-time saving to get there, and the years the part-time job then has to last while the portfolio pays the gap and grows to the full FIRE number (`lib/barista-fire.ts`). Worked example, part-time income table, FAQ and SoftwareApplication/FAQPage schema. Semrush (US): "barista fire calculator" 1,000 searches a month, keyword difficulty 4; "barista fire" 1,600, KD 26; UntilFire had no page for either.

@@ -899,6 +899,8 @@ const articleMetaBySlug: Record<string, LearnArticleMeta> = {
     primaryStage: 'building-momentum',
     secondaryStages: ['living-in-fire'],
     relatedCalculators: [
+      { href: '/calculators/roth-conversion-ladder', label: 'Roth Conversion Ladder Calculator' },
+      { href: '/calculators/72t', label: '72(t) Calculator' },
       { href: '/calculators/savings-rate', label: 'Savings Rate Calculator' },
       { href: '/calculators/4-percent-rule', label: 'FIRE Number Calculator' },
     ],
