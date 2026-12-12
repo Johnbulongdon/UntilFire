@@ -17,7 +17,8 @@ import { currencySymbol, displayCurrency } from '@/lib/display-currency'
 import { haptic } from '@/lib/haptics'
 import { amountInput, moneyIn } from '@/lib/format'
 import { dayLabel, expenseCategories } from '@/lib/money-data'
-import { deleteTransaction, saveMerchantRule, saveTransaction } from '@/lib/mutations'
+import { deleteTransaction, saveMerchantRule, saveTransaction, setPaidBack } from '@/lib/mutations'
+import { isPaidBack } from '@engine/reimbursed.ts'
 import { defaultNeed } from '@/lib/review'
 import { useAccount } from '@/state/account'
 import { useAuth } from '@/state/auth'
@@ -83,6 +84,16 @@ export default function TransactionSheet() {
     finish()
   }
 
+  const undoPaidBack = async () => {
+    if (!existing) return
+    setBusy(true)
+    const problem = await setPaidBack([existing], true)
+    if (problem) { setBusy(false); haptic.warn(); setError(problem); return }
+    haptic.success()
+    await refresh()
+    finish()
+  }
+
   const remove = () => {
     if (!existing) return
     haptic.warn()
@@ -110,6 +121,12 @@ export default function TransactionSheet() {
         </View>
 
         <ScrollView pointerEvents={busy ? 'none' : 'auto'} contentContainerClassName="px-5 pb-6 pt-5" keyboardShouldPersistTaps="handled">
+          {existing && isPaidBack(existing) && (
+            <View className="mb-4 flex-row items-center justify-between rounded-control bg-surface px-4 py-3">
+              <Text className="flex-1 text-[14px] text-ink-2">Paid back by work — not counted</Text>
+              <Button small kind="quiet" label="Undo" disabled={busy} onPress={undoPaidBack} />
+            </View>
+          )}
           {!transfer && (
             <View className="flex-row rounded-control bg-surface p-1">
               {(['expense', 'income'] as const).map(t => (

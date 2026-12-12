@@ -15,7 +15,8 @@ import { addMonths, INCOME_CATEGORIES, isoDay, merchantKey, rangeFor, stepRange,
 import { compactMoney, money } from '@/lib/format'
 import { haptic } from '@/lib/haptics'
 import { byDay, categoryOf, dayLabel, expenseCategories, thisMonth } from '@/lib/money-data'
-import { setCategoryFor } from '@/lib/mutations'
+import { setCategoryFor, setPaidBack } from '@/lib/mutations'
+import { isPaidBack, paidBackPatch } from '@engine/reimbursed.ts'
 import { summarise } from '@/lib/spend-summary'
 import { useAccount, type Transaction } from '@/state/account'
 import { useAuth } from '@/state/auth'
@@ -64,6 +65,22 @@ function Activity({ owner, context, initialCategory, initialMonth }: {
   const toggle = (id: string) => setSelected(prev => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const startSelect = (id?: string) => { setSelecting(true); setSelected(new Set(id ? [id] : [])) }
   const stopSelect = () => { setSelecting(false); setSelected(new Set()); setPicking(false) }
+  // Paid back (D-159): only expenses, income and rows already paid back can be ticked for it.
+  const pickedRows = (data?.transactions ?? []).filter(t => selected.has(t.id) && (t.transaction_type === 'expense' || t.transaction_type === 'income' || isPaidBack(t)))
+  const undoPaidBack = pickedRows.length > 0 && pickedRows.every(isPaidBack)
+  const paidBack = async () => {
+    haptic.select(); setSaving(true)
+    const rows = pickedRows
+    const undo = undoPaidBack
+    const problem = await setPaidBack(rows, undo)
+    setSaving(false)
+    if (problem) { haptic.warn(); Alert.alert(problem); return }
+    haptic.success(); stopSelect(); await refresh()
+    Alert.alert(undo ? 'Put back' : 'Marked paid back by work', undo ? undefined : 'They no longer count as spending or income.', undo ? undefined : [
+      { text: 'OK' },
+      { text: 'Undo', onPress: async () => { const p = await setPaidBack(rows.map(r => ({ id: r.id, ...paidBackPatch(r)! })), true); if (p) Alert.alert(p); refresh() } },
+    ])
+  }
   const oldest = addMonths(thisMonth(), -12)
 
   const range = useMemo(() => rangeFor(preset, endMonth), [preset, endMonth])
@@ -191,6 +208,10 @@ function Activity({ owner, context, initialCategory, initialMonth }: {
             })()}
             allShown={() => { haptic.select(); setSelected(new Set(shown.map(t => t.id))) }}
             onPick={() => { haptic.tick(); setPicking(true) }}
+            paidBackLabel={undoPaidBack ? 'Undo paid back' : 'Mark paid back'}
+            paidBackCount={pickedRows.length}
+            onPaidBack={paidBack}
+            busy={saving}
             onCancel={() => { haptic.tick(); stopSelect() }}
           />
         )}
@@ -285,8 +306,9 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
 }
 
 /** The bar along the bottom in select mode: how many are ticked, quick picks, and the one action. */
-function SelectBar({ count, sameMerchant, allShown, onPick, onCancel }: {
+function SelectBar({ count, sameMerchant, allShown, onPick, onCancel, paidBackLabel, paidBackCount, onPaidBack, busy }: {
   count: number; sameMerchant: { n: number; select: () => void } | null; allShown: () => void; onPick: () => void; onCancel: () => void
+  paidBackLabel: string; paidBackCount: number; onPaidBack: () => void; busy: boolean
 }) {
   return (
     <View className="absolute left-0 right-0 top-0 border-b border-border bg-ground px-5 pb-3 pt-2"
@@ -302,7 +324,10 @@ function SelectBar({ count, sameMerchant, allShown, onPick, onCancel }: {
             <Text className="text-[13px] font-semibold text-ink">All {sameMerchant.n} from merchant</Text>
           </Pressable>
         )}
-        <Button style={{ flex: 1 }} small label="Change category" disabled={count === 0} onPress={onPick} />
+        <Button style={{ flex: 1 }} small kind="quiet" label="Change category" disabled={count === 0} onPress={onPick} />
+      </View>
+      <View className="mt-3">
+        <Button small label={paidBackLabel} disabled={paidBackCount === 0 || busy} onPress={onPaidBack} />
       </View>
     </View>
   )
