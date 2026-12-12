@@ -881,6 +881,7 @@ const articleMetaBySlug: Record<string, LearnArticleMeta> = {
     primaryStage: 'building-momentum',
     secondaryStages: ['approaching-fire'],
     relatedCalculators: [
+      { href: '/calculators/fat-fire', label: 'Fat FIRE Calculator' },
       { href: '/calculators/4-percent-rule', label: 'FIRE Number Calculator' },
       { href: '/calculators/coast-fire', label: 'Coast FIRE Calculator' },
     ],
@@ -889,6 +890,7 @@ const articleMetaBySlug: Record<string, LearnArticleMeta> = {
     primaryStage: 'living-in-fire',
     secondaryStages: ['approaching-fire'],
     relatedCalculators: [
+      { href: '/calculators/barista-fire', label: 'Barista FIRE Calculator' },
       { href: '/calculators/coast-fire', label: 'Coast FIRE Calculator' },
       { href: '/calculators/4-percent-rule', label: 'FIRE Number Calculator' },
     ],

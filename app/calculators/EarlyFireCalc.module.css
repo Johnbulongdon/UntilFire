@@ -1,0 +1,82 @@
+/* Shared by the Barista FIRE, Fat FIRE, 72(t) and Roth ladder calculators. */
+.page input:focus-visible,
+.page select:focus-visible,
+.page a:focus-visible,
+.page button:focus-visible {
+  outline: 2px solid var(--uf-green);
+  outline-offset: 4px;
+}
+
+.inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--uf-s5);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--uf-s5);
+  margin-bottom: var(--uf-s5);
+}
+
+.results > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: var(--uf-s2);
+}
+
+.track {
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--uf-border);
+}
+
+.primaryLink {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--uf-s2);
+  min-height: 48px;
+  padding: var(--uf-s3) var(--uf-s5);
+  border-radius: var(--uf-r-pill);
+  background: var(--uf-green);
+  color: var(--uf-card);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  text-align: center;
+}
+
+:global(.dark) .primaryLink {
+  color: var(--uf-ground);
+}
+
+@media (max-width: 600px) {
+  .inputs,
+  .results {
+    grid-template-columns: 1fr;
+  }
+
+  .results > div + div {
+    border-top: 1px solid var(--uf-border);
+    padding-top: var(--uf-s4);
+  }
+
+  .barRow {
+    grid-template-columns: 96px minmax(0, 1fr) 64px;
+  }
+
+  .primaryLink {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

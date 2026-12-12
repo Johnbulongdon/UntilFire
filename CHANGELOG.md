@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — Barista FIRE and Fat FIRE calculators
+
+- **New `/calculators/barista-fire`:** Barista number (spending − part-time income ÷ withdrawal rate), years of full-time saving to get there, and the years the part-time job then has to last while the portfolio pays the gap and grows to the full FIRE number (`lib/barista-fire.ts`). Worked example, part-time income table, FAQ and SoftwareApplication/FAQPage schema. Semrush (US): "barista fire calculator" 1,000 searches a month, keyword difficulty 4; "barista fire" 1,600, KD 26; UntilFire had no page for either.
+- **New `/calculators/fat-fire`:** Lean, regular, Chubby and Fat FIRE numbers at 4%, 3.5% and 3%, and years of saving to each lifestyle at your savings (`lib/fire-tiers.ts`). States that the bands are community usage, not definitions (Chubby about $100k–$200k a year; older writing, including our guide, puts Fat at $100k+). Semrush: "fat fire calculator" 390, KD 14; "chubby fire" 590, KD 14; "lean fire calculator" 170, KD 17.
+- Both use `DEFAULT_RETURN_PCT` and `yearsToTarget`, so they agree with the freedom date. Linked from the calculators hub, the sitemap, the Coast FIRE page and the Barista / Lean vs Fat guides. `npm run test:fire-gap-pages` checks the maths and page wiring.
+
 ## 2026-12-12 — Dashboard greeting and Profile load survive a busy sign-in
 
 - **Home greeting:** the greeting's name came from a `Promise.all` of the profile row and a second `supabase.auth.getUser()`. That call takes the browser's auth lock; when another request stole it, it rejected, the whole `Promise.all` failed with an unhandled rejection (Sentry UNTILFIRE-WEB-8 on `/dashboard`) and the greeting lost the saved display name too. It now reads the provider name from the session the load already has, and falls back to it if the profile read fails.
