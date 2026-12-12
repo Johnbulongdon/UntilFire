@@ -42,6 +42,7 @@ export default function ImportCsv() {
   const [flip, setFlip] = useState(false)
   const [skipDupes, setSkipDupes] = useState(true)
   const [dupes, setDupes] = useState<Set<number> | null>(null)
+  const [showDupes, setShowDupes] = useState(false)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
@@ -170,9 +171,28 @@ export default function ImportCsv() {
                 <Switch accessibilityLabel="Skip rows already imported" value={skipDupes} onValueChange={v => { haptic.select(); setSkipDupes(v) }} trackColor={{ true: colors.green, false: colors.border2 }} />
               </Row>
             )}
+            {dupes && dupes.size > 0 && (
+              <View className="rounded-card border border-border bg-card p-4">
+                <Pressable accessibilityRole="button" onPress={() => { haptic.select(); setShowDupes(v => !v) }} className="min-h-[44px] flex-row items-center justify-between">
+                  <Text className="text-[15px] font-semibold text-ink">{dupes.size} already here</Text>
+                  <Text className="text-[14px] font-semibold text-ink underline">{showDupes ? 'Hide' : dupes.size === 1 ? 'See it' : 'See them'}</Text>
+                </Pressable>
+                {showDupes && parsed.filter((_, i) => dupes.has(i)).map((t, i) => (
+                  <View key={i} className="mt-2 flex-row items-center justify-between border-t border-border pt-2">
+                    <View className="flex-1 pr-3">
+                      <Text numberOfLines={1} className="text-[14px] text-ink-2">{t.description}</Text>
+                      <Text className="text-[12px] text-ink-3">{t.date}</Text>
+                    </View>
+                    <Text className="font-mono text-[14px] text-ink-2">
+                      {t.transaction_type === 'expense' ? '−' : t.transaction_type === 'income' ? '+' : ''}{moneyIn(t.amount, t.currency)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
 
             <View className="rounded-card border border-border bg-card p-4">
-              <Text className="text-[13px] text-ink-3">To import</Text>
+              <Text className="text-[13px] text-ink-3">{dupes && dupes.size > 0 && skipDupes ? 'New ones to import' : 'To import'}</Text>
               <Text className="mt-1 font-mono text-[24px] text-ink">{toImport.length} transactions</Text>
               <Text className="text-[13px] text-ink-2">{spending} spending · {income} income · {toImport.length - spending - income} transfers</Text>
               {toImport.slice(0, 5).map((t, i) => (
