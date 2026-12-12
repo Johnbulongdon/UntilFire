@@ -73,6 +73,12 @@ const lifecycle = readFileSync('lib/lifecycle.ts', 'utf8');
 check('the admin page expects the refresh daily',
   /PLAID_SYNC: "plaid_sync"/.test(lifecycle) && /\[JOBS\.PLAID_SYNC\]: 24,/.test(lifecycle));
 
+// ── The changed-transaction update only names columns expenses has
+const plaidSync = readFileSync('lib/plaid-sync.ts', 'utf8');
+const modifiedUpdate = plaidSync.slice(plaidSync.indexOf('// Update modified'), plaidSync.indexOf('Could not update imported transactions'));
+check('the changed-transaction update sets no updated_at (expenses has none, so PostgREST rejects it)',
+  modifiedUpdate.length > 0 && !/updated_at\s*:/.test(modifiedUpdate));
+
 let failed = 0;
 for (const c of checks) {
   console.log(`${c.ok ? '✓' : '✗'} ${c.name}${c.detail ? `  — ${c.detail}` : ''}`);
