@@ -1,3 +1,18 @@
+import { REAL_RETURN, yearsToTarget } from './fire/strategies/traditional.ts'
+
+/**
+ * Years from $0 to 25x spending at a given savings rate, using the same
+ * engine and real return as the calculator, so the guides and the result
+ * never disagree.
+ */
+function yearsAtSavingsRate(rate: number): number {
+  const income = 100_000
+  const saving = income * rate
+  return Math.round(yearsToTarget(0, saving, (income - saving) * 25, REAL_RETURN) ?? 65)
+}
+const RETURN_PCT = +(REAL_RETURN * 100).toFixed(1)
+const sr = (rate: number) => `~${yearsAtSavingsRate(rate)} years`
+
 export type BodyNode =
   | { type: 'h2'; text: string }
   | { type: 'h3'; text: string }
@@ -209,7 +224,7 @@ export const learnArticles: LearnArticle[] = [
     description: 'What FIRE means in personal finance, how the FIRE number works, and the key numbers behind retiring early — with a quick calculator for your own number.',
     category: 'FIRE Basics',
     publishedAt: '2026-05-01',
-    updatedAt: '2026-09-25',
+    updatedAt: '2026-12-12',
     readTime: '7 min read',
     body: [
       h2('What does FIRE mean?'),
@@ -224,12 +239,12 @@ export const learnArticles: LearnArticle[] = [
       h2('Why savings rate is the most powerful lever'),
       p('The critical variable in FIRE is your savings rate — the percentage of take-home income you invest each month. Because a higher rate simultaneously grows your portfolio faster and proves you can live on less, it has a compounding effect on your timeline.'),
       ul([
-        '10% savings rate → ~40 years to financial independence',
-        '30% savings rate → ~25 years',
-        '50% savings rate → ~17 years',
-        '70% savings rate → ~8 years',
+        `10% savings rate → ${sr(0.1)} to financial independence`,
+        `30% savings rate → ${sr(0.3)}`,
+        `50% savings rate → ${sr(0.5)}`,
+        `70% savings rate → ${sr(0.7)}`,
       ]),
-      p('These timelines hold across a wide range of income levels because the ratio is what matters, not the raw amount. A household earning $80,000 and saving $40,000 builds wealth faster than one earning $200,000 and saving $20,000.'),
+      p(`These timelines start from $0 and assume a ${RETURN_PCT}% yearly return after inflation, the same as the UntilFire calculator. They hold across a wide range of income levels because the ratio is what matters, not the raw amount. A household earning $80,000 and saving $40,000 builds wealth faster than one earning $200,000 and saving $20,000.`),
       h2('The different types of FIRE'),
       p('The FIRE movement has branched into several variants, each targeting a different lifestyle and timeline:'),
       ul([
@@ -326,23 +341,24 @@ export const learnArticles: LearnArticle[] = [
     description: 'High income helps, but the percentage you keep is what moves your FIRE date the fastest.',
     category: 'FIRE Basics',
     publishedAt: '2026-04-29',
+    updatedAt: '2026-12-12',
     readTime: '4 min read',
     body: [
       h2('The savings rate formula'),
-      p('Savings rate is simply the percentage of your take-home income that you invest each month. A household earning $6,000 per month and saving $2,400 has a 40% savings rate. The same household saving $600 has a 10% savings rate — and will take roughly three times as long to reach financial independence.'),
+      p('Savings rate is simply the percentage of your take-home income that you invest each month. A household earning $6,000 per month and saving $2,400 has a 40% savings rate. The same household saving $600 has a 10% savings rate — and will take more than twice as long to reach financial independence.'),
       p('Income raises your ceiling, but savings rate controls momentum. A household keeping 40% of take-home pay often reaches financial independence faster than one earning more but saving only 10%.'),
       h2('How savings rate affects your timeline'),
       p('Savings rate has a compound effect on your FIRE timeline: it simultaneously increases how much you invest and reduces how large a portfolio you need. The approximate timelines:'),
       ul([
-        '10% savings rate → ~40 years to financial independence',
-        '20% → ~37 years',
-        '30% → ~28 years',
-        '40% → ~22 years',
-        '50% → ~17 years',
-        '65% → ~10–12 years',
-        '75%+ → ~7–8 years',
+        `10% savings rate → ${sr(0.1)} to financial independence`,
+        `20% → ${sr(0.2)}`,
+        `30% → ${sr(0.3)}`,
+        `40% → ${sr(0.4)}`,
+        `50% → ${sr(0.5)}`,
+        `65% → ${sr(0.65)}`,
+        `75% → ${sr(0.75)}`,
       ]),
-      p('These estimates hold across a wide range of income levels because the ratio is what matters, not the dollar amount.'),
+      p(`These estimates start from $0 and assume a ${RETURN_PCT}% yearly return after inflation, the same as the UntilFire calculator. They hold across a wide range of income levels because the ratio is what matters, not the dollar amount.`),
       h2('Where to find savings rate gains'),
       p('The most high-leverage places to improve savings rate, in rough order of impact:'),
       ul([
@@ -353,7 +369,7 @@ export const learnArticles: LearnArticle[] = [
       ]),
       p('A household that addresses even two of these categories can often add 15–20 percentage points to its savings rate without dramatically reducing quality of life.'),
       h2('The savings rate ceiling'),
-      p('The goal is not deprivation. It is building a durable monthly surplus that compounds for years. A 30–40% savings rate sustained over 15–20 years is enough to reach financial independence for most households. A very high savings rate (60–70%+) is possible for high earners with low fixed costs, but is not the only path.'),
+      p('The goal is not deprivation. It is building a durable monthly surplus that compounds for years. A 30–40% savings rate sustained over about 20–25 years is enough to reach financial independence for most households. A very high savings rate (60–70%+) is possible for high earners with low fixed costs, but is not the only path.'),
     ],
   },
   {

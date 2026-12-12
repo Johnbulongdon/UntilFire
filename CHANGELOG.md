@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Guides use the calculator's own timelines; landing numbers without scripts
+
+- **Learn:** "What is FIRE" and "Why savings rate matters" listed savings-rate timelines from a 5% return (50% savings → ~17 years), while the calculator uses the S&P 500's 6.9% real return (→ 15 years). Both lists are now worked out from `yearsToTarget` and `REAL_RETURN`, so they can't drift again, and say they start from $0. Two related lines corrected ("roughly three times as long" → "more than twice", "15–20 years" → "about 20–25 years"). Both articles dated 12 December.
+- **Landing:** the example counters (freedom age 52, $214 until payday) held "0" in the page itself and only counted up once scripts ran, so search engines, screen readers and no-script visitors saw 0. The markup now holds the real values; scripts reset to 0 and count up as before. "Answer 5 questions" now reads "Answer a few quick questions", since the hero says "Question 1 of 10".
+
 ## 2026-12-12 — Paid back (phone)
 
 - **Transactions (phone):** Select now has **Mark paid back** / **Undo paid back**, saved 20 at a time and put back if a write fails. Rows say "Paid back by work"; the edit sheet shows "Paid back by work — not counted" with Undo. Same tags and maths as the website (D-159).
