@@ -380,8 +380,9 @@ export default function ExpectedPaymentsTab({
       ...leaseFields(),
     };
     try {
-      const query = supabase.from("expected_payments");
-      const { data, error } = await (editingId ? query.update(payload).eq("id", editingId) : query.insert(payload))
+      const { data, error } = await (editingId
+        ? supabase.from("expected_payments").update(payload).eq("id", editingId).eq("user_id", userId)
+        : supabase.from("expected_payments").insert(payload))
         .select(SELECT_COLUMNS).single();
       if (error || !data) {
         setSaveError(guided ? "Couldn’t save your payday. Try again." : "Couldn’t save this payment. Try again.");

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Expected payments: edits scoped to the owner
+
+- **Upcoming payments:** saving an edit now also filters on the signed-in `user_id`, so it can only ever touch your own row once household sharing (0016) widens reads. The update and insert are written inline, so `npm run test:household-rls` sees them as writes and passes again (it failed on this file).
+
 ## 2026-12-12 — Guides use the calculator's own timelines; landing numbers without scripts
 
 - **Learn:** "What is FIRE" and "Why savings rate matters" listed savings-rate timelines from a 5% return (50% savings → ~17 years), while the calculator uses the S&P 500's 6.9% real return (→ 15 years). Both lists are now worked out from `yearsToTarget` and `REAL_RETURN`, so they can't drift again, and say they start from $0. Two related lines corrected ("roughly three times as long" → "more than twice", "15–20 years" → "about 20–25 years"). Both articles dated 12 December.
