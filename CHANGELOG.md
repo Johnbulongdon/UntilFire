@@ -4,6 +4,17 @@
 
 - **Upcoming payments:** saving an edit now also filters on the signed-in `user_id`, so it can only ever touch your own row once household sharing (0016) widens reads. The update and insert are written inline, so `npm run test:household-rls` sees them as writes and passes again (it failed on this file).
 
+## 2026-12-12 — Guides use the calculator's own timelines; landing numbers without scripts
+
+- **Learn:** "What is FIRE" and "Why savings rate matters" listed savings-rate timelines from a 5% return (50% savings → ~17 years), while the calculator uses the S&P 500's 6.9% real return (→ 15 years). Both lists are now worked out from `yearsToTarget` and `REAL_RETURN`, so they can't drift again, and say they start from $0. Two related lines corrected ("roughly three times as long" → "more than twice", "15–20 years" → "about 20–25 years"). Both articles dated 12 December.
+- **Landing:** the example counters (freedom age 52, $214 until payday) held "0" in the page itself and only counted up once scripts ran, so search engines, screen readers and no-script visitors saw 0. The markup now holds the real values; scripts reset to 0 and count up as before. "Answer 5 questions" now reads "Answer a few quick questions", since the hero says "Question 1 of 10".
+- **Learn hub:** Starting Out promised "What FIRE is and why your savings rate matters most" but showed three emergency-fund reads. It now shows What is FIRE, Why savings rate matters, and How much to keep for emergencies; the other two emergency reads stay on the stage pages. Building Momentum lists its investing reads first, so the hub shows index funds, diversification and allocation, as its tagline says.
+- **/fire-calculator:** the quick calculator's note said "7% yearly growth after inflation" while its worked example and result use 6.9%. The note (and the Traditional FIRE strategy description) now print `REAL_RETURN`.
+
+## 2026-12-12 — Bank sync no longer gets stuck on a changed transaction
+
+- **Bank sync:** when Plaid sent a changed transaction (usually a pending one that posted), the update also set `updated_at`, a column `expenses` doesn't have. PostgREST rejected it with a 400, the sync stopped before saving its cursor, and the same connection failed every night after (one connection stuck since 26 October; Vercel's `cron/plaid-sync` error "Could not update imported transactions"). The update now names only real columns, so the next nightly run catches up. `npm run test:plaid-refresh` checks it.
+
 ## 2026-12-12 — Paid back (phone)
 
 - **Transactions (phone):** Select now has **Mark paid back** / **Undo paid back**, saved 20 at a time and put back if a write fails. Rows say "Paid back by work"; the edit sheet shows "Paid back by work — not counted" with Undo. Same tags and maths as the website (D-159).

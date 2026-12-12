@@ -105,7 +105,7 @@ function compute({
 export const traditionalStrategy: FireStrategy = {
   id: 'traditional',
   label: 'Traditional FIRE',
-  description: '25× annual expenses, 4% safe withdrawal rate, 7% real return.',
+  description: `25× annual expenses, 4% safe withdrawal rate, ${+(REAL_RETURN * 100).toFixed(1)}% real return.`,
   compute,
 };
 

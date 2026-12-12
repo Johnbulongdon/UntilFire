@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Card, Field, Input } from '@/components/ui'
-import { calcFIRE } from '@/lib/fire'
+import { calcFIRE, REAL_RETURN } from '@/lib/fire'
 import { fireNumber } from '@/lib/fire-number'
 import { formatMoney } from '@/lib/money'
 import PublicSkyBand from '@/app/components/PublicSkyBand'
@@ -66,7 +66,7 @@ export default function QuickFireStart({ initial, title, intro }: { initial: { s
       <div className="uf-calc-results" style={{ background: 'var(--uf-surface)' }}>
         <Card>
           <p className="uf-t-small" style={{ margin: '0 0 var(--uf-s4)', color: 'var(--uf-ink-2)' }}>
-            25 × yearly spending (the 4% rule), with 7% yearly growth after inflation. An estimate, not advice.
+            25 × yearly spending (the 4% rule), with {+(REAL_RETURN * 100).toFixed(1)}% yearly growth after inflation. An estimate, not advice.
           </p>
           <Link
             href="/?source=fire-calculator"
