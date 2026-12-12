@@ -1182,7 +1182,7 @@ export default function HomeClient() {
       return;
     }
     landingTracked.current = false;
-    if (screen !== "reveal") return;
+    if (screen === "reveal") return;
     const stepMap: Partial<Record<Screen, CalculatorStepId>> = {
       city: "city",
       income: "income",
