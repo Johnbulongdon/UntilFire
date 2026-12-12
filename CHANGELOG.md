@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Paid back (website)
+
+- **Transactions:** new **Select** button. Pick expenses (and the money in from work) and tap "Mark paid back": they become transfers tagged `reimbursed` / `reimbursement`, so spending, budgets, Until payday and the freedom date leave them out. The list says "Paid back by work"; Undo is in the toast, the bar and the edit form. Bank re-sync keeps them. Separate from "Work cost", which still counts. No migration; the phone matches the maths but has no button yet (D-159). `npm run test:reimbursed`.
+
 ## 2026-12-12 — Sign-up on Your sky, auth on AI routes, encrypted Plaid tokens (website)
 
 - **Your sky:** the sign-up actions (Google or email) now sit on the stars page itself; "See my Home" is the quiet link. The separate save page (step 7) still works. "See my Home" now sends `funnel_reveal_cta_clicked` with the new `placement=see_home`. `/preview` with no kept answers sends the new `funnel_guest_home_redirected` (`reason=no_result`) before going back to the calculator. Journeys map text updated.

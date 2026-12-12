@@ -80,6 +80,8 @@ export async function syncPlaidItem(
     return existing;
   };
   const filedByHand = (r: Existing) => !!r.category && r.category !== autoCategory(r);
+  // Marked "paid back" (D-159): a transfer by choice, so a re-sync must not turn it back.
+  const paidBack = (r: Existing) => (r.tags ?? []).some((t) => t === "reimbursed" || t === "reimbursement");
   const ownTags = (r: Existing) => (r.tags ?? []).filter((t) => !t.startsWith("sys:"));
 
   // Upsert added
@@ -104,6 +106,7 @@ export async function syncPlaidItem(
       if (!old || !row) continue;
       const keep: Record<string, unknown> = {};
       if (filedByHand(old)) { keep.category = old.category; keep.sub_category = old.sub_category; keep.transaction_type = old.transaction_type; }
+      else if (paidBack(old)) keep.transaction_type = old.transaction_type;
       if (ownTags(old).length) keep.tags = [...new Set([...row.tags.filter((t) => t !== "sys:pending"), ...ownTags(old)])];
       if ((old.refund_amount ?? 0) > 0) keep.refund_amount = Math.min(old.refund_amount ?? 0, row.amount);
       if (Object.keys(keep).length) {
@@ -120,13 +123,14 @@ export async function syncPlaidItem(
     if (!row) continue;
     const old = modifiedBefore.get(tx.transaction_id);
     const mine = old ? filedByHand(old) : false;
+    const keepType = !!old && paidBack(old);
     const { error } = await admin
       .from("expenses")
       .update({
         amount: row.amount,
         description: row.description,
         // Plaid's category only where the person hasn't filed it themselves.
-        ...(mine ? {} : { category: row.category, transaction_type: row.transaction_type }),
+        ...(mine ? {} : { category: row.category, ...(keepType ? {} : { transaction_type: row.transaction_type }) }),
         ...(old ? { tags: [...new Set([...ownTags(old), ...row.tags])] } : {}),
         // A pending transaction that posts is exactly when Plaid starts
         // sending a real time and a settled category, so re-read both.

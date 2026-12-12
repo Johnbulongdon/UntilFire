@@ -3746,3 +3746,12 @@ John approved a shareable picture of the free-days sky (prototype `share-card-20
 **Limits:** git history here is shallow (starts 2026-11-11), so "created after 1 October" could not be checked per page; no page is known to be newer than the window, and `RECENT_PATHS` in the generator is the place to list one. The byline reads "the UntilFire founder" and does not link until the name and bio are set in `lib/author.ts` (the founder page is a 404 in production until then).
 **Revisit:** quarterly. Regenerate from a fresh export; any hidden page that gained impressions returns to the index. Judge titles in complete 28-day windows (D-28).
 
+### D-159 — "Paid back": work expenses the employer reimburses (12 December 2026)
+
+**Status:** Active.
+**Decision:** On the website Transactions page, **Select** lets a person mark expenses (and the incoming money from work that paid them) as paid back. A paid-back row becomes a `transfer` plus a tag: `reimbursed` for the expense, `reimbursement` for the money in. Undo reverses it (`reimbursed` back to `expense`, `reimbursement` back to `income`, tag removed), from the toast, the bar, or the edit form. The list says "Paid back by work" and hides those two tags. Marking runs in chunks of 20 like other bulk edits. `lib/plaid-sync.ts` keeps the type of a row carrying either tag on re-sync (modified and pending-to-posted), as it already does for rows filed by hand.
+**Why a transfer:** every calculation already leaves transfers out (spending, income, budgets, Until payday D-90, the month story, the freedom-date 12-month average), so nothing new has to be taught to the maths, and the phone matches without a code change. It is the same pattern as confirming a card payment in Worth a look.
+**Why not "Work cost":** the `work` tag (D-106 classify) means a real cost you pay now that stops at retirement, so it stays in the freedom-date maths. Paid back is money that was never yours. They are different answers; do not merge them. A paid-back row may keep its `work` tag: the work average counts expenses only, so it drops out on its own.
+**No migration:** two tags on the existing `expenses` table.
+**Limits:** the phone shows these rows as transfers and its maths matches, but it has no button to mark or undo yet. No matching of an expense to its reimbursement; the person picks both.
+**Source:** `lib/reimbursed.ts`, `TransactionList` in `app/dashboard/TransactionsTab.tsx`, `npm run test:reimbursed`.
