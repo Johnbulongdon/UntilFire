@@ -8,6 +8,7 @@
  * out from balances as old as the last press.
  */
 
+import { decryptPlaidToken } from "@/lib/plaid-token";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PlaidApi, Transaction as PlaidTransaction } from "plaid";
 import { mapPlaidTx } from "@/lib/plaid";
@@ -48,7 +49,7 @@ export async function syncPlaidItem(
 
   while (hasMore) {
     const syncResp = await plaid.transactionsSync({
-      access_token: item.plaid_access_token,
+      access_token: decryptPlaidToken(item.plaid_access_token),
       cursor,
       count: 500,
       options: { include_personal_finance_category: true },
@@ -180,13 +181,13 @@ export async function syncPlaidItem(
     let accountsResp;
     if (opts.liveBalance) {
       try {
-        accountsResp = await plaid.accountsBalanceGet({ access_token: item.plaid_access_token });
+        accountsResp = await plaid.accountsBalanceGet({ access_token: decryptPlaidToken(item.plaid_access_token) });
       } catch (liveErr) {
         console.error("[plaid/sync] accountsBalanceGet, falling back to accountsGet:", liveErr);
-        accountsResp = await plaid.accountsGet({ access_token: item.plaid_access_token });
+        accountsResp = await plaid.accountsGet({ access_token: decryptPlaidToken(item.plaid_access_token) });
       }
     } else {
-      accountsResp = await plaid.accountsGet({ access_token: item.plaid_access_token });
+      accountsResp = await plaid.accountsGet({ access_token: decryptPlaidToken(item.plaid_access_token) });
     }
     const accountRows = accountsResp.data.accounts.map((a) => ({
       user_id: userId,
@@ -233,7 +234,7 @@ export async function syncPlaidItem(
       let total = Infinity;
       while (txs.length < total) {
         const resp = await plaid.transactionsGet({
-          access_token: item.plaid_access_token,
+          access_token: decryptPlaidToken(item.plaid_access_token),
           start_date: start,
           end_date: today,
           options: { account_ids: ids, count: 500, offset: txs.length },

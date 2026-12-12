@@ -50,7 +50,7 @@ const WEB_CALCULATOR: JourneyStep[] = [
   ...['Goal','City','Pay frequency','Income','Expenses','Saved','Age','Worry','Your home','Investing'].map((label, i) => ({label, action: 'Answer or skip optional question', route: '/', shot: 'calc:' + ['goal','city','pay','income','expenses','portfolio','age','worry','housing','investing'][i]})),
   ...['Freedom date','Life in years','Freedom number','Your monthly picture','Your first step'].map((label,i)=>({label,action:'Continue',route:'/',shot:'calc:'+['freedom-age','life','number','standing','first-step'][i]})),
   // Your sky: the free days as gold stars, right before the save step (2026-12-06).
-  { label: 'Your sky', action: 'See my Home, save my sky as a picture, or save my plan', route: '/', shot: 'calc:stars' },
+  { label: 'Your sky', action: 'Save with Google or email right here, see my Home, or save my sky as a picture', route: '/', shot: 'calc:stars' },
   // Peek before sign-up (2026-12-06): a read-only Home from the answers kept in this browser; its sticky "Save your plan" opens the same sign-up.
   { label: 'Guest Home', action: 'Save your plan', route: '/preview' },
 ]

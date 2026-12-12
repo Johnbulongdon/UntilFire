@@ -11,6 +11,7 @@
  * So a row is deleted only once Plaid has confirmed the connection is gone.
  */
 
+import { decryptPlaidToken } from "./plaid-token.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PlaidApi } from "plaid";
 import { plaidErrorCode } from "./plaid-errors.ts";
@@ -39,7 +40,7 @@ export async function removePlaidItems(plaid: ItemRemover, items: RemovableItem[
   const result: RemovalResult = { removed: [], failed: [] };
   for (const item of items) {
     try {
-      await plaid.itemRemove({ access_token: item.plaid_access_token });
+      await plaid.itemRemove({ access_token: decryptPlaidToken(item.plaid_access_token) });
       result.removed.push(item.id);
     } catch (err) {
       const errorCode = plaidErrorCode(err);

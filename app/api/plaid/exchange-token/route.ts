@@ -1,3 +1,4 @@
+import { encryptPlaidToken } from "@/lib/plaid-token";
 import { NextRequest, NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase-admin";
 import { Transaction as PlaidTransaction } from "plaid";
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         {
           user_id: user.id,
           plaid_item_id: plaidItemId,
-          plaid_access_token: accessToken,
+          plaid_access_token: encryptPlaidToken(accessToken),
           institution_id: body.institution_id,
           institution_name: body.institution_name,
           institution_logo: branding.logo,

@@ -154,9 +154,11 @@ async function aiCategorize(
   type: "expense" | "income" | "transfer"
 ): Promise<{ category: string; tags: string[] }> {
   try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error("not signed in");
     const res = await fetch("/api/categorise", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
       body: JSON.stringify({ description, type }),
     });
     if (!res.ok) throw new Error("categorise failed");
@@ -2027,9 +2029,11 @@ export default function TransactionsTab({ defaultCurrency = "USD", displayCurren
         forAi.map((t) => [t.description.toLowerCase(), { description: t.description, category: t.category }])
       ).values()];
 
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("not signed in");
       const res = await fetch("/api/classify-needs-wants", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ items }),
       });
       if (!res.ok) throw new Error("classification failed");

@@ -89,6 +89,7 @@ LOOPS_API_KEY
 PLAID_CLIENT_ID
 PLAID_SECRET
 PLAID_ENV
+PLAID_TOKEN_KEY            # 32+ chars; encrypts Plaid access tokens at rest (falls back to COINBASE_KEY_ENC_SECRET)
 NEXT_PUBLIC_EMAIL_SIGNIN   # "on" adds email-code sign-in; needs Supabase SMTP + code template first (D-18)
 ```
 
