@@ -139,7 +139,9 @@ export async function syncPlaidItem(
         pfc_primary: row.pfc_primary,
         pfc_detailed: row.pfc_detailed,
         pfc_confidence: row.pfc_confidence,
-        updated_at: new Date().toISOString(),
+        // Leave out an updated_at stamp. Expenses has no such column, and naming one makes
+        // PostgREST reject the whole update, which stopped the sync (and its
+        // cursor) for every connection with a changed transaction.
       })
       .eq("plaid_transaction_id", tx.transaction_id)
       .eq("user_id", userId);
