@@ -65,7 +65,7 @@ async function walkCalculator(page: Page, shoot: (name: string) => Promise<void>
     const answers: Record<string,string>={income:'6000',expenses:'3000',portfolio:'20000',age:'32'}
     if(answers[name]) await page.locator('.nh-intake .nh-amount, .nh-intake input[type=number]').first().fill(answers[name])
     if(name==='city') await page.getByRole('button',{name:/^(Continue|Skip)$/}).click()
-    else if(name==='save') break
+    else if(name==='stars') break
     else await page.getByRole('button',{name:/^(Continue|Continue →|Show my freedom date|Save my plan →|Save my plan)$/}).last().click()
   }
 }

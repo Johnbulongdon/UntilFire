@@ -56,11 +56,11 @@ const WEB_CALCULATOR: JourneyStep[] = [
 ]
 
 /** The calculator pages the screenshot script walks through, in order. */
-export const CALC_SHOTS = ['goal','city','pay','income','expenses','portfolio','age','worry','housing','investing','freedom-age','life','number','standing','first-step','stars','save'] as const
+export const CALC_SHOTS = ['goal','city','pay','income','expenses','portfolio','age','worry','housing','investing','freedom-age','life','number','standing','first-step','stars'] as const
 
 /** The calculator's save step is a night-sky page with the sign-up actions itself (Google, or email). */
 const WEB_SIGN_UP: JourneyStep[] = [
-  { label: 'Save and sign up', action: 'Save with Google or email', route: '/', shot: 'calc:save' },
+  { label: 'Save and sign up', action: 'Save with Google or email', route: '/' },
   { label: 'Google', route: '/auth/callback', external: true },
   { label: 'Home', route: '/dashboard', shot: 'user:/dashboard' },
 ]
