@@ -356,8 +356,9 @@ async function findDuplicates(parsed: ParsedImportTransaction[], rates: Record<s
     const rowForeign = extractEmbeddedForeignAmount(`${row.description} ${row.notes ?? ""}`);
     const match = (existing as DupeExisting[] | null)?.find((raw) => {
       if (claimed.has(raw.id)) return false;
-      // A refund never matches a purchase: same direction only (Dec 2026, +¥9.06 refund vs −¥29.17 ride).
-      if (raw.transaction_type && raw.transaction_type !== row.transaction_type) return false;
+      // A refund never matches a different purchase (Dec 2026, +¥9.06 refund vs −¥29.17 ride). The same row saved with the
+      // other direction still matches: older imports saved Alipay refunds (退款) as expenses.
+      if (raw.transaction_type && raw.transaction_type !== row.transaction_type && (raw.description ?? "").trim() !== row.description.trim()) return false;
       const e = { ...raw, amount: Number(raw.amount) };
       // A card line for an Alipay/WeChat purchase against the wallet's own row, either way round.
       // 10%: a card's rate can sit 7% from the market feed (6.6 vs 7.1 yuan, Oct 2026).
