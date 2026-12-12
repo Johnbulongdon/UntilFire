@@ -5,6 +5,10 @@
 - **Home greeting:** the greeting's name came from a `Promise.all` of the profile row and a second `supabase.auth.getUser()`. That call takes the browser's auth lock; when another request stole it, it rejected, the whole `Promise.all` failed with an unhandled rejection (Sentry UNTILFIRE-WEB-8 on `/dashboard`) and the greeting lost the saved display name too. It now reads the provider name from the session the load already has, and falls back to it if the profile read fails.
 - **Profile:** the same lock rejection would fail Profile's whole load (saved name, default and preferred currencies). `getUser` there now falls back to no user instead. The avatar/name lookup in the account menu gets a catch, so it can't raise an unhandled rejection either.
 
+## 2026-12-12 — Coast FIRE page: chart by age, and numbers that match the calculator
+
+- **Coast FIRE calculator page:** the worked example, the Social Security bars and the FAQ used a typed 7% real return while the calculator itself opens on 6.9% (the S&P 500 since 1928, `DEFAULT_RETURN_PCT`), so typing the page's own example into the calculator gave a different answer ($169,000, not $164,000). They now use the calculator's default. The single "number by age" table becomes a **Coast FIRE chart by age and retirement age** (ages 25–60 now, retiring at 50/55/60/65), from the same `coastNumberAt` maths. Search Console shows "coast fire chart" and related Coast queries at positions 40–50 with no page that answered them. `npm run test:coast-fire` pins the 6.9% examples and fails if the page goes back to a typed 7%.
+
 ## 2026-12-12 — Expected payments: edits scoped to the owner
 
 - **Upcoming payments:** saving an edit now also filters on the signed-in `user_id`, so it can only ever touch your own row once household sharing (0016) widens reads. The update and insert are written inline, so `npm run test:household-rls` sees them as writes and passes again (it failed on this file).
