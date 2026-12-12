@@ -1,4 +1,4 @@
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useRef } from 'react'
 import { WelcomeScreen } from '@/components/WelcomeScreen'
 import { haptic } from '@/lib/haptics'
@@ -24,7 +24,9 @@ export default function Welcome() {
   const { data } = useAccount()
   const { plan, savePlan } = usePlan()
   // Only a sign-in started here moves on from here (sign-up at the end of onboarding has its own route), and only once.
-  const asked = useRef(false)
+  // resume=sign-in: the app restarted from Google's return link (+native-intent), so that sign-in is still under way.
+  const { resume } = useLocalSearchParams<{ resume?: string }>()
+  const asked = useRef(resume === 'sign-in')
   useEffect(() => {
     if (!asked.current || !session || !data) return
     asked.current = false

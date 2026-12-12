@@ -2,7 +2,7 @@
 
 ## 2026-12-12 — Google sign-in on Android no longer loses people on the way back (phone)
 
-- **Sign-in (phone):** in PostHog, Android testers tapped Continue with Google, came back from Google and landed on the save page or the start of onboarding again, still signed out (Oct 29 to Nov 9, 0.2.1 and 0.2.2). When Android closes the app while Google is open, or reports the browser as dismissed, the `untilfire://auth?code=...` link was the only copy of the code and the app dropped it. The app now also listens for that link and finishes the sign-in from it (one exchange per code, shared with the normal path). A cold start from the link opens the save page, which shows the saved result and moves on to Home once signed in, instead of onboarding. `npm run test:auth-return`. Ships with the next phone update.
+- **Sign-in (phone):** in PostHog, Android testers tapped Continue with Google, came back from Google and landed on the save page or the start of onboarding again, still signed out (Oct 29 to Nov 9, 0.2.1 and 0.2.2). When Android closes the app while Google is open, or reports the browser as dismissed, the `untilfire://auth?code=...` link was the only copy of the code and the app dropped it. The app now also listens for that link and finishes the sign-in from it (one exchange per code, shared with the normal path). A cold start from the link opens Welcome with `resume=sign-in`, which moves on once signed in: to Home with the plan saved at the reveal, or with the account's own plan after Log in. `npm run test:auth-return`. Ships with the next phone update.
 
 ## 2026-12-12 — Expected payments: edits scoped to the owner
 

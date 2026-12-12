@@ -10,7 +10,7 @@ import { isAuthReturn } from '@/lib/auth-return'
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }) {
   if (!isAuthReturn(path)) return path
   // Cold start from the link: Android closed the app while Google was open. The code is
-  // exchanged in state/auth; the save page shows their saved result and moves on to Home
-  // once the session lands, instead of starting onboarding again.
-  return initial ? '/save-plan' : null
+  // exchanged in state/auth; Welcome, told a sign-in is under way, moves on once the session
+  // lands: to Home with the plan saved at the reveal, or the account's plan for Log in.
+  return initial ? '/onboarding?resume=sign-in' : null
 }
