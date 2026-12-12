@@ -3,10 +3,12 @@ import type { Session } from '@supabase/supabase-js'
 import { makeRedirectUri } from 'expo-auth-session'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import * as Crypto from 'expo-crypto'
+import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { isFirstSignIn } from '@/engine'
+import { authReturnCode } from '@/lib/auth-return'
 import { supabase } from '@/lib/supabase'
 import { Events, identify, track } from '@/lib/analytics'
 import { setCrashUser } from '@/lib/crash-reporting'
@@ -42,7 +44,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true) })
     const { data } = supabase.auth.onAuthStateChange((_event, next) => { setSession(next); identify(next?.user.id ?? null); setCrashUser(next?.user.id ?? null) })
-    return () => data.subscription.unsubscribe()
+    // Google's return link can arrive without the in-app browser's result: Android may close
+    // the app while Google is open (the link then starts it again), or report the browser as
+    // dismissed. Finish the sign-in from the link itself, so it isn't lost (Oct-Nov 2026:
+    // people came back to the sign-in page and had to start again).
+    const finishFromLink = (url: string | null) => {
+      const code = url ? authReturnCode(url) : null
+      if (code) exchangeOnce(code).catch(() => {})
+    }
+    Linking.getInitialURL().then(finishFromLink).catch(() => {})
+    const link = Linking.addEventListener('url', ({ url }) => finishFromLink(url))
+    return () => { data.subscription.unsubscribe(); link.remove() }
   }, [])
 
   const value = useMemo<AuthContextValue>(() => ({
@@ -72,10 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const params = new URL(result.url).searchParams
       const code = params.get('code')
       if (!code) return params.get('error_description') ?? "Google sign-in didn't finish. Please try again."
-      const exchanged = await supabase.auth.exchangeCodeForSession(code)
-      if (exchanged.error) return friendly(exchanged.error.message)
-      if (exchanged.data.session) welcomeIfNew(exchanged.data.session)
-      return null
+      return exchangeOnce(code)
     },
     signInWithApple: async () => {
       try {
@@ -112,6 +121,25 @@ export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
   return ctx
+}
+
+// One exchange per code: the browser's result and the return link can both carry it, and a
+// second exchange of the same code fails.
+const exchanges = new Map<string, Promise<string | null>>()
+
+function exchangeOnce(code: string): Promise<string | null> {
+  let pending = exchanges.get(code)
+  if (!pending) {
+    pending = supabase.auth.exchangeCodeForSession(code)
+      .then(({ data, error }) => {
+        if (error) return friendly(error.message)
+        if (data.session) welcomeIfNew(data.session)
+        return null
+      })
+      .catch(() => 'Something went wrong. Please try again.')
+    exchanges.set(code, pending)
+  }
+  return pending
 }
 
 /** As lib/auth-finish.ts does on the website: a first sign-in gets the welcome email. */

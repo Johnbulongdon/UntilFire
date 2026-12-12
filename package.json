@@ -53,6 +53,7 @@
     "test:first-step": "node --experimental-strip-types --no-warnings scripts/verify-first-step.ts",
     "test:backdrop-sample": "node --experimental-strip-types --no-warnings scripts/verify-backdrop-sample.ts",
     "test:journeys": "node --experimental-strip-types --no-warnings scripts/verify-journeys.ts",
+    "test:auth-return": "node --experimental-strip-types --no-warnings scripts/verify-auth-return.ts",
     "dev:login": "node --use-env-proxy --experimental-strip-types --no-warnings scripts/dev-login.ts",
     "journeys:capture": "node --experimental-strip-types --no-warnings scripts/capture-journeys.ts",
     "test:hysa-empty-state": "node scripts/verify-hysa-empty-state-card.mjs",

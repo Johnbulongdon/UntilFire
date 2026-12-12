@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Google sign-in on Android no longer loses people on the way back (phone)
+
+- **Sign-in (phone):** in PostHog, Android testers tapped Continue with Google, came back from Google and landed on the save page or the start of onboarding again, still signed out (Oct 29 to Nov 9, 0.2.1 and 0.2.2). When Android closes the app while Google is open, or reports the browser as dismissed, the `untilfire://auth?code=...` link was the only copy of the code and the app dropped it. The app now also listens for that link and finishes the sign-in from it (one exchange per code, shared with the normal path). A cold start from the link opens Welcome with `resume=sign-in`, which moves on once signed in: to Home with the plan saved at the reveal, or with the account's own plan after Log in. `npm run test:auth-return`. Ships with the next phone update.
+
 ## 2026-12-12 — Expected payments: edits scoped to the owner
 
 - **Upcoming payments:** saving an edit now also filters on the signed-in `user_id`, so it can only ever touch your own row once household sharing (0016) widens reads. The update and insert are written inline, so `npm run test:household-rls` sees them as writes and passes again (it failed on this file).

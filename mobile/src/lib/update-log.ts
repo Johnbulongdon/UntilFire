@@ -7,6 +7,7 @@ import * as Updates from 'expo-updates'
  * each line short and in plain words (the founder reads it to check a build).
  */
 export const UPDATE_LOG: { version: string; date: string; changes: string[] }[] = [
+  { version: '0.2.3', date: '2026-12-12', changes: ['Continue with Google finishes signing you in even if your phone closed the app while Google was open'] },
   { version: '0.2.3', date: '2026-12-12', changes: ['Importing a bank file shows the new rows to add, and a See them list of the ones already in your account'] },
   { version: '0.2.3', date: '2026-12-12', changes: ['Select transactions and tap Mark paid back when work paid you back; they stop counting as spending, and Undo puts them back'] },
   { version: '0.2.3', date: '2026-12-06', changes: ['Before you save, see your sky: a gold star for every day of the year your money already pays for', 'The save page shows your freedom age and three reasons to save, with Google or email'] },
