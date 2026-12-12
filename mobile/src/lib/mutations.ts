@@ -7,6 +7,7 @@ import { addRecurrence, isoDay, monthOf, parseIsoDate, type LifeVersion } from '
 import { supabase } from '@/lib/supabase'
 import type { Bill, MerchantRule } from '@/state/account'
 import { displayCurrency, fromUSD } from '@/lib/display-currency'
+import { isPaidBack, paidBackPatch, undoPaidBackPatch } from '@engine/reimbursed.ts'
 
 export interface TransactionDraft {
   id?: string
@@ -359,6 +360,25 @@ export async function setCategoryFor(ids: string[], category: string): Promise<s
     if (error) return 'Couldn\'t change them all. Please try again.'
   }
   return null
+}
+
+/**
+ * Mark rows paid back by work, or put them back (D-159, lib/reimbursed.ts), 20 at a time as the website does.
+ * If any write fails the rows already changed are put back, so a half-done change never stays.
+ */
+export async function setPaidBack(rows: { id: string; transaction_type: string; tags: string[] }[], undo: boolean): Promise<string | null> {
+  const patchOf = (r: { transaction_type: string; tags: string[] }) => (undo ? undoPaidBackPatch(r) : paidBackPatch(r))
+  const todo = rows.flatMap(r => { const patch = patchOf(r); return patch ? [{ r, patch }] : [] })
+  const done: typeof todo = []
+  let failed = false
+  for (let i = 0; i < todo.length && !failed; i += 20) {
+    const chunk = todo.slice(i, i + 20)
+    const results = await Promise.all(chunk.map(({ r, patch }) => supabase.from('expenses').update(patch).eq('id', r.id)))
+    results.forEach((res, j) => { if (res.error) failed = true; else done.push(chunk[j]) })
+  }
+  if (!failed) return null
+  await Promise.all(done.map(({ r }) => supabase.from('expenses').update({ transaction_type: r.transaction_type, tags: r.tags }).eq('id', r.id)))
+  return 'Couldn\'t save them all, so nothing changed. Please try again.'
 }
 
 /** File reviewed transactions: category, sub-category and the need/want tag, as the website's review does. */

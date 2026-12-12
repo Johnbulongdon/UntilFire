@@ -1,8 +1,12 @@
 # Changelog
 
+## 2026-12-12 — Paid back (phone)
+
+- **Transactions (phone):** Select now has **Mark paid back** / **Undo paid back**, saved 20 at a time and put back if a write fails. Rows say "Paid back by work"; the edit sheet shows "Paid back by work — not counted" with Undo. Same tags and maths as the website (D-159).
+
 ## 2026-12-12 — Paid back (website)
 
-- **Transactions:** new **Select** button. Pick expenses (and the money in from work) and tap "Mark paid back": they become transfers tagged `reimbursed` / `reimbursement`, so spending, budgets, Until payday and the freedom date leave them out. The list says "Paid back by work"; Undo is in the toast, the bar and the edit form. Bank re-sync keeps them. Separate from "Work cost", which still counts. No migration; the phone matches the maths but has no button yet (D-159). `npm run test:reimbursed`.
+- **Transactions:** new **Select** button. Pick expenses (and the money in from work) and tap "Mark paid back": they become transfers tagged `reimbursed` / `reimbursement`, so spending, budgets, Until payday and the freedom date leave them out. The list says "Paid back by work"; Undo is in the toast, the bar and the edit form. Bank re-sync keeps them. Separate from "Work cost", which still counts. No migration; the phone has the button too (D-159). `npm run test:reimbursed`.
 
 ## 2026-12-12 — Sign-up on Your sky, auth on AI routes, encrypted Plaid tokens (website)
 

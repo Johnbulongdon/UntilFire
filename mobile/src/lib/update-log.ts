@@ -8,6 +8,7 @@ import * as Updates from 'expo-updates'
  */
 export const UPDATE_LOG: { version: string; date: string; changes: string[] }[] = [
   { version: '0.2.3', date: '2026-12-12', changes: ['Importing a bank file shows the new rows to add, and a See them list of the ones already in your account'] },
+  { version: '0.2.3', date: '2026-12-12', changes: ['Select transactions and tap Mark paid back when work paid you back; they stop counting as spending, and Undo puts them back'] },
   { version: '0.2.3', date: '2026-12-06', changes: ['Before you save, see your sky: a gold star for every day of the year your money already pays for', 'The save page shows your freedom age and three reasons to save, with Google or email'] },
   { version: '0.2.3', date: '2026-12-05', changes: ['Home has a new look: a yellow sky with Bean, and your free days shown as a night sky with one star for each day'] },
   { version: '0.2.3', date: '2026-12-04', changes: ['Get a freedom buddy: invite one friend, cheer each other on, and see how far they are. You only share your percent, weeks closer and finished steps, never money'] },
