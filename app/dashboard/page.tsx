@@ -3361,7 +3361,7 @@ function UserNav({ onProfileClick, isProfileActive }: { onProfileClick: () => vo
       setName(full?.trim() ?? null);
       const pic = [meta.avatar_url, meta.picture].find((v): v is string => typeof v === "string" && v.startsWith("https://"));
       setAvatar(pic ?? null);
-    });
+    }).catch(() => {});
   }, []);
 
   // Initials, so someone whose picture fails to load still gets something
@@ -5947,13 +5947,17 @@ export default function Dashboard() {
       // The greeting's name: the one saved in Profile, then the sign-in
       // provider's. Never the email handle: "Good afternoon, ngjohn101"
       // reads like a bug (page rating, 5 Nov 2026).
-      Promise.all([
-        supabase.from("profiles").select("display_name").eq("user_id", session.user.id).maybeSingle(),
-        supabase.auth.getUser(),
-      ]).then(([{ data: p }, { data: { user } }]) => {
-        const saved = (p?.display_name as string | null | undefined)?.trim();
-        setUserName(saved || (user?.user_metadata?.full_name as string | undefined) || "");
-      });
+      // The provider's name comes from the session already in hand. A second
+      // supabase.auth.getUser() here took the auth lock while the rest of the
+      // load held it; when another request stole the lock it rejected, the
+      // whole Promise.all with it, and the greeting lost the saved name too
+      // (Sentry UNTILFIRE-WEB-8, unhandled rejection on /dashboard).
+      const providerName = (session.user.user_metadata?.full_name as string | undefined) || "";
+      supabase.from("profiles").select("display_name").eq("user_id", session.user.id).maybeSingle()
+        .then(({ data: p }) => {
+          const saved = (p?.display_name as string | null | undefined)?.trim();
+          setUserName(saved || providerName);
+        }, () => setUserName(providerName));
 
       // Bills already committed for the rest of this month. Budget "remaining"
       // is misleading without them: money earmarked for rent is not money you

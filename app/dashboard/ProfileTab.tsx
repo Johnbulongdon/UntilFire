@@ -102,7 +102,10 @@ export default function ProfileTab({
     async function load() {
       const [profileRes, userRes] = await Promise.all([
         supabase.from("profiles").select("display_name, default_currency, preferred_currencies").eq("user_id", userId).single(),
-        supabase.auth.getUser(),
+        // If another request steals the auth lock, getUser rejects. Without
+        // the catch that rejected the whole load and Profile showed none of
+        // the saved name or currencies.
+        supabase.auth.getUser().catch(() => ({ data: { user: null } })),
       ]);
 
       const p = profileRes.data;
