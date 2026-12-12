@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12 — Bank sync no longer gets stuck on a changed transaction
+
+- **Bank sync:** when Plaid sent a changed transaction (usually a pending one that posted), the update also set `updated_at`, a column `expenses` doesn't have. PostgREST rejected it with a 400, the sync stopped before saving its cursor, and the same connection failed every night after (one connection stuck since 26 October; Vercel's `cron/plaid-sync` error "Could not update imported transactions"). The update now names only real columns, so the next nightly run catches up. `npm run test:plaid-refresh` checks it.
+
 ## 2026-12-12 — Paid back (phone)
 
 - **Transactions (phone):** Select now has **Mark paid back** / **Undo paid back**, saved 20 at a time and put back if a write fails. Rows say "Paid back by work"; the edit sheet shows "Paid back by work — not counted" with Undo. Same tags and maths as the website (D-159).
