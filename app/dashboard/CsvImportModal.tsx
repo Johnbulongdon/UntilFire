@@ -322,7 +322,7 @@ function amountsClose(a: number, b: number): boolean {
 }
 
 
-type DupeExisting = { id: string; date: string; amount: number; currency: string; description: string | null };
+type DupeExisting = { id: string; date: string; amount: number; currency: string; description: string | null; transaction_type?: string | null };
 
 // Find rows in this file that look like ones already saved: within a couple
 // of days, and the same amount (directly, through a foreign amount printed
@@ -339,7 +339,7 @@ async function findDuplicates(parsed: ParsedImportTransaction[], rates: Record<s
   // fetched as candidates.
   const { data: existing } = await fetchAllPages((from, to) => supabase
     .from("expenses")
-    .select("id, date, amount, category, currency, description")
+    .select("id, date, amount, category, currency, description, transaction_type")
     .eq("user_id", session.user.id)
     .gte("date", shiftDate(minDate, -DUPLICATE_DATE_TOLERANCE_DAYS))
     .lte("date", shiftDate(maxDate, DUPLICATE_DATE_TOLERANCE_DAYS))
@@ -356,6 +356,8 @@ async function findDuplicates(parsed: ParsedImportTransaction[], rates: Record<s
     const rowForeign = extractEmbeddedForeignAmount(`${row.description} ${row.notes ?? ""}`);
     const match = (existing as DupeExisting[] | null)?.find((raw) => {
       if (claimed.has(raw.id)) return false;
+      // A refund never matches a purchase: same direction only (Dec 2026, +¥9.06 refund vs −¥29.17 ride).
+      if (raw.transaction_type && raw.transaction_type !== row.transaction_type) return false;
       const e = { ...raw, amount: Number(raw.amount) };
       // A card line for an Alipay/WeChat purchase against the wallet's own row, either way round.
       // 10%: a card's rate can sit 7% from the market feed (6.6 vs 7.1 yuan, Oct 2026).
@@ -690,7 +692,10 @@ export default function CsvImportModal({
 
   const currencyOptions = Array.from(new Set([defaultCurrency, ...preferredCurrencies, ...SUPPORTED_CURRENCIES])).filter(Boolean);
   const dates = parsedTransactions.map((t) => t.date).sort();
-  const sample = parsedTransactions.slice(0, 3);
+  // Once duplicates are known, show the rows that will be added, not the file's first rows.
+  const showingNew = duplicates !== null && (duplicates.length > 0);
+  const sample = (showingNew ? toAdd : parsedTransactions).slice(0, 3);
+  const moreNew = showingNew ? toAdd.length - sample.length : 0;
 
   const foundCard = (
     <div style={{ background: "var(--uf-mint)", borderRadius: "var(--uf-r-card)", padding: 20 }}>
@@ -712,7 +717,9 @@ export default function CsvImportModal({
   );
 
   const sampleList = sample.length > 0 && (
-    <ul style={{ ...panel, listStyle: "none", margin: 0, padding: "6px 18px" }} aria-label="First rows from your file">
+    <div>
+    {showingNew && <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>{toAdd.length === 1 ? "The new one" : "New ones"}</div>}
+    <ul style={{ ...panel, listStyle: "none", margin: 0, padding: "6px 18px" }} aria-label={showingNew ? "Rows we will add" : "First rows from your file"}>
       {sample.map((t, i) => {
         const cat = categoryDisplay(t.category, t.transaction_type, customs);
         return (
@@ -730,6 +737,8 @@ export default function CsvImportModal({
         );
       })}
     </ul>
+    {moreNew > 0 && <div className="uf-t-small" style={{ color: "var(--uf-ink-3)", marginTop: 6 }}>+ {moreNew} more</div>}
+    </div>
   );
 
   const dupeCount = duplicates?.length ?? 0;
@@ -818,7 +827,7 @@ export default function CsvImportModal({
             {step === "check" && dupeCount > 0 && (
               <Note tone="warn" icon="warning"
                 title={`${dupeCount} ${dupeCount === 1 ? "is" : "are"} already here.`}
-                action={<button type="button" onClick={() => setStep("dupes")} style={{ ...plainButton, fontWeight: 700, textDecoration: "underline", color: "var(--uf-ink)", minHeight: 44, padding: "0 4px" }}>See</button>}>
+                action={<button type="button" onClick={() => setStep("dupes")} style={{ ...plainButton, fontWeight: 700, textDecoration: "underline", color: "var(--uf-ink)", minHeight: 44, padding: "0 4px" }}>{dupeCount > 1 ? "See them" : "See it"}</button>}>
                 {keptCount > 0 ? `Keeping ${keptCount}, skipping ${dupeCount - keptCount}.` : dupeCount === 1 ? "We’ll skip it." : "We’ll skip them."}
               </Note>
             )}
