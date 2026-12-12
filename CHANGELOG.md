@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — Dashboard greeting and Profile load survive a busy sign-in
+
+- **Home greeting:** the greeting's name came from a `Promise.all` of the profile row and a second `supabase.auth.getUser()`. That call takes the browser's auth lock; when another request stole it, it rejected, the whole `Promise.all` failed with an unhandled rejection (Sentry UNTILFIRE-WEB-8 on `/dashboard`) and the greeting lost the saved display name too. It now reads the provider name from the session the load already has, and falls back to it if the profile read fails.
+- **Profile:** the same lock rejection would fail Profile's whole load (saved name, default and preferred currencies). `getUser` there now falls back to no user instead. The avatar/name lookup in the account menu gets a catch, so it can't raise an unhandled rejection either.
+
 ## 2026-12-12 — Expected payments: edits scoped to the owner
 
 - **Upcoming payments:** saving an edit now also filters on the signed-in `user_id`, so it can only ever touch your own row once household sharing (0016) widens reads. The update and insert are written inline, so `npm run test:household-rls` sees them as writes and passes again (it failed on this file).
