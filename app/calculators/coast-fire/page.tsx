@@ -8,17 +8,26 @@ import { authorSchema } from '@/lib/author'
 import { SITE_URL as SEO_SITE_URL } from '@/lib/site'
 
 /** When this page's content last changed (YYYY-MM-DD). Update with substantive edits. */
-const UPDATED_AT = '2026-12-07'
+const UPDATED_AT = '2026-12-12'
 import { DEFAULT_OG_IMAGE } from '@/lib/site'
 import { coastNumberAt, coastTarget } from '@/lib/coast-fire'
 import { formatMoney } from '@/lib/money'
 
 /**
- * The Social Security example, from the same maths as the calculator: the
- * worked example below (35, $50,000 a year, 4%, 7% real) plus a benefit from
- * 67. Computed rather than typed in, so the text cannot drift from the model.
+ * The page's examples use the calculator's own default return (the S&P 500
+ * since 1928 after inflation), so the numbers here are the ones a reader gets
+ * by typing the same inputs into the calculator above. They used a typed 7%
+ * while the calculator opened on 6.9%, and the two disagreed.
  */
-const SS = { age: 35, spend: 50_000, wr: 0.04, r: 0.07, benefit: 24_000, benefitAge: 67 }
+const R = DEFAULT_RETURN_PCT / 100
+const pct = (r: number) => `${Math.round(r * 1000) / 10}%`
+
+/**
+ * The Social Security example, from the same maths as the calculator: the
+ * worked example below (35, $50,000 a year, 4%) plus a benefit from 67.
+ * Computed rather than typed in, so the text cannot drift from the model.
+ */
+const SS = { age: 35, spend: 50_000, wr: 0.04, r: R, benefit: 24_000, benefitAge: 67 }
 const k = (n: number) => formatMoney(Math.round(n / 1000) * 1000)
 const ssIncome = (annual: number) => (annual > 0 ? [{ annual, startAge: SS.benefitAge }] : [])
 const coastWith = (retire: number, annual: number) =>
@@ -32,20 +41,29 @@ const SS_ROWS = [0, 12_000, 24_000, 36_000].map((annual) => ({
 }))
 
 /**
- * The plain worked example and the by-age table, from the same helpers as the
+ * The plain worked example and the chart, from the same helpers as the
  * calculator, so the text cannot drift from the model.
  */
-const EX = { age: 35, retire: 65, spend: 50_000, wr: 0.04, r: 0.07 }
+const EX = { age: 35, retire: 65, spend: 50_000, wr: 0.04, r: R }
 const exTarget = coastTarget(EX.spend, EX.wr, EX.r, EX.retire)
 const exYears = EX.retire - EX.age
 const exFactor = Math.pow(1 + EX.r, exYears)
 const exCoast = coastNumberAt(exTarget, EX.r, EX.age, EX.retire)
-const AGE_ROWS = [25, 30, 35, 40, 45, 50, 55].map((age) => ({
-  age,
-  years: EX.retire - age,
-  amount: formatMoney(Math.round(coastNumberAt(exTarget, EX.r, age, EX.retire) / 1000) * 1000),
-}))
 const scenarioAt = (r: number) => k(coastNumberAt(exTarget, r, EX.age, EX.retire))
+
+/**
+ * The Coast FIRE chart people search for: the number you need invested today,
+ * by your age now and the age you want to retire, for the same $1,250,000
+ * target. Ages past the retirement age are blank.
+ */
+const CHART_RETIRE = [50, 55, 60, 65]
+const CHART_AGES = [25, 30, 35, 40, 45, 50, 55, 60]
+const CHART_ROWS = CHART_AGES.map((age) => ({
+  age,
+  cells: CHART_RETIRE.map((retire) =>
+    age < retire ? k(coastNumberAt(coastTarget(EX.spend, EX.wr, R, retire), R, age, retire)) : null,
+  ),
+}))
 const SS_MAX = Math.max(...SS_ROWS.map((row) => Math.max(row.at65, row.at55)))
 
 // The rendered FAQ and structured answers share one source.
@@ -80,7 +98,7 @@ const faqs = [
   },
   {
     question: 'What inputs matter most for Coast FIRE?',
-    answer: `All four target assumptions matter. Spending changes the target proportionally; a lower withdrawal rate raises it. Return and years to retirement compound together. For a ${formatMoney(exTarget)} retirement target in ${exYears} years, the Coast number is about ${scenarioAt(0.07)} at 7% real return, ${scenarioAt(0.05)} at 5%, or ${scenarioAt(0.03)} at 3%. These are scenarios, not predicted returns.`,
+    answer: `All four target assumptions matter. Spending changes the target proportionally; a lower withdrawal rate raises it. Return and years to retirement compound together. For a ${formatMoney(exTarget)} retirement target in ${exYears} years, the Coast number is about ${scenarioAt(R)} at ${pct(R)} real return, ${scenarioAt(0.05)} at 5%, or ${scenarioAt(0.03)} at 3%. These are scenarios, not predicted returns.`,
   },
 ]
 
@@ -145,42 +163,51 @@ export default function CoastFirePage() {
               You are {EX.age}, you expect to spend {formatMoney(EX.spend)} a year in retirement, and
               you plan to stop at {EX.retire}. At a {Math.round(EX.wr * 100)}% withdrawal rate the full target is{' '}
               {formatMoney(exTarget)}. You have {exYears} years of growth ahead, so at a{' '}
-              {Math.round(EX.r * 100)}% real return the discount factor is 1.07<sup>{exYears}</sup>, or about{' '}
+              {pct(EX.r)} real return the discount factor is {(1 + EX.r).toFixed(3)}<sup>{exYears}</sup>, or about{' '}
               {exFactor.toFixed(1)}. Divide and you get roughly <strong>{k(exCoast)}</strong>. Reach
               that, and you could stop contributing today and still land on {formatMoney(exTarget)} at{' '}
               {EX.retire}, provided the assumed growth is achieved. This is a scenario, not a
               guaranteed outcome.
             </p>
 
-            <h3 className="uf-t-h3" style={{ margin: '0 0 var(--uf-s2)' }}>Coast FIRE number by age</h3>
+            <h2 className="uf-t-h2" style={{ margin: '0 0 var(--uf-s4)' }}>Coast FIRE chart by age and retirement age</h2>
             <p className="uf-t-body" style={{ margin: '0 0 var(--uf-s3)', color: 'var(--uf-ink-2)', lineHeight: 1.75 }}>
-              The same $1,250,000 target, a 7% real return, retiring at 65. Every year you wait,
-              the number you need today climbs — that is compounding working against you rather
-              than for you.
+              How much you need invested today to coast to {formatMoney(exTarget)} ({formatMoney(EX.spend)} a
+              year at a {Math.round(EX.wr * 100)}% withdrawal rate), by your age now and the age you want to
+              retire, at a {pct(R)} real return. Read across to see what retiring earlier costs; read down to
+              see what waiting costs: every year you wait, the number you need today climbs. The ratio is
+              what matters, not the currency, so read it in whatever you spend in.
             </p>
-            <div style={{ overflowX: 'auto', margin: '0 0 var(--uf-s4)' }}>
-              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 280 }}>
+            <div style={{ overflowX: 'auto', margin: '0 0 var(--uf-s3)' }}>
+              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 360 }}>
+                <caption className="uf-t-small" style={{ captionSide: 'bottom', textAlign: 'left', padding: 'var(--uf-s2) 0 0', color: 'var(--uf-ink-3)' }}>
+                  Coast FIRE number by current age (rows) and retirement age (columns), {formatMoney(exTarget)} target, {pct(R)} real return.
+                </caption>
                 <thead>
                   <tr>
-                    <th className="uf-t-label" style={{ textAlign: 'left', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Age</th>
-                    <th className="uf-t-label" style={{ textAlign: 'left', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Years left</th>
-                    <th className="uf-t-label" style={{ textAlign: 'right', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Coast number</th>
+                    <th scope="col" className="uf-t-label" style={{ textAlign: 'left', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Age now</th>
+                    {CHART_RETIRE.map((retire) => (
+                      <th key={retire} scope="col" className="uf-t-label" style={{ textAlign: 'right', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Retire at {retire}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {AGE_ROWS.map((row) => (
+                  {CHART_ROWS.map((row) => (
                     <tr key={row.age}>
-                      <td className="uf-t-data" style={{ padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)' }}>{row.age}</td>
-                      <td className="uf-t-data" style={{ padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>{row.years}</td>
-                      <td className="uf-t-data" style={{ padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', textAlign: 'right', fontWeight: 700 }}>{row.amount}</td>
+                      <th scope="row" className="uf-t-data" style={{ textAlign: 'left', fontWeight: 400, padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)' }}>{row.age}</th>
+                      {row.cells.map((cell, i) => (
+                        <td key={CHART_RETIRE[i]} className="uf-t-data" style={{ padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', textAlign: 'right', fontWeight: cell ? 700 : 400, color: cell ? undefined : 'var(--uf-ink-3)' }}>
+                          {cell ?? '—'}
+                        </td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p className="uf-t-small" style={{ margin: '0 0 var(--uf-s5)', color: 'var(--uf-ink-3)', lineHeight: 1.7 }}>
-              The ratio is what matters, not the currency — read these in whatever you spend in.
-              Change any assumption in the calculator above and the whole curve moves.
+              A dash means you are already past that retirement age. For your own spending, savings,
+              Social Security and return, use the calculator above.
             </p>
 
             <h2 className="uf-t-h2" style={{ margin: '0 0 var(--uf-s4)' }}>Coast FIRE with Social Security</h2>
@@ -225,7 +252,7 @@ export default function CoastFirePage() {
               ))}
             </div>
             <p className="uf-t-small" style={{ margin: '0 0 var(--uf-s5)', color: 'var(--uf-ink-3)', lineHeight: 1.7 }}>
-              $50,000 a year, 4% withdrawal rate, 7% real return, age {SS.age} today. Use the estimate on
+              $50,000 a year, 4% withdrawal rate, {pct(R)} real return, age {SS.age} today. Use the estimate on
               your own Social Security statement in the calculator above; these are scenarios, not advice.
             </p>
 
