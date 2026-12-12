@@ -36,6 +36,7 @@ import { useCustomCategories } from "@/lib/useCustomCategories";
 import { combineDateAndTime, formatTime, timeInputValue } from "@/lib/transaction-time";
 import { buildMerchantMemory, merchantKey, suggestFromHistory } from "@/lib/merchant-memory";
 import { transactionNeed, type NeedOverrides } from "@/lib/needs";
+import { isPaidBack, paidBackPatch, undoPaidBackPatch, REIMBURSED_TAG, REIMBURSEMENT_TAG } from "@/lib/reimbursed";
 import { Button, Checkbox, DateField, SegmentedControl, EmojiIcon } from "@/components/ui";
 
 /** One tick row under Classify: box and label on one line, 32px tall so both rows match. */
@@ -265,6 +266,7 @@ function QuickAddForm({
   onAlwaysShop,
   categoryNeeds = {},
   bill = null,
+  onUndoPaidBack,
 }: {
   draft: DraftTransaction;
   setDraft: React.Dispatch<React.SetStateAction<DraftTransaction>>;
@@ -288,6 +290,8 @@ function QuickAddForm({
   /** "Make it a bill" (D-133) for a saved spend: the bill it already is, or
    *  the unlinked bill it looks like, and the day of the month it repeats on. */
   bill?: { already: string | null; likely: { id: string; name: string } | null; day: number; onMake: (linkId: string | null) => Promise<boolean> } | null;
+  /** Put a "paid back" row (D-159) back as it was. */
+  onUndoPaidBack?: () => void;
 }) {
   const amountRef = useRef<HTMLInputElement>(null);
   const [billStep, setBillStep] = useState(false);
@@ -402,6 +406,14 @@ function QuickAddForm({
             </button>
           ))}
         </div>
+
+        {editing && onUndoPaidBack && isPaidBack(draft) && (
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: 12.5, color: "var(--uf-ink-2)" }}>
+            <span>Paid back by work — not counted</span>
+            <button type="button" onClick={onUndoPaidBack}
+              style={{ border: "none", background: "transparent", padding: 0, fontSize: 12.5, fontWeight: 700, color: "var(--uf-ink)", textDecoration: "underline", cursor: "pointer", fontFamily: "inherit" }}>Undo</button>
+          </div>
+        )}
 
         {/* Amount input */}
         <div style={{
@@ -984,6 +996,7 @@ function TransactionList({
   expenseCategories,
   categoryNeeds = {},
   uncounted,
+  onPaidBack,
 }: {
   transactions: Transaction[];
   editingId: string | null;
@@ -999,7 +1012,13 @@ function TransactionList({
   categoryNeeds?: NeedOverrides;
   /** Rows waiting on a "card payment?" or "duplicate?" answer: listed, not added up (D-130). */
   uncounted?: Set<string>;
+  /** Mark rows paid back by work, or put them back (D-159). */
+  onPaidBack: (rows: Transaction[], undo: boolean) => void;
 }) {
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const stopSelecting = () => { setSelecting(false); setPicked(new Set()); };
+  const canPick = (t: Transaction) => t.transaction_type === "expense" || t.transaction_type === "income" || isPaidBack(t);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "expense" | "income" | "transfer">("all");
   const [tagFilter, setTagFilter] = useState<"all" | "need" | "want">("all");
@@ -1082,6 +1101,10 @@ function TransactionList({
     return Object.entries(byDate).sort(([a], [b]) => b.localeCompare(a));
   }, [filtered]);
 
+  const pickedRows = useMemo(() => transactions.filter((t) => picked.has(t.id) && canPick(t)), [transactions, picked]);
+  const pickedTotal = useMemo(() => pickedRows.reduce((s, t) => s + toUSD(t.amount, t.currency, rates), 0), [pickedRows, rates]);
+  const allPickedPaidBack = pickedRows.length > 0 && pickedRows.every(isPaidBack);
+
   return (
     <div style={{ background: "var(--uf-card)", border: "1px solid var(--uf-border)", borderRadius: "var(--uf-r-card)", overflow: "hidden", boxShadow: "var(--uf-e1)", display: "flex", flexDirection: "column", height: "calc(100vh - 48px)" }}>
       {/* List header: title, search and one Filter button. The filters live in
@@ -1112,6 +1135,11 @@ function TransactionList({
             {activeCount > 0 && (
               <span style={{ minWidth: 18, height: 18, borderRadius: 999, background: "var(--uf-yellow)", color: "var(--uf-on-accent)", fontSize: 11, display: "inline-grid", placeItems: "center", padding: "0 5px" }}>{activeCount}</span>
             )}
+          </button>
+          <button type="button" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+            style={{ flexShrink: 0, borderRadius: 999, padding: "8px 14px", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+              border: "1px solid var(--uf-border)", background: selecting ? "var(--uf-ink)" : "var(--uf-card)", color: selecting ? "var(--uf-card)" : "var(--uf-ink)" }}>
+            Select
           </button>
         </div>
       </div>
@@ -1219,7 +1247,10 @@ function TransactionList({
                     const { color: chipColor, emoji: chipEmoji } = isTransfer ? { color: "var(--uf-blue)", emoji: "⇄" } : resolveDisplay(baseDisplay, catCustomizations, tx.category);
                     const txTags = tx.tags || [];
                     const needOrWant = transactionNeed(tx, categoryNeeds);
-                    const displayTags = txTags.filter((t) => t !== "need" && t !== "want" && t !== "work" && !isSystemTag(t)).slice(0, 2);
+                    const paidBack = isPaidBack(tx);
+                    const displayTags = txTags.filter((t) => t !== "need" && t !== "want" && t !== "work" && t !== REIMBURSED_TAG && t !== REIMBURSEMENT_TAG && !isSystemTag(t)).slice(0, 2);
+                    const pickable = canPick(tx);
+                    const isPicked = picked.has(tx.id);
                     // Null for most rows — only Plaid, an import that carried
                     // one, or a hand-typed time produces a time to show.
                     const txTime = formatTime(tx.occurred_at);
@@ -1240,12 +1271,16 @@ function TransactionList({
                       <div
                         className="tx-row"
                         title={tx.source_file ? `Imported from ${tx.source_file}` : undefined}
-                        onClick={() => { if (swipedId === tx.id) { setSwipedId(null); return; } onEdit(tx); }}
+                        onClick={() => {
+                          if (selecting) { if (pickable) setPicked((p) => { const n = new Set(p); if (n.has(tx.id)) n.delete(tx.id); else n.add(tx.id); return n; }); return; }
+                          if (swipedId === tx.id) { setSwipedId(null); return; }
+                          onEdit(tx);
+                        }}
                         style={{
                           display: "grid", gridTemplateColumns: "40px 1fr auto 28px",
                           gap: 14, alignItems: "center", padding: "14px 20px",
                           borderTop: "1px solid var(--uf-border)", cursor: "pointer",
-                          background: isEditing ? "rgba(16,185,129,0.12)" : wasJustAdded ? "rgba(16,185,129,0.08)" : "transparent",
+                          background: selecting && isPicked ? "var(--uf-surface)" : isEditing ? "rgba(16,185,129,0.12)" : wasJustAdded ? "rgba(16,185,129,0.08)" : "transparent",
                           transition: "background 0.12s, transform 0.2s",
                           // No transform at rest: one would trap the phone category sheet (position: fixed) inside the row.
                           transform: swipedId === tx.id ? "translateX(-72px)" : "none",
@@ -1255,6 +1290,7 @@ function TransactionList({
                         onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = isEditing ? "rgba(16,185,129,0.12)" : "transparent"; }}
                         onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
                         onTouchEnd={(e) => {
+                          if (selecting) return;
                           const dx = touchStartX.current - e.changedTouches[0].clientX;
                           if (dx > 60) setSwipedId(tx.id);
                           else if (dx < -20) setSwipedId(null);
@@ -1262,7 +1298,11 @@ function TransactionList({
                       >
                         {/* Category chip — click to change */}
                         <div style={{ position: "relative", flexShrink: 0 }} data-cat-picker>
-                          <button
+                          {selecting ? (
+                            <span style={{ width: 40, height: 40, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                              <Checkbox checked={isPicked} disabled={!pickable} readOnly tabIndex={-1} aria-label={`Pick ${tx.description}`} />
+                            </span>
+                          ) : <button
                             title="Change category"
                             onClick={(e) => {
                               e.stopPropagation();
@@ -1275,8 +1315,8 @@ function TransactionList({
                             style={{ width: 40, height: 40, borderRadius: 14, background: `color-mix(in srgb, ${chipColor} 24%, transparent)`, color: "var(--uf-ink)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, border: "none", cursor: tx.transaction_type === "transfer" ? "default" : "pointer", padding: 0, outline: catPickerTxId === tx.id ? `2px solid ${chipColor}` : "none", outlineOffset: 2, transition: "outline 0.1s" }}
                           >
                             <EmojiIcon emoji={chipEmoji} size={20} />
-                          </button>
-                          {catPickerTxId === tx.id && (
+                          </button>}
+                          {!selecting && catPickerTxId === tx.id && (
                             <PickerHost>
                             <div aria-hidden className="uf-cat-scrim" />
                             <div
@@ -1316,7 +1356,7 @@ function TransactionList({
                             {txTime && (
                               <span style={{ fontSize: 11.5, color: "var(--uf-text-3)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{txTime} ·</span>
                             )}
-                            <span style={{ fontSize: 11.5, color: "var(--uf-text-3)" }}>{isTransfer ? "Transfer" : cat?.label || tx.category}</span>
+                            <span style={{ fontSize: 11.5, color: "var(--uf-text-3)" }}>{paidBack ? "Paid back by work" : isTransfer ? "Transfer" : cat?.label || tx.category}</span>
                             {tx.sub_category && <span style={{ fontSize: 11, color: "var(--uf-text-2)" }}>· {tx.sub_category}</span>}
                             {tx.transaction_type === "expense" && needOrWant && (
                               <span
@@ -1363,7 +1403,7 @@ function TransactionList({
                         </div>
 
                         {/* Delete */}
-                        <button
+                        {!selecting && <button
                           onClick={(e) => { e.stopPropagation(); onDelete(tx); }}
                           style={{ width: 28, height: 28, borderRadius: "50%", background: "transparent", border: "none", color: "var(--uf-text-3)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "opacity 0.12s, background 0.12s" }}
                           className="tx-delete-btn"
@@ -1372,7 +1412,7 @@ function TransactionList({
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
                           </svg>
-                        </button>
+                        </button>}
                       </div>
                       </div>
                     );
@@ -1382,6 +1422,22 @@ function TransactionList({
           })
         )}
       </div>
+
+      {/* Select mode: what is picked, and what to do with it. */}
+      {selecting && (
+        <div role="region" aria-label="Picked transactions" style={{ position: "sticky", bottom: 0, flexShrink: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: 12, padding: "10px 12px 10px 18px", borderRadius: 999, background: "var(--uf-card)", border: "1px solid var(--uf-border)", boxShadow: "var(--uf-e1)" }}>
+          <span className="uf-t-small" style={{ flex: 1, minWidth: 0, color: "var(--uf-ink-2)", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+            {pickedRows.length} picked{pickedRows.length > 0 && ` · ${formatAmount(pickedTotal)}`}
+          </span>
+          <button type="button" onClick={stopSelecting}
+            style={{ border: "none", background: "transparent", color: "var(--uf-ink-2)", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", padding: "6px 10px" }}>Cancel</button>
+          <button type="button" disabled={pickedRows.length === 0}
+            onClick={() => { onPaidBack(allPickedPaidBack ? pickedRows : pickedRows.filter((t) => !isPaidBack(t)), allPickedPaidBack); stopSelecting(); }}
+            style={{ border: "none", borderRadius: 999, background: "var(--uf-ink)", color: "var(--uf-card)", fontSize: 13, fontWeight: 700, cursor: pickedRows.length ? "pointer" : "default", opacity: pickedRows.length ? 1 : 0.4, fontFamily: "inherit", padding: "8px 18px" }}>
+            {allPickedPaidBack ? "Undo paid back" : "Mark paid back"}
+          </button>
+        </div>
+      )}
 
       <style>{`
         /* The bin shows on hover or keyboard focus; on touch screens a swipe deletes, so it is not drawn. */
@@ -2296,8 +2352,37 @@ export default function TransactionsTab({ defaultCurrency = "USD", displayCurren
   }, [defaultCurrency, editingId, showToast]);
   useEffect(() => { handleDeleteRef.current = handleDelete; }, [handleDelete]);
 
+  // "Paid back" (D-159): a transfer plus a tag, in chunks of 20; the toast undoes it.
+  const paidBackUndo = useRef<(() => void) | null>(null);
+  const setPaidBack = useCallback(async (rows: Transaction[], undo: boolean) => {
+    const plan = rows.flatMap((tx) => { const patch = undo ? undoPaidBackPatch(tx) : paidBackPatch(tx); return patch ? [{ tx, patch }] : []; });
+    if (!plan.length) return;
+    const byId = new Map(plan.map((p) => [p.tx.id, p]));
+    setTransactions((prev) => prev.map((t) => { const p = byId.get(t.id); return p ? { ...t, ...p.patch } : t; }));
+    const failed = new Set<string>();
+    for (let i = 0; i < plan.length; i += 20) {
+      await Promise.all(plan.slice(i, i + 20).map(async ({ tx, patch }) => {
+        const { error } = await supabase.from("expenses").update(patch).eq("id", tx.id);
+        if (error) failed.add(tx.id);
+      }));
+    }
+    if (failed.size) {
+      setTransactions((prev) => prev.map((t) => (failed.has(t.id) ? byId.get(t.id)!.tx : t)));
+      showToast("Couldn't save that — try again", undefined, undefined, true);
+      if (failed.size === plan.length) return;
+    }
+    const done = plan.filter((p) => !failed.has(p.tx.id)).map((p) => ({ ...p.tx, ...p.patch }));
+    paidBackUndo.current = () => { void setPaidBack(done, !undo); };
+    if (!failed.size) showToast(undo ? `Put ${done.length} back` : `Marked ${done.length} as paid back`, "undo:paid");
+  }, [showToast]);
+
   const handleUndo = useCallback(() => {
     if (!toast) return;
+    if (toast.undoId === "undo:paid") {
+      setToast(null);
+      paidBackUndo.current?.();
+      return;
+    }
     if (toast._removedMany) {
       const rows = toast._removedMany;
       setToast(null);
@@ -2434,6 +2519,7 @@ export default function TransactionsTab({ defaultCurrency = "USD", displayCurren
         expenseCategories={allExpenseCats}
         categoryNeeds={categoryNeeds}
         uncounted={uncounted}
+        onPaidBack={setPaidBack}
       />}
       {/* Room for the floating Add bar, so the last row is never under it. */}
       <div aria-hidden style={{ height: 72 }} />
@@ -2450,6 +2536,7 @@ export default function TransactionsTab({ defaultCurrency = "USD", displayCurren
           editing={!!editingId}
           onCancelEdit={handleCancelEdit}
           onDelete={() => { const tx = transactions.find((t) => t.id === editingId); if (tx) { setDrawerOpen(false); handleDelete(tx); } }}
+          onUndoPaidBack={() => { const tx = transactions.find((t) => t.id === editingId); if (tx) { setDrawerOpen(false); handleCancelEdit(); void setPaidBack([tx], true); } }}
           existingTags={existingTags}
           allExpenseCats={allExpenseCats}
           allSubCats={allSubCats}
