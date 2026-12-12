@@ -975,12 +975,14 @@ export const learnStages: LearnStage[] = [
     tagline: 'What FIRE is and why your savings rate matters most.',
     description: 'Learn the core ideas first: what FIRE is, why savings rate matters, and how compounding and simple rules of thumb shape the journey.',
     whatMattersNow: 'Get the foundations right before you optimize. Learn the language, understand your savings rate, and run your first calculator with confidence.',
+    // The hub shows the first three: lead with what the tagline promises,
+    // then the first emergency-savings read.
     articleSlugs: [
+      'what-is-fire-financial-independence-retire-early',
+      'why-savings-rate-matters-more-than-income',
       'choose-emergency-fund-target',
       'where-to-keep-emergency-savings',
       'rebuild-emergency-fund',
-      'what-is-fire-financial-independence-retire-early',
-      'why-savings-rate-matters-more-than-income',
       'compound-interest-and-fire',
       'diversification-why-eggs-in-many-baskets',
       'what-is-the-4-percent-rule',
