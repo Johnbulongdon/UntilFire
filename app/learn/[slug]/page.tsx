@@ -66,6 +66,20 @@ export async function generateMetadata({ params }: Props) {
   }
 }
 
+/**
+ * Three of the curated city guides under each article. Every article used to
+ * show the first three (Austin, London, Singapore), so Shanghai and Dubai got
+ * no links from Learn at all; Dubai ranks around position 10 with only three
+ * internal links. Rotate by the article's place in the list, so each guide is
+ * linked from a share of the articles and a given article always shows the
+ * same three.
+ */
+function articleCityPages(slug: string) {
+  const n = cityLandingPages.length
+  const start = Math.max(0, learnArticles.findIndex((a) => a.slug === slug))
+  return Array.from({ length: Math.min(3, n) }, (_, i) => cityLandingPages[(start + i) % n])
+}
+
 export default async function LearnArticlePage({ params }: Props) {
   const { slug } = await params
   const article = getLearnArticle(slug)
@@ -333,7 +347,7 @@ export default async function LearnArticlePage({ params }: Props) {
           </div>
         </div>
         <div style={{ marginTop: 28, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 14 }}>
-          {cityLandingPages.slice(0, 3).map((page) => (
+          {articleCityPages(slug).map((page) => (
             <Link
               key={page.slug}
               href={`/fire-number/${page.slug}`}
