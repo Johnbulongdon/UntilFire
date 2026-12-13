@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-13 — City guides answer "how do I calculate my FIRE number in …"
+
+- **Curated city guides (Austin, London, Singapore, Shanghai, Dubai):** the first question now walks through the calculation with the page's own figures: a month and a year of spending, ×25 for the 4% rule, and the 3.5% figure for more margin. It replaces "What FIRE number should I use", which said the same thing with less. Search Console has "how to calculate fire number in dubai?" at position 5.5 with no clicks.
+- **Dubai:** the dirham is pegged at 3.6725 to the dollar, so the Dubai guide also gives the answer in AED (AED 5,509,000, or AED 6,295,000 at 3.5%), and its search description shows "about AED 5.5M". `pegged` on a city seed in `lib/city-pages.ts`; floating currencies are left in USD so no exchange rate goes stale.
+
 ## 2026-12-13 — State pages linked from the city hub; Coast FIRE chart fits a phone
 
 - **City hub:** each state heading now links its state page, and a "FIRE number by state" list links all 50 states and DC, including states whose city pages are hidden (D-158 keeps every state indexed). Delaware, Idaho, Illinois, Kentucky, Utah, Vermont and Wyoming had one internal link each. NYC cities now sit under New York.

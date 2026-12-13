@@ -206,10 +206,15 @@ function CuratedCityFireNumberPage({ page }: { page: CityLandingPage }) {
   const COAST_FROM_AGE = 30
   const COAST_TO_AGE = 65
   const coastTarget = Math.round(fireTarget / Math.pow(1 + REAL_RETURN, COAST_TO_AGE - COAST_FROM_AGE))
+  // "How to calculate FIRE number in Dubai" ranks around 5 with no clicks:
+  // answer the question itself, step by step, with the page's own figures.
+  const cautiousTarget = Math.round(page.city.col / 0.035 / 1000) * 1000
+  const peg = page.pegged
+  const inPeg = (usdAmount: number) => peg ? `${peg.code} ${Math.round((usdAmount * peg.perUSD) / 1000).toLocaleString('en-US')},000` : ''
   const curatedFaqs = [
     {
-      question: `What FIRE number should I use for ${page.city.name}?`,
-      answer: `A simple baseline for ${page.city.name} is ${formatMoney(fireTarget)}: UntilFire's local annual spending estimate of ${formatMoney(page.city.col)} multiplied by 25, the 4% rule. That is a starting point, not a final answer: your housing, taxes and own spending still matter.`,
+      question: `How do I calculate my FIRE number in ${page.city.name}?`,
+      answer: `Start with a year of spending: UntilFire's ${page.city.name} baseline is ${formatMoney(page.city.col / 12)} a month, or ${formatMoney(page.city.col)} a year. Multiply it by 25, the 4% rule: ${formatMoney(fireTarget)}. For more margin over a long early retirement, divide by 3.5% instead: about ${formatMoney(cautiousTarget)}.${peg ? ` The ${peg.name} is pegged at ${peg.perUSD} to the US dollar, so that is ${inPeg(fireTarget)}, or ${inPeg(cautiousTarget)} at 3.5%.` : ''} Then swap in your own spending and compare it with what you have invested and save each month.`,
     },
     {
       question: `How do taxes affect FIRE in ${page.city.name}?`,
