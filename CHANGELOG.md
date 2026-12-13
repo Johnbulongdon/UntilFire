@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-13 — Links to the new calculators, city-guide FAQs, hub titles with their numbers
+
+- **Links:** the four new calculators had about three internal links each. Learn Topics now lists Barista FIRE and Fat FIRE under Planning and the Roth conversion ladder and 72(t) calculators under Tax, Accounts and Risk (replacing the noindexed APY and compound interest pages). Every `/retire-at` page links both early-access calculators ("Reaching your money before 59½"), and `/fire-calculator` lists Barista and Fat FIRE with the other tools. The homepage is unchanged.
+- **City guides:** the five curated guides (Austin, London, Singapore, Shanghai, Dubai) get the questions section and FAQPage markup the generic city pages already have, from the same maths. The tax answer is each guide's own tax note, since the generic one is about US state income tax.
+- **Titles:** `/fire-number` (position 7, no clicks) now reads "FIRE Number by City: $1.1M to $1.9M to Retire Early (2026)", the hero's own range. `/fire-number/best-states` (position 7, no clicks) names the state it ranks first: "Best States for FIRE (2026): North Dakota Leads at $1.1M", computed from the same ranking. City, state, country and region titles from D-158 are untouched.
+- **Descriptions:** `/calculators` no longer advertises the noindexed APY and compound interest pages, and names the new tools. The 4% rule calculator's description leads with the 4% rule instead of "FIRE number calculator", which `/fire-calculator` targets.
+
 ## 2026-12-13 — Learn articles link all five city guides
 
 - **Learn:** the city cards under every article always showed the first three curated guides (Austin, London, Singapore), so Shanghai and Dubai had no links from Learn. Dubai ranks around position 10 in Search Console with three internal links. Each article now shows three of the five, rotated by its place in the list (same three every time for a given article): Dubai goes from 3 internal links to 14, Singapore from 22 to 15.

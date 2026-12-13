@@ -71,7 +71,9 @@ const ALL = GROUPS.flatMap((g) => g.items)
 export const metadata: Metadata = {
   title: 'Free FIRE Calculators: FIRE Number, Coast FIRE & More | UntilFire',
   description:
-    'Free FIRE calculators for retirement planning, savings rate, Coast FIRE, compound interest, and APY. Use each tool on its own or calculate your full FIRE date.',
+    // The APY and compound interest pages are noindex (D-158), so the search
+    // description names the tools people can actually land on.
+    'Free FIRE calculators: your FIRE number, savings rate, Coast, Barista and Fat FIRE, plus 72(t) and Roth ladder tools for early access. No sign-up.',
   keywords:
     'FIRE calculators, financial calculators, FIRE number calculator, coast FIRE calculator, savings rate calculator, compound interest calculator, APY calculator',
   alternates: { canonical: 'https://www.untilfire.com/calculators' },

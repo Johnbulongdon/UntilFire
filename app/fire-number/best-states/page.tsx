@@ -4,11 +4,43 @@ import { TAX_ESTIMATES_AVAILABLE } from "@/lib/release-gates";
 import Link from 'next/link'
 import { statePages } from '@/lib/state-pages'
 import { formatMoney } from "@/lib/money";
+import { SEO_YEAR } from "@/lib/seo";
 import UsFireGuideLinks from '../UsFireGuideLinks'
 
 
+// Use the same geographic grouping and city-sample baseline as the sourced
+// reference so NYC cannot appear as a separate state in this ranking.
+const scored = statePages
+  .map((state) => {
+    const avgCol = state.avgCityColAccross
+    const taxRate = state.taxRate
+
+    // Score: lower cost + lower tax = higher score
+    // Normalize: lower avg cost is better, lower tax rate is better
+    const costScore = 100 - Math.min(avgCol / 1000, 100) // 0-100 scale
+    const taxScore = TAX_ESTIMATES_AVAILABLE ? (1 - taxRate) * 100 : costScore // 0-100 scale
+    const overallScore = Math.round((costScore * 0.4 + taxScore * 0.6) * 100) / 100
+
+    return {
+      stateKey: state.stateKey,
+      stateName: state.stateName,
+      slug: state.slug,
+      avgCol,
+      fireTarget: state.fireTarget,
+      taxRate,
+      costScore: Math.round(costScore),
+      taxScore: Math.round(taxScore),
+      overallScore,
+    }
+  })
+  .sort((a, b) => b.overallScore - a.overallScore)
+
+const topStates = scored.slice(0, 10)
+// The title names the state the page ranks first, so the two cannot disagree.
+const TOP = topStates[0]
+
 export const metadata: Metadata = {
-  title: 'Best States for FIRE: Living Cost Guide | UntilFire',
+  title: `Best States for FIRE (${SEO_YEAR}): ${TOP.stateName} Leads at ${formatMoney(TOP.fireTarget, { style: 'compact' })}`,
   description:
     'Which US states are best for FIRE? Compare annual living costs and spending-based retirement targets.',
   robots: { index: true, follow: true },
@@ -30,34 +62,6 @@ export const metadata: Metadata = {
 }
 
 export default function BestStatesPage() {
-  // Use the same geographic grouping and city-sample baseline as the sourced
-  // reference so NYC cannot appear as a separate state in this ranking.
-  const scored = statePages
-    .map((state) => {
-      const avgCol = state.avgCityColAccross
-      const taxRate = state.taxRate
-
-      // Score: lower cost + lower tax = higher score
-      // Normalize: lower avg cost is better, lower tax rate is better
-      const costScore = 100 - Math.min(avgCol / 1000, 100) // 0-100 scale
-      const taxScore = TAX_ESTIMATES_AVAILABLE ? (1 - taxRate) * 100 : costScore // 0-100 scale
-      const overallScore = Math.round((costScore * 0.4 + taxScore * 0.6) * 100) / 100
-
-      return {
-        stateKey: state.stateKey,
-        stateName: state.stateName,
-        slug: state.slug,
-        avgCol,
-        fireTarget: state.fireTarget,
-        taxRate,
-        costScore: Math.round(costScore),
-        taxScore: Math.round(taxScore),
-        overallScore,
-      }
-    })
-    .sort((a, b) => b.overallScore - a.overallScore)
-
-  const topStates = scored.slice(0, 10)
 
   return (
     <>

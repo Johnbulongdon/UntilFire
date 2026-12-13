@@ -196,6 +196,31 @@ function CuratedCityFireNumberPage({ page }: { page: CityLandingPage }) {
         }))
     : cityLandingPages.filter((entry) => entry.slug !== page.slug)
 
+  // The curated guides (Austin, London, Singapore, Shanghai, Dubai) had no
+  // questions section and no FAQPage markup, while every generic city page
+  // has both. Same maths as the generic pages; the tax answer is the guide's
+  // own tax note, since the generic one is about US state income tax.
+  const fireTarget = page.city.col * 25
+  const leanTarget = Math.round(page.city.col * 0.7) * 25
+  const fatTarget = Math.round(page.city.col * 1.5) * 25
+  const COAST_FROM_AGE = 30
+  const COAST_TO_AGE = 65
+  const coastTarget = Math.round(fireTarget / Math.pow(1 + REAL_RETURN, COAST_TO_AGE - COAST_FROM_AGE))
+  const curatedFaqs = [
+    {
+      question: `What FIRE number should I use for ${page.city.name}?`,
+      answer: `A simple baseline for ${page.city.name} is ${formatMoney(fireTarget)}: UntilFire's local annual spending estimate of ${formatMoney(page.city.col)} multiplied by 25, the 4% rule. That is a starting point, not a final answer: your housing, taxes and own spending still matter.`,
+    },
+    {
+      question: `How do taxes affect FIRE in ${page.city.name}?`,
+      answer: page.taxAngle,
+    },
+    {
+      question: `What is the lean FIRE and fat FIRE number for ${page.city.name}?`,
+      answer: `Lean FIRE in ${page.city.name}, at about 70% of the local baseline, works out to roughly ${formatMoney(leanTarget)}. Fat FIRE, at about 1.5x the baseline, is closer to ${formatMoney(fatTarget)}. Full FIRE is ${formatMoney(fireTarget)}, and Coast FIRE, the amount that can grow into full FIRE on its own by age ${COAST_TO_AGE} if invested by age ${COAST_FROM_AGE} at a ${(REAL_RETURN * 100).toFixed(1)}% real return, is about ${formatMoney(coastTarget)}.`,
+    },
+  ]
+
   return (
     <>
       <main className="city-guide-root" style={{ background: 'var(--uf-ground)', minHeight: '100vh', fontFamily: "'Inter', sans-serif" }}>
@@ -398,6 +423,20 @@ function CuratedCityFireNumberPage({ page }: { page: CityLandingPage }) {
                 ))}
             </div>
           </section>
+
+          <section style={{ background: 'var(--uf-card)', border: '1px solid var(--uf-border)', borderRadius: 24, padding: '24px 22px', marginTop: 24 }}>
+            <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--uf-green-900)', margin: '0 0 16px' }}>
+              Questions people ask about FIRE in {page.city.name}
+            </h2>
+            <div style={{ display: 'grid', gap: 14 }}>
+              {curatedFaqs.map((faq) => (
+                <div key={faq.question} style={{ background: 'var(--uf-surface)', border: '1px solid var(--uf-border)', borderRadius: 14, padding: '16px 16px 14px' }}>
+                  <h3 style={{ margin: '0 0 8px', fontSize: 16, color: 'var(--uf-ink)' }}>{faq.question}</h3>
+                  <p style={{ margin: 0, fontSize: 14, color: 'var(--uf-ink-2)', lineHeight: 1.8 }}>{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
             </div>
           </details>
           <div style={{ marginTop: 40 }}>
@@ -429,6 +468,15 @@ function CuratedCityFireNumberPage({ page }: { page: CityLandingPage }) {
                 '@type': 'Thing',
                 name: `FIRE planning in ${page.city.name}`,
               },
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: curatedFaqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+              })),
             },
           ]),
         }}

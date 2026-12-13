@@ -40,7 +40,8 @@ const TOPIC_GROUPS = [
     ],
     calculatorLinks: [
       { href: '/calculators/coast-fire', label: 'Coast FIRE Calculator' },
-      { href: '/calculators/compound-interest', label: 'Compound Interest Calculator' },
+      { href: '/calculators/barista-fire', label: 'Barista FIRE Calculator' },
+      { href: '/calculators/fat-fire', label: 'Fat FIRE Calculator' },
     ],
   },
   {
@@ -51,7 +52,8 @@ const TOPIC_GROUPS = [
       'Sequence of Returns Risk: The Retirement Threat Most People Miss',
     ],
     calculatorLinks: [
-      { href: '/calculators/apy', label: 'APY Calculator' },
+      { href: '/calculators/roth-conversion-ladder', label: 'Roth Conversion Ladder Calculator' },
+      { href: '/calculators/72t', label: '72(t) SEPP Calculator' },
       { href: '/calculators/4-percent-rule', label: 'FIRE Number Calculator' },
     ],
   },
