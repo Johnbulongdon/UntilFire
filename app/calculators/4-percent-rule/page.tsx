@@ -94,7 +94,7 @@ const TITLE = '4% Rule Calculator — Find Your FIRE Number (25× Expenses) | Un
 export const metadata: Metadata = {
   title: TITLE,
   description:
-    'Free FIRE number calculator. Enter your annual retirement expenses and see exactly how much you need to retire. Compare withdrawal rates from 3% to 5% using the 4% rule.',
+    'Free 4% rule calculator: your yearly spending times 25 is what you need invested. Compare 3% to 5% withdrawal rates, with taxes and other income. No sign-up.',
   keywords:
     'FIRE number calculator, 4 percent rule calculator, safe withdrawal rate calculator, how much do I need to retire, retirement number calculator, 25x rule calculator, SWR calculator, sequence of returns risk',
   alternates: { canonical: 'https://www.untilfire.com/calculators/4-percent-rule' },

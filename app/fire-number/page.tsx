@@ -4,6 +4,7 @@ import { TAX_ESTIMATES_AVAILABLE } from "@/lib/release-gates";
 import Link from "next/link";
 import { CITIES, STATE_TAX, isUS, US_CITY_COST_DATA_UPDATED } from "@/lib/fire-data";
 import { formatMoney } from "@/lib/money";
+import { SEO_YEAR } from "@/lib/seo";
 import { countriesByCost } from "@/lib/country-pages";
 import { cityPagePath } from "@/lib/city-pages";
 import { isSeoNoindex } from "@/lib/seo-noindex";
@@ -28,8 +29,12 @@ const target = (col: number) => formatMoney(col * 25, { style: "compact" });
 const COST_RATIO = (PRICIEST.col / CHEAPEST.col).toFixed(1);
 const VARY_ANSWER = `Cost of living is the main driver: housing, food, transport and healthcare all vary between US cities. A year of living costs about ${COST_RATIO}x more in ${PRICIEST.name} than in ${CHEAPEST.name}, so at 25x yearly spending the baseline FIRE number runs from about ${target(CHEAPEST.col)} to about ${target(PRICIEST.col)}.`;
 
+// Answer in the title, the same pattern as the city pages (D-158): the hero's
+// own range, from the same table.
+const HUB_TITLE = `FIRE Number by City: ${target(CHEAPEST.col)} to ${target(PRICIEST.col)} to Retire Early (${SEO_YEAR})`;
+
 export const metadata: Metadata = {
-  title: "FIRE Number by City — How Much Do You Need to Retire? | UntilFire",
+  title: HUB_TITLE,
   description:
     `Compare ${US_CITIES.length} US city FIRE baselines with local cost-of-living data, state tax context, and retirement math. Find a realistic FIRE number for your city and model your next step.`,
   robots: {
@@ -39,13 +44,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.untilfire.com/fire-number" },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: "FIRE Number by City — How Much Do You Need to Retire? | UntilFire",
+    title: HUB_TITLE,
     description: `Compare ${US_CITIES.length} US city FIRE baselines and see how local costs change your retirement target.`,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "FIRE Number by City — How Much Do You Need to Retire? | UntilFire",
+    title: HUB_TITLE,
     description: `Compare ${US_CITIES.length} US city FIRE baselines and see how local costs change your retirement target.`,
     images: [DEFAULT_OG_IMAGE.url],
   },

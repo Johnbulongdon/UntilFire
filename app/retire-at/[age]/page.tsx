@@ -235,6 +235,12 @@ export default async function RetireAtPage({ params }: { params: Promise<{ age: 
             <Link href="/calculators/4-percent-rule" style={link}>4% rule calculator</Link>
             {' · '}
             <Link href="/fire-calculator" style={link}>FIRE calculator</Link>
+            <br />
+            {/* Retiring before 59½ means reaching retirement accounts early. */}
+            <strong style={{ color: 'var(--uf-ink)' }}>Reaching your money before 59½:</strong>{' '}
+            <Link href="/calculators/roth-conversion-ladder" style={link}>Roth conversion ladder calculator</Link>
+            {' · '}
+            <Link href="/calculators/72t" style={link}>72(t) SEPP calculator</Link>
           </nav>
           <Sources keys={RETIRE_AT_SOURCES} />
         </div>

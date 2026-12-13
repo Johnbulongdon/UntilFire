@@ -83,6 +83,20 @@ const calculators = [
     description:
       'Calculate the percentage of income you keep and see why savings rate is often the biggest driver of a FIRE timeline.',
   },
+  {
+    href: '/calculators/barista-fire',
+    title: 'Barista FIRE calculator',
+    label: 'Part-time path',
+    description:
+      'See how much you need invested before part-time work can cover the rest, and how many years that work lasts.',
+  },
+  {
+    href: '/calculators/fat-fire',
+    title: 'Fat FIRE calculator',
+    label: 'Bigger budget',
+    description:
+      'Compare Lean, regular, Chubby and Fat FIRE numbers and see how many more years of saving a bigger budget takes.',
+  },
 ] as const
 
 const steps = [
