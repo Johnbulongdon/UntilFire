@@ -14,6 +14,11 @@ type CityLandingSeed = {
   taxAngle: string
   searchDescription?: string
   currencyCode?: 'USD'
+  /**
+   * A local currency with a fixed peg to the dollar, so the page can show the
+   * worked example in it without an exchange rate that goes stale.
+   */
+  pegged?: { code: string; name: string; perUSD: number }
 }
 
 const CITY_PAGE_SEEDS: CityLandingSeed[] = [
@@ -88,6 +93,8 @@ const CITY_PAGE_SEEDS: CityLandingSeed[] = [
     calculatorLabel: 'Coast FIRE Calculator',
     articleSlug: 'how-fire-assumptions-change-your-retirement-date',
     articleTitle: 'How FIRE Assumptions Change Your Retirement Date',
+    // The UAE dirham has been pegged at 3.6725 to the US dollar since 1997.
+    pegged: { code: 'AED', name: 'UAE dirham', perUSD: 3.6725 },
     audienceNote:
       'Dubai draws people who care about high earning power, global mobility, and tax-aware planning rather than one standard retirement path.',
     costAngle:
@@ -136,7 +143,7 @@ export const cityLandingPages = CITY_PAGE_SEEDS.map((seed) => {
     // "Dubai FIRE Number: $1.1M to Retire Early (2026)". The figure is the
     // same fireTarget the page shows. The description leads with it too.
     title: fireNumberTitle(shortName(city.name), fireTarget),
-    description: seed.searchDescription ?? `${usdCompact(fireTarget)} is UntilFire's ${shortName(city.name)} baseline: 25× about ${usd(city.col)} a year of spending, in US dollars. Change the spending and see your own timeline.`,
+    description: seed.searchDescription ?? `${usdCompact(fireTarget)}${seed.pegged ? ` (about ${seed.pegged.code} ${((fireTarget * seed.pegged.perUSD) / 1_000_000).toFixed(1)}M)` : ''} is UntilFire's ${shortName(city.name)} baseline: 25× about ${usd(city.col)} a year of spending, in US dollars. Change the spending and see your own timeline.`,
     canonicalUrl: `https://www.untilfire.com/fire-number/${seed.slug}`,
     heroTitle: `What is a realistic FIRE number in ${city.name}?`,
     intro:
