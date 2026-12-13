@@ -203,8 +203,10 @@ export default function CoastFireCalculator({ byline }: { byline?: ReactNode }) 
           </h1>
           <p className="uf-t-lead" style={{ color: 'var(--uf-ink-2)', margin: 0, lineHeight: 1.7 }}>
             Your Coast FIRE number is what you need invested today to reach your retirement target
-            with no more saving: a $1.25 million target in 30 years needs about $164,000 now at 7%
-            after inflation. Add Social Security or a pension to see how much it lowers your number.
+            with no more saving: a $1.25 million target in 30 years needs about{' '}
+            {formatMoney(Math.round(coastNumberAt(1_250_000, DEFAULT_RETURN_PCT / 100, 35, 65) / 1000) * 1000)} now
+            at {DEFAULT_RETURN_PCT}% after inflation, the calculator&apos;s default. Add Social Security
+            or a pension to see how much it lowers your number.
           </p>
           {byline}
         </header>

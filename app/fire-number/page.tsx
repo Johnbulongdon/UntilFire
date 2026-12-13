@@ -8,7 +8,7 @@ import { SEO_YEAR } from "@/lib/seo";
 import { countriesByCost } from "@/lib/country-pages";
 import { cityPagePath } from "@/lib/city-pages";
 import { isSeoNoindex } from "@/lib/seo-noindex";
-import { STATE_NAMES } from "@/lib/state-pages";
+import { STATE_NAMES, getStatePageSlug, stateReferenceKey, statePages } from "@/lib/state-pages";
 import Flag from "@/app/components/Flag";
 import { DEFAULT_OG_IMAGE } from "@/lib/site"
 import { Sources } from "@/app/components/Byline";
@@ -58,8 +58,10 @@ export const metadata: Metadata = {
 
 // Hidden (noindex) cities stay reachable from their state page; the hub only
 // links to pages that are in the index (D-158).
+// Grouped by the state page's geography (NYC under New York), so each heading
+// can link its state page: those pages had one or two links in the whole site.
 const byState = US_CITIES.filter((city) => !isSeoNoindex(cityPagePath(city.key))).reduce<Record<string, typeof US_CITIES>>((acc, city) => {
-  const stateName = STATE_NAMES[city.state] ?? city.state.toUpperCase();
+  const stateName = STATE_NAMES[stateReferenceKey(city.state)] ?? city.state.toUpperCase();
   if (!acc[stateName]) acc[stateName] = [];
   acc[stateName].push(city);
   return acc;
@@ -208,11 +210,32 @@ export default function FireNumberHubPage() {
           </div>
         </section>
 
+        {/* Every state page, including states whose city pages are hidden
+            (D-158 keeps all 50 states and DC indexed). Several had a single
+            link from the rest of the site. */}
+        <nav aria-label="FIRE number by state" style={{ marginBottom: 40 }}>
+          <h2 style={{ fontSize: 16, fontWeight: 800, color: "var(--uf-green-900)", margin: "0 0 12px", letterSpacing: "-0.2px" }}>
+            FIRE number by state
+          </h2>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 2, color: "var(--uf-ink-2)" }}>
+            {[...statePages].sort((a, b) => a.stateName.localeCompare(b.stateName)).map((state, i) => (
+              <span key={state.slug}>
+                {i > 0 && " · "}
+                <Link href={`/fire-number/states/${state.slug}`} style={{ color: "var(--uf-green)", textDecoration: "none", fontWeight: 600 }}>
+                  {state.stateName}
+                </Link>
+              </span>
+            ))}
+          </p>
+        </nav>
+
         {/* City grid by state */}
         {sortedStates.map((stateName) => (
           <div key={stateName} style={{ marginBottom: 40 }}>
             <h2 style={{ fontSize: 16, fontWeight: 800, color: "var(--uf-green-900)", margin: "0 0 14px", letterSpacing: "-0.2px" }}>
-              {stateName}
+              <Link href={`/fire-number/states/${getStatePageSlug(byState[stateName][0].state)}`} style={{ color: "inherit", textDecoration: "none" }}>
+                {stateName} →
+              </Link>
               {TAX_ESTIMATES_AVAILABLE && byState[stateName][0] && STATE_TAX[byState[stateName][0].state]?.rate === 0 && (
                 <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, background: "var(--uf-green-100)", color: "var(--uf-green-900)", borderRadius: 4, padding: "2px 7px", letterSpacing: "0.05em", textTransform: "uppercase" }}>
                   No income tax

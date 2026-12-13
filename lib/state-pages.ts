@@ -135,7 +135,9 @@ function stateToSlug(stateKey: string): string {
 }
 
 export function getStatePageSlug(stateKey: string): string {
-  return stateToSlug(stateKey)
+  // NYC's tax key is its own, but its state page is New York's. Without this
+  // the NYC and Brooklyn pages linked /states/newyorkcity, a redirect.
+  return stateToSlug(stateReferenceKey(stateKey))
 }
 
 export function getCitiesForState(stateKey: string): typeof CITIES {

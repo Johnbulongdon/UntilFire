@@ -57,11 +57,13 @@ const scenarioAt = (r: number) => k(coastNumberAt(exTarget, r, EX.age, EX.retire
  * target. Ages past the retirement age are blank.
  */
 const CHART_RETIRE = [50, 55, 60, 65]
+// Thousands, so five columns fit a phone without scrolling sideways.
+const kShort = (n: number) => `$${Math.round(n / 1000).toLocaleString('en-US')}k`
 const CHART_AGES = [25, 30, 35, 40, 45, 50, 55, 60]
 const CHART_ROWS = CHART_AGES.map((age) => ({
   age,
   cells: CHART_RETIRE.map((retire) =>
-    age < retire ? k(coastNumberAt(coastTarget(EX.spend, EX.wr, R, retire), R, age, retire)) : null,
+    age < retire ? kShort(coastNumberAt(coastTarget(EX.spend, EX.wr, R, retire), R, age, retire)) : null,
   ),
 }))
 const SS_MAX = Math.max(...SS_ROWS.map((row) => Math.max(row.at65, row.at55)))
@@ -179,7 +181,7 @@ export default function CoastFirePage() {
               what matters, not the currency, so read it in whatever you spend in.
             </p>
             <div style={{ overflowX: 'auto', margin: '0 0 var(--uf-s3)' }}>
-              <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 360 }}>
+              <table style={{ borderCollapse: 'collapse', width: '100%' }}>
                 <caption className="uf-t-small" style={{ captionSide: 'bottom', textAlign: 'left', padding: 'var(--uf-s2) 0 0', color: 'var(--uf-ink-3)' }}>
                   Coast FIRE number by current age (rows) and retirement age (columns), {formatMoney(exTarget)} target, {pct(R)} real return.
                 </caption>
@@ -187,7 +189,7 @@ export default function CoastFirePage() {
                   <tr>
                     <th scope="col" className="uf-t-label" style={{ textAlign: 'left', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Age now</th>
                     {CHART_RETIRE.map((retire) => (
-                      <th key={retire} scope="col" className="uf-t-label" style={{ textAlign: 'right', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Retire at {retire}</th>
+                      <th key={retire} scope="col" className="uf-t-label" style={{ textAlign: 'right', padding: 'var(--uf-s2)', borderBottom: '1px solid var(--uf-border)', color: 'var(--uf-ink-2)' }}>Retire {retire}</th>
                     ))}
                   </tr>
                 </thead>

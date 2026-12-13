@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-13 — State pages linked from the city hub; Coast FIRE chart fits a phone
+
+- **City hub:** each state heading now links its state page, and a "FIRE number by state" list links all 50 states and DC, including states whose city pages are hidden (D-158 keeps every state indexed). Delaware, Idaho, Illinois, Kentucky, Utah, Vermont and Wyoming had one internal link each. NYC cities now sit under New York.
+- **State links:** `getStatePageSlug` maps NYC's tax key to New York, so the NYC and Brooklyn pages link `/fire-number/states/newyork` instead of `/states/newyorkcity`, a 308 redirect. A crawl of all 266 sitemap pages now finds no internal link that redirects or fails.
+- **Coast FIRE:** the chart shows thousands ($236k) and short column labels, so all five columns fit a phone without scrolling sideways (the last column was cut off at 500px). The calculator's intro still said "$164,000 now at 7%"; it now works its example out at the default return ($169,000 at 6.9%). `npm run test:coast-fire` checks it.
+
 ## 2026-12-13 — Links to the new calculators, city-guide FAQs, hub titles with their numbers
 
 - **Links:** the four new calculators had about three internal links each. Learn Topics now lists Barista FIRE and Fat FIRE under Planning and the Roth conversion ladder and 72(t) calculators under Tax, Accounts and Risk (replacing the noindexed APY and compound interest pages). Every `/retire-at` page links both early-access calculators ("Reaching your money before 59½"), and `/fire-calculator` lists Barista and Fat FIRE with the other tools. The homepage is unchanged.

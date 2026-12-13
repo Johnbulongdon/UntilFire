@@ -23,6 +23,8 @@ check('page example at the calculator default (6.9% real): about $169,000', Math
   // return, so a reader typing the same inputs gets the same number.
   const page = readFileSync(new URL('../app/calculators/coast-fire/page.tsx', import.meta.url), 'utf8');
   check('coast page examples use DEFAULT_RETURN_PCT, not a typed 7%', /const R = DEFAULT_RETURN_PCT \/ 100/.test(page) && !/\br: 0\.07\b/.test(page));
+  const calc = readFileSync(new URL('../app/calculators/coast-fire/CoastFireCalculator.tsx', import.meta.url), 'utf8');
+  check('calculator intro works its example out at the default return', !/\$164,000 now at 7%/.test(calc) && /coastNumberAt\(1_250_000, DEFAULT_RETURN_PCT \/ 100, 35, 65\)/.test(calc));
 }
 
 // A benefit that starts at retirement just lowers the spending.
