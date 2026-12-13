@@ -31,7 +31,7 @@ async function save(file: string, body: Buffer | string, contentType: string) {
   }
   const res = await fetch(`${supabaseUrl}/storage/v1/object/${SHOT_BUCKET}/${file}`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${serviceKey}`, 'Content-Type': contentType, 'x-upsert': 'true', 'Cache-Control': 'max-age=60' },
+    headers: { apikey: serviceKey!, Authorization: `Bearer ${serviceKey}`, 'Content-Type': contentType, 'x-upsert': 'true', 'Cache-Control': 'max-age=60' },
     body,
   })
   if (!res.ok) throw new Error(`Upload of ${file} failed: ${res.status} ${await res.text()}`)
