@@ -12,6 +12,9 @@ import { Icon } from '@/components/Icon'
 import { LoadingState } from '@/components/LoadingState'
 import { PaydaySplit } from '@/components/PaydaySplit'
 import { useBuddy } from '@/lib/buddy'
+import { useCardTip } from '@/lib/cards'
+import { cardTipText } from '@engine/card-advice.ts'
+import { Events, track } from '@/lib/analytics'
 import { Sunny } from '@/components/Sunny'
 import { Text } from '@/components/Text'
 import { FLAG_COPY } from '@/components/WorthALook'
@@ -55,6 +58,7 @@ export default function Today() {
   // The freedom number, for the payday plan's hours line.
   const target = useFreedom()?.target ?? 0
   const { status: buddy, cheer } = useBuddy()
+  const cardTip = useCardTip()
   const player = useAudioPlayer(require('../../assets/sounds/day-complete.wav'))
   // Answers given here, on top of what the account has saved, so the list never counts from an empty start.
   const [local, setLocal] = useState<TodayProgress>({ done: [], acks: [] })
@@ -78,7 +82,7 @@ export default function Today() {
     return () => clearTimeout(t)
   }, [undo])
 
-  const { day, items } = useMemo(() => (data ? todayItems(data, progress, new Date(), finished ?? undefined, target, buddy) : { day: '', items: [] as TodayItem[] }), [data, progress, finished, target, buddy])
+  const { day, items } = useMemo(() => (data ? todayItems(data, progress, new Date(), finished ?? undefined, target, buddy, cardTip) : { day: '', items: [] as TodayItem[] }), [data, progress, finished, target, buddy, cardTip])
   const open = items.filter(i => !cleared.has(i.key))
   total.current = Math.max(total.current, cleared.size + open.length)
 
@@ -386,6 +390,12 @@ function cardFor(item: TodayItem, h: {
       // The month story (D-151): opening it or skipping it answers the item; the story itself is its own screen.
       return { eyebrow: 'Your month', title: `Your ${item.story!.monthName} story is ready`, sub: 'A few short pages about your month. It takes under a minute.',
         choices: [{ label: 'See my story', onPress: () => { h.ack(item); router.push('/month-story') } }, { label: 'Skip it', kind: 'quiet', onPress: () => h.ack(item) }] }
+    case 'card': {
+      // The card helper: last month's biggest missed reward. "Show me" opens Insights where the advice lives.
+      const t = cardTipText(item.card!, money)
+      return { eyebrow: 'Your cards', title: t.title, sub: t.body,
+        choices: [{ label: 'Show me', onPress: () => { h.ack(item); track(Events.CARD_TIP_OPENED); router.push('/money/insights') } }, { label: 'Not now', kind: 'quiet', onPress: () => h.ack(item) }] }
+    }
     case 'buddy-step': {
       // Your freedom buddy finished a step: the step's name only, never an amount. One cheer per step, enforced on the server.
       const { name, label, eventId } = item.buddy!

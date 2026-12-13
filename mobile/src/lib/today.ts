@@ -5,6 +5,7 @@ import { freeUntilPayday, unpaid, upcoming } from '@/lib/bills'
 import { contributionFacts, EMPTY_PLAN } from '@/lib/contribution-facts'
 import { saveFireProfile } from '@/lib/mutations'
 import { monthSpend } from '@/lib/money-data'
+import type { CardTip } from '@engine/card-advice.ts'
 import { phoneMonthStory } from '@/lib/month-story'
 import { defaultNeed, isFiled } from '@/lib/review'
 import { spentUSD, toUSD, type AccountData, type Bill, type Goal, type TodayProgress, type Transaction } from '@/state/account'
@@ -17,7 +18,7 @@ import { billCategories, budgetFor, splitBudget } from '@/lib/budget-split'
  * is answered (filed, or a flag resolved); the rest are answered with an ack
  * saved in the FIRE profile beside the finished days.
  */
-export type TodayKind = 'big' | 'flag' | 'category' | 'need' | 'sorted' | 'backlog' | 'bill' | 'paid' | 'billcheck' | 'payday' | 'story' | 'goal' | 'manual' | 'setup' | 'lease' | 'renttag' | 'buddy-step' | 'buddy-cheer'
+export type TodayKind = 'big' | 'flag' | 'category' | 'need' | 'sorted' | 'backlog' | 'bill' | 'paid' | 'billcheck' | 'payday' | 'story' | 'card' | 'goal' | 'manual' | 'setup' | 'lease' | 'renttag' | 'buddy-step' | 'buddy-cheer'
 
 export interface Filing { category: string; sub_category: string | null; need: 'need' | 'want' }
 
@@ -42,6 +43,8 @@ export interface TodayItem {
   plan?: PaydayPlan
   /** Story: last month in a few pages (lib/month-story, D-151). */
   story?: MonthStory
+  /** Card: last month's biggest missed card reward, once a month (lib/card-advice). */
+  card?: CardTip
   /** Bill check: a bill whose price changed (with the new amount, in the bill's currency) or that stopped being paid. */
   check?: { bill: Bill; change: 'price' | 'stale'; amount?: number }
   /** Setup: the one first-week step this item asks for. */
@@ -108,7 +111,7 @@ export function safeToSpendToday(data: AccountData, now = new Date()): number | 
  * `forDay` holds the list on a day just finished, so its celebration shows before the next list.
  * `target` is the freedom number, for the payday plan's hours line; the counts on Home and the widget leave it out.
  */
-export function todayItems(data: AccountData, progress: TodayProgress, now = new Date(), forDay?: string, target = 0, buddy: BuddyStatus | null = null): { day: string; items: TodayItem[] } {
+export function todayItems(data: AccountData, progress: TodayProgress, now = new Date(), forDay?: string, target = 0, buddy: BuddyStatus | null = null, card: { month: string; tip: CardTip } | null = null): { day: string; items: TodayItem[] } {
   const day = forDay ?? listDay(progress.done, now)
   const today = isoDay(now)
   const acked = new Set(progress.acks)
@@ -225,6 +228,9 @@ export function todayItems(data: AccountData, progress: TodayProgress, now = new
   // Opened or skipped, it is answered once; next month brings the next one.
   const story = phoneMonthStory(data, target, now)
   if (story && !acked.has(`story:${story.month}`)) out.push({ key: `story:${story.month}`, kind: 'story', story })
+
+  // Card helper: last month's biggest missed reward (over $5), asked once a month with the website's key.
+  if (card && !acked.has(`card:${card.month}`)) out.push({ key: `card:${card.month}`, kind: 'card', card: card.tip })
 
   // Your freedom buddy: a step they finished to cheer, and cheers they sent you. Names only, never money.
   for (const b of buddyTodayItems(buddy, acked, now.getTime())) {

@@ -44,6 +44,12 @@ export const Events = {
   SIGNUP_STARTED: 'funnel_signup_started',
   SIGNUP_COMPLETED: 'funnel_signup_completed',
   DATA_EXPORTED: 'funnel_data_exported',
+  // Card helper, as the website's names: My cards actions, Insights > Use the right card, and its Today item. Never names or amounts.
+  CARD_ADDED: 'funnel_card_added',
+  CARD_TOGGLED: 'funnel_card_toggled',
+  CARD_DELETED: 'funnel_card_deleted',
+  CARD_ADVICE_VIEWED: 'funnel_card_advice_viewed',
+  CARD_TIP_OPENED: 'funnel_card_tip_opened',
   SCREEN_VIEWED: 'app_screen_viewed',
   TRANSACTION_SAVED: 'app_transaction_saved',
   REMINDER_TOGGLED: 'app_reminder_toggled',

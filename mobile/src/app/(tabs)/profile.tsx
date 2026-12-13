@@ -105,6 +105,7 @@ export default function Profile() {
           {(proForSale || data?.pro) && <Row icon="star.fill" fallback="★" label="UntilFire Pro" value={data?.pro ? 'On' : 'See plans'} onPress={() => router.push({ pathname: '/pro', params: { from: 'profile' } })} />}
           <Row icon="person.fill" fallback="☺" label="Name" value={data?.displayName || 'Add'} onPress={() => router.push('/name')} />
           <Row icon="house.fill" fallback="⌂" label="Household" value="" onPress={() => router.push('/household')} />
+          <Row icon="creditcard.fill" fallback="▭" label="My cards" value="" onPress={() => router.push('/my-cards' as never)} />
           {/* Its reward is a longer web trial, which App Review reads as paying outside Apple (3.1.1); hidden in the App Store build. */}
           {!nativeBuild && <Row icon="gift.fill" fallback="🎁" label="Give a month, get a month" value="" onPress={() => router.push('/give-a-month')} />}
           <Row icon="gift.fill" fallback="🎁" label="Creator programme" value="" onPress={() => router.push("/creator" as never)} />

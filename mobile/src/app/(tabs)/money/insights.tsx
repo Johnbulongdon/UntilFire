@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Pressable, View } from 'react-native'
 
+import { CardAdvice } from '@/components/CardAdvice'
 import { LoadingState } from '@/components/LoadingState'
 import { RecurringCard } from '@/components/RecurringCard'
 import { useFreedom } from '@/state/freedom'
@@ -93,6 +94,8 @@ export default function Insights() {
       </Card>
 
       <RecurringCard data={data} freedom={freedom} />
+
+      <CardAdvice data={data} />
 
       <Card>
         <View className="flex-row items-center justify-between">

@@ -15,6 +15,7 @@ import { useTourAnchor } from '@/components/tour-anchors'
 import { HouseholdCard } from '@/components/HouseholdCard'
 import { BuddyHomeCard } from '@/components/BuddyCards'
 import { useBuddy } from '@/lib/buddy'
+import { useCardTip } from '@/lib/cards'
 import { freedomPct, monthsUntil } from '@engine/buddy-shared.ts'
 import { RecurringTeaser } from '@/components/RecurringCard'
 import { SetupCard, useSetupOpen } from '@/components/SetupCard'
@@ -235,9 +236,10 @@ const panel = () => (colors.ground === '#0F1012'
 function TodayCard({ data, userId }: { data: AccountData; userId: string }) {
   const { refresh } = useAccount()
   const { status: buddy } = useBuddy()
+  const card = useCardTip()
   const anchor = useTourAnchor('today')
   const progress = data.profile.today
-  const { day, items } = todayItems(data, progress, new Date(), undefined, 0, buddy)
+  const { day, items } = todayItems(data, progress, new Date(), undefined, 0, buddy, card)
   const count = monthCount(progress.done)
   // The website's rule (D-137, D-146): budget per day, capped by cash after bills; the cash figure small when higher.
   const { today: safe, stretch } = safeToSpend(data)

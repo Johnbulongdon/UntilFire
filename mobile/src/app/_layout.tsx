@@ -106,6 +106,7 @@ function RootLayout() {
           <Stack.Screen name="currency" options={{ presentation: 'modal' }} />
           <Stack.Screen name="import" options={{ presentation: 'modal' }} />
           <Stack.Screen name="household" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="my-cards" options={{ presentation: 'modal' }} />
           <Stack.Screen name="home-layout" options={{ presentation: 'modal' }} />
           <Stack.Screen name="give-a-month" options={{ presentation: 'modal' }} />
           <Stack.Screen name="month-story" options={{ presentation: 'fullScreenModal' }} />
