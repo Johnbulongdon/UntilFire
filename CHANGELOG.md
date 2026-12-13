@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13 — Learn articles link all five city guides
+
+- **Learn:** the city cards under every article always showed the first three curated guides (Austin, London, Singapore), so Shanghai and Dubai had no links from Learn. Dubai ranks around position 10 in Search Console with three internal links. Each article now shows three of the five, rotated by its place in the list (same three every time for a given article): Dubai goes from 3 internal links to 14, Singapore from 22 to 15.
+
 ## 2026-12-12 — 72(t) and Roth conversion ladder calculators
 
 - **New `/calculators/72t`:** penalty-free IRA payments under IRS Notice 2022-6 by fixed amortization and the RMD method (Single Life Table from 2022, rate up to the greater of 5% or 120% of the federal mid-term rate), how long the schedule locks you in (later of five years or 59½), and the balance needed for a chosen income. Reproduces the IRS's own example ($400,000 at 50, 4%: $11,050 RMD, $21,102 amortization). Annuitization is described, not computed. Semrush (US): "72t calculator" 3,600 a month, KD 21; "substantially equal periodic payments" 1,600, KD 24.
