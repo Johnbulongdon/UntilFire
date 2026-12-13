@@ -9,6 +9,10 @@ import { isRent, type LeaseDecision } from "@/lib/lease";
 import { merchantKey } from "@/lib/merchant-memory";
 import { readMerchantRules, type MerchantRule } from "@/lib/merchant-rules";
 import { markPaid, occurrences, type Bill } from "@/lib/spend-forecast";
+import { biggestMiss, cardTipText, monthKey } from "@/lib/card-advice";
+import { monthSummary } from "@/lib/card-rewards";
+import { trackCardTipOpened } from "@/lib/analytics";
+import { useCardAdvice } from "./useCardAdvice";
 import DoneCheck from "./DoneCheck";
 import { useBuddy } from "./useBuddy";
 
@@ -92,7 +96,7 @@ export interface PaydayFacts {
   plan: (pay: number) => PaydayPlan | null;
 }
 
-export default function TodayStrip({ userId, bills, onBillPaid, payday, story = null, perDay, stretch = null, fmt, toUsd, onOpen, onWhatIf, onOpenNeeds, onOpenPlan, onOpenStory }: {
+export default function TodayStrip({ userId, bills, onBillPaid, payday, story = null, perDay, stretch = null, fmt, toUsd, onOpen, onWhatIf, onOpenNeeds, onOpenPlan, onOpenStory, onOpenCards }: {
   userId?: string;
   bills: Bill[];
   /** "Yes, I paid" on "Did you pay X?" (D-152) wrote this to the bill, so Home can move it on. */
@@ -115,9 +119,20 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
   onOpenPlan?: () => void;
   /** Opens the month story, from "See my story". */
   onOpenStory?: () => void;
+  /** Money › Insights › Use the right card, from the card tip. */
+  onOpenCards?: () => void;
 }) {
   const { progress, setProgress, rows, setRows, leases, setLeases, oldRentTag, setOldRentTag, shopRules, setShopRules, sorted } = useTodayData(userId, toUsd);
   const { status: buddy, cheer: sendCheer } = useBuddy(userId);
+
+  // Card helper: last month's biggest missed reward, over $5, asked once a month.
+  const cardData = useCardAdvice(userId, 1, toUsd);
+  const card = useMemo(() => {
+    if (cardData.status !== "ready" || !cardData.enough || !cardData.cards.some((c) => c.isOn)) return null;
+    const month = monthKey(new Date(), 1);
+    const tip = biggestMiss(monthSummary(cardData.txs.filter((t) => t.date.slice(0, 7) === month), cardData.cards), cardData.cards);
+    return tip ? { month, tip } : null;
+  }, [cardData]);
 
   // Pay that landed in the last three days, and the plan for it (lib/payday-plan), the phone's rule.
   const pay = useMemo(() => {
@@ -132,7 +147,7 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
     return landed && plan ? { iso: landed.iso, plan } : null;
   }, [payday, progress, rows]);
 
-  const list = progress ? webTodayItems({ rows, bills, progress, leases, oldRentTag, shopRules, sorted, pay, story, buddy }) : null;
+  const list = progress ? webTodayItems({ rows, bills, progress, leases, oldRentTag, shopRules, sorted, pay, story, card, buddy }) : null;
 
   /* Each answer is saved straight away; the answer that empties the list also
      marks the day finished. Need or want is written onto the spend itself, a
@@ -187,11 +202,11 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
     }
     // A sorted spend leaves by its tag; everything else is acked, which also stops a second ask the same stage.
     const acks = write && "need" in write ? progress.acks : [...progress.acks, key];
-    const left = webTodayItems({ rows: nextRows, bills, progress: { ...progress, acks }, leases: nextLeases, oldRentTag: nextOld, sorted, pay, story, buddy }).items;
+    const left = webTodayItems({ rows: nextRows, bills, progress: { ...progress, acks }, leases: nextLeases, oldRentTag: nextOld, sorted, pay, story, card, buddy }).items;
     const next = { acks, done: left.length === 0 ? [...progress.done, list.day] : progress.done };
     setProgress(next);
     await saveProgress(userId, next);
-  }, [userId, progress, list, rows, leases, oldRentTag, bills, shopRules, sorted, pay, story, buddy, sendCheer, onBillPaid, setProgress, setRows, setLeases, setOldRentTag, setShopRules]);
+  }, [userId, progress, list, rows, leases, oldRentTag, bills, shopRules, sorted, pay, story, card, buddy, sendCheer, onBillPaid, setProgress, setRows, setLeases, setOldRentTag, setShopRules]);
 
   // Nothing to answer: opening the day counts it (D-108).
   const quiet = progress && list ? quietDayToMark(progress.done, list.items.length) : null;
@@ -205,7 +220,7 @@ export default function TodayStrip({ userId, bills, onBillPaid, payday, story = 
   }, [userId, quiet]);
 
   if (!progress || !list) return null;
-  return <TodayList items={list.items} count={monthCount(progress.done)} perDay={perDay} stretch={stretch} fmt={fmt} onAnswer={answer} onOpen={onOpen} onWhatIf={onWhatIf} onOpenNeeds={onOpenNeeds} onOpenPlan={onOpenPlan} onOpenStory={onOpenStory} />;
+  return <TodayList items={list.items} count={monthCount(progress.done)} perDay={perDay} stretch={stretch} fmt={fmt} onAnswer={answer} onOpen={onOpen} onWhatIf={onWhatIf} onOpenNeeds={onOpenNeeds} onOpenPlan={onOpenPlan} onOpenStory={onOpenStory} onOpenCards={onOpenCards} />;
 }
 
 /** One colour per kind of part; the rows name each one, so nothing rests on colour alone. */
@@ -257,7 +272,7 @@ export function PaydayPlanItem({ plan, fmt, onDone, onChange }: { plan: PaydayPl
  * done", and under either, what's safe to spend today: a figure to read, not a
  * step to tick (D-108). It opens Money.
  */
-export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer, onOpen, onWhatIf, onOpenNeeds, onOpenPlan, onOpenStory }: {
+export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer, onOpen, onWhatIf, onOpenNeeds, onOpenPlan, onOpenStory, onOpenCards }: {
   items: WebTodayItem[];
   count: { done: number; of: number };
   /** Safe to spend each day; null without a budget or a payday. */
@@ -271,6 +286,7 @@ export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer,
   onOpenNeeds?: () => void;
   onOpenPlan?: () => void;
   onOpenStory?: () => void;
+  onOpenCards?: () => void;
 }) {
   const finished = items.length === 0;
   // Celebrate only the answer that finishes the day; a day already done on load just shows the check.
@@ -309,6 +325,21 @@ export function TodayList({ items, count, perDay, stretch = null, fmt, onAnswer,
                   </span>
                 </>
               )}
+              {item.kind === "card" && (() => {
+                const t = cardTipText(item.tip, fmt);
+                return (
+                  <>
+                    <span style={{ display: "grid", gap: 2 }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700 }}><Icon name="card" size={18} />{t.title}</span>
+                      <span className="uf-t-small" style={muted}>{t.body}</span>
+                    </span>
+                    <span style={{ display: "flex", gap: 8 }}>
+                      <Button size="sm" onClick={() => { onAnswer(item.key); trackCardTipOpened(); onOpenCards?.(); }}>Show me</Button>
+                      <Button size="sm" variant="ghost" onClick={() => onAnswer(item.key)}>Not now</Button>
+                    </span>
+                  </>
+                );
+              })()}
               {item.kind === "buddy-step" && (
                 <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 20, background: "var(--uf-lilac)", color: "var(--uf-ink)" }}>
                   <span style={{ display: "grid", gap: 2 }}>
