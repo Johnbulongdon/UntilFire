@@ -49,3 +49,6 @@ journey-app/
 
 # dev:login sessions (scripts/dev-login.ts)
 .dev-login/
+
+# Local build output
+build.log
