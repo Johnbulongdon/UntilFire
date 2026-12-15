@@ -26,6 +26,8 @@ const interThin = Inter({ subsets: ['latin'], weight: ['200', '300'], variable: 
 export const metadata: Metadata = {
   title: 'UntilFire | Your next move toward freedom.',
   description: UNTILFIRE_ANCHOR_COPY,
+  // iOS Safari turns numbers like $412 or dates into phone/date links before React loads, which breaks hydration (React #418).
+  formatDetection: { telephone: false, date: false, address: false, email: false },
   keywords:
     'FIRE calculator, financial independence retire early, freedom date calculator, when can I retire, personal finance planning, work optionality, financial freedom, early retirement calculator, FIRE number, savings rate calculator, coast FIRE, barista FIRE, lean FIRE, fat FIRE, retirement timeline, how much do I need to retire',
   alternates: {
